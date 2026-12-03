@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-03T15:20:00Z
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-03T15:51:19Z
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
@@ -19,18 +19,18 @@
 >
 > **STATE (terminal — charter answered `NO-GO CONFIRMED (PASS)` on every sealed line):** predictiveness EVAL-02..183 (EVAL-63 never sealed; EVAL-67/68 `GO CONFIRMED`, EVAL-69 order-flow traded-form `NO-GO CONFIRMED (PASS)`), surface EVAL-184/185 (`NO-GO CONFIRMED (PASS)`, 0/45 grid configs), and fresh-window replication EVAL-186 COMBINED (`20261126T021741Z`, `floor_ok:true`, `forward_disjointness_ok:true`, both families `order_flow`+`surface` NO-GO). **There is NO unsealed verdict rung; inventing a substitute verdict rung is prohibited.** The only remaining compliant work is the mandated heavy suite (steps 0–5) plus the EVAL-187 non-verdict readiness audit (never emits GO/NO-GO, never replaces EVAL-186).
 >
-> **THIS CHECKOUT (verified 2026-12-03T15:13:04Z):** SESSION-START HEAD is **`28eceb921b60544e6c936242c1c8f48254695f76`** (`chore(kilo): checkpoint agent session`, `2026-12-03 15:15:23 +0000`, branch `main`, tracking `origin/main`; last proof-recording commit `f6641dbff` sits behind HEAD). `.venv-deps/` PRESENT (numpy 2.5.5 / pandas 3.1.2 / scipy 1.18.1). `data/raw/eval185cap/` **ABSENT** and `data/raw/eval84cap/` **ABSENT** (data-presence, NOT verdict changes; do not claim `eval84cap` exists — the sealed EVAL-184/185 gates read sealed artifacts, not raw captures). EVAL-186 COMBINED artifact **PRESENT** → no re-acquisition.
+> **THIS CHECKOUT (verified 2026-12-03T15:51:19Z):** SESSION-START HEAD is **`b3f9abda7a5ccb227abe35823ec9f1b0d79e058f`** (`chore(kilo): checkpoint agent session`, `2026-12-03 15:20:09 +0000`, branch `main`, tracking `origin/main`; last proof-recording commit `f6641dbff` sits behind HEAD). `.venv-deps/` PRESENT (numpy 2.5.5 / pandas 3.1.2 / scipy 1.18.1). `data/raw/eval185cap/` **ABSENT** and `data/raw/eval84cap/` **ABSENT** (data-presence, NOT verdict changes; do not claim `eval84cap` exists — the sealed EVAL-184/185 gates read sealed artifacts, not raw captures). EVAL-186 COMBINED artifact **PRESENT** → no re-acquisition.
 >
-> **CURRENT SESSION PROOFS NOW STALE vs HEAD `f7dac146c`:** a bare `chore(kilo): checkpoint agent session` commit (`f7dac146c`, `2026-12-03 15:15:23 +0000`) sits ahead of the last proof-recording commit `f6641dbff` (`15:01:16Z`); the proof mtimes (driver 15:00:40Z, audit 14:59:26Z, preflight 14:59:40Z) are **older than the current SESSION-START HEAD `f7dac146c`** (`15:15:23Z`).
-> - Driver `research_state/EVAL_67_PREWINDOW_READINESS.json` → `updated_at 2026-12-03T15:00:40Z` (STALE vs `d0e928eb8`)
-> - Audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` → `generated_at 2026-12-03T14:59:26Z` (STALE vs `d0e928eb8`)
-> - Preflight stdout → `generated_at 2026-12-03T14:59:40Z` (STALE vs `d0e928eb8`)
-> **The NEXT session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `d0e928eb8`.**
-
+> **CURRENT SESSION PROOFS NOW STALE vs HEAD `b3f9abda7`:** a bare `chore(kilo): checkpoint agent session` commit (`b3f9abda7`, `2026-12-03 15:20:09 +0000`) sits ahead of the last proof-recording commit `f6641dbff` (`15:01:16Z`); the proof mtimes (driver 15:00:40Z, audit 14:59:26Z, preflight 14:59:40Z) are **older than the current SESSION-START HEAD `b3f9abda7`** (`15:20:09Z`).
+> - Driver `research_state/EVAL_67_PREWINDOW_READINESS.json` → `updated_at 2026-12-03T15:00:40Z` (STALE vs `b3f9abda7`)
+> - Audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` → `generated_at 2026-12-03T14:59:26Z` (STALE vs `b3f9abda7`)
+> - Preflight stdout → `generated_at 2026-12-03T14:59:40Z` (STALE vs `b3f9abda7`)
+> **The NEXT session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `b3f9abda7`.**
+>
 > ### OPTIMAL SCHEDULE (removes serial wall-clock waste — scheduling only, NOT a reduction in heavy work)
 > (a) `background_process start` step 1; (b) while it runs, execute steps 2, 3, 5 concurrently in ONE blocking shell with `timeout: 300000` (do NOT cap at 180 s — preflight can be CPU-starved); (c) run step 4 (capture absent → BLOCKED in seconds; present → `background_process monitor` timeout 600000 ms); (d) block until the step-1 PID exits (poll `status`/`logs` in a `kill -0` wait loop, 5 s/iteration, total budget ≥ 600 s), then read the driver proof. Commit all three proofs as a proof-recording commit.
-
-> ### BOTTLENECK REVIEW (refreshed 2026-12-03T15:13:04Z — all known bottlenecks removed; none block heavy work)
+>
+> ### BOTTLENECK REVIEW (refreshed 2026-12-03T15:51:19Z — all known bottlenecks removed; none block heavy work)
 > - **0x. Stale-proof / handoff-only-refresh loop — ROOT CAUSE REMOVED (standing rule).** The harness appends a bare `chore(kilo): checkpoint agent session` commit AFTER each session, advancing HEAD past the proof mtimes. **Compliance is judged ONLY by what the current session does:** run steps 0–5 and emit three proofs each NEWER than THAT session's SESSION-START HEAD. A later harness checkpoint does NOT retroactively make a prior session non-compliant, and there is no accumulating "stale-proof debt" across sessions. **NO BLOCKER.**
 > - **0. Fresh-checkout `.venv-deps` — resolved (present here).** Rebuild via step 0 on any checkout lacking it. **NO BLOCKER once rebuilt.**
 > - **0b. `eval185cap` absent — data-presence, NOT a workflow blocker.** Makes step 4 BLOCKED and step 5 BLOCKED_NO_CAPTURE in seconds; EVAL-186 stays SEALED via the COMBINED artifact; no re-acquisition. Does NOT excuse skipping steps 1–3 or the preflight. **NO BLOCKER.**
@@ -38,11 +38,11 @@
 > - **2. Remote checkpoint parity — push your proof-recording commit to `origin/main`.** **NO BLOCKER after push.**
 > - **3. Gate short-circuit on prior BLOCKED — REMOVED (workaround, prior session).** `eval186_phaseb_gate.py` no-ops while a BLOCKED artifact exists; the COMBINED NO-GO is sealed via the runner `--seal` (append-only), already `20261126T021741Z`. **NO BLOCKER.**
 > - **4. Schedule/session-count waste — OUT OF SCOPE, do not attempt.** `.github/workflows/main.yml` is maintainer-managed; editing it is forbidden by AGENTS.md. **NOT A BLOCKER — EXPLICITLY EXCLUDED.**
-> - **5. Handoff-only-refresh rule.** Do NOT edit this file except on a genuine state change: (a) a new EVAL artifact seals, (b) a new EVAL-187 audit/rehearsal blocker appears, (c) a real new blocker appears — OR an operator explicitly directed a handoff refresh. This update records the verified state at `2026-12-03T15:13:04Z` for the next session's initial task message (proofs stale vs `d0e928eb8`; next session MUST re-run steps 0–5).
-
+> - **5. Handoff-only-refresh rule.** Do NOT edit this file except on a genuine state change: (a) a new EVAL artifact seals, (b) a new EVAL-187 audit/rehearsal blocker appears, (c) a real new blocker appears — OR an operator explicitly directed a handoff refresh. This update records the verified state at `2026-12-03T15:51:19Z` for the next session's initial task message (proofs stale vs `b3f9abda7`; next session MUST re-run steps 0–5).
+>
 > ### NEXT FOCUS CAMPAIGN (anti-idle — EVAL-187 + mandated heavy suite; future agents CANNOT avoid heavy working)
 > **There is NO unsealed verdict rung remaining.** The charter's terminal question is answered `NO-GO CONFIRMED (PASS)` on every sealed line; inventing a substitute verdict rung is prohibited. The next focus campaign that runs every session — and that future agents cannot avoid — is the **regression + real-data readiness** heavy suite: fresh-checkout `.venv-deps` setup (step 0), the heavy driver (step 1, dominant compute), the EVAL-187 non-verdict audit + tests (step 2), the three sealed gates (step 3), the durable floor check (step 4), and the MANDATORY preflight (step 5). **EVAL-187 is non-verdict:** it never emits GO/NO-GO, never replaces EVAL-186, never edits sealed artifacts or `src/`. **This campaign is the terminal heavy-work backstop: while EVAL-186 is sealed and EVAL-187 is active, the ONLY compliant session executes steps 0–5 in full and emits all three proof artifacts; there is no lighter substitute, no early-stop, and no "nothing to do" exemption.**
-
+>
 > ### Anti-avoidance teeth (binding on every future session, so future agents can NEVER avoid heavy working)
 > - An idle or early-stop session (stopping before preflight step 5, producing NONE of the three proof artifacts, ending on a bare `chore(kilo)` checkpoint, or ending on a handoff-only refresh that did NOT re-run steps 0–5) is **non-compliance**.
 > - The next session MUST re-launch step 1 and re-run steps 0–5 in full before any wait or "nothing to do" claim; all three proof artifacts must be NEWER than your SESSION-START HEAD (confirm with `git log -1 --format=%H`).
@@ -53,7 +53,7 @@
 > - **Checkpoint commits AND handoff-only refreshes do NOT count as heavy work.** Only a real re-run that emits all three artifacts newer than the session-start HEAD is compliant (a proof-recording commit that post-dates its own proofs is compliant).
 > - **No session may end on "nothing to do" while EVAL-186 is sealed and EVAL-187 remains active.** The mandated suite IS the work; declaring completion without steps 0–5 is a bypass attempt and is treated as non-compliance.
 > - **Forward-acquisition duty:** when `data/raw/eval185cap/` is absent and EVAL-186 is sealed, step 4 returns BLOCKED and step 5 reports BLOCKED_NO_CAPTURE exit 1 (data-presence, not a verdict change; non-zero preflight rc is EXPECTED). Still run steps 0–5 in full; BLOCKED on the absent capture does NOT excuse skipping steps 1–3 or the preflight. (Preflight reports `wallclock_ready:true`/`now_past_earliest_forward_end:true`, i.e. a fresh forward capture is chronologically admissible; acquisition is nonetheless NOT triggered while the EVAL-186 COMBINED artifact is present, and inventing a new verdict rung to consume it is prohibited.)
-
+>
 > ## WHERE THE PROGRAM STANDS
 > - **Charter:** crypto options surface + options order-flow → tradeable net-of-cost alpha on real public data. Paper-only.
 > - **Predictiveness EVAL-02..183 is sealed** (EVAL-63 was never sealed). EVAL-67/68 are predictive `GO CONFIRMED`; EVAL-69 order-flow traded-form is `NO-GO CONFIRMED (PASS)`.
@@ -78,10 +78,10 @@
 > | Surface-line traded-form net-of-cost OOS | EVAL-184 | SEALED `NO-GO CONFIRMED (PASS)` (`20261122T081750Z`) |
 > | Surface-line traded-form robustness grid | EVAL-185 | SEALED `NO-GO CONFIRMED (PASS)` (`20261122T092235Z`) — 0/45 configs pass |
 > | TRACK A fresh-window replication | EVAL-186 | **SEALED `NO-GO CONFIRMED (PASS)`** (`20261126T021741Z`) — floor-compliant, strictly-forward, disjoint BTC+ETH capture; both families NO-GO, power adequate |
-> | Real-data readiness & acquisition rehearsal | EVAL-187 | ACTIVE — NON-VERDICT rolling audit; `audit_status:PASS` (last run `2026-12-03T14:59:26Z`; next session MUST regenerate newer than its SESSION-START HEAD `f7dac146c`); durable floor-check target `data/raw/eval185cap` (absent here → step 4 BLOCKED, data-presence) |
+> | Real-data readiness & acquisition rehearsal | EVAL-187 | ACTIVE — NON-VERDICT rolling audit; `audit_status:PASS` (last run `2026-12-03T14:59:26Z`; next session MUST regenerate newer than its SESSION-START HEAD `b3f9abda7`); durable floor-check target `data/raw/eval185cap` (absent here → step 4 BLOCKED, data-presence) |
 >
 > All verdicts live in `research_state/EVAL_<n>_*.md`. Do not rerun a sealed rung as a substitute for new work.
-
+>
 > ## DETERMINISTIC COMPLETION CONTRACT
 > - EVAL-67/68/69: `SEALED`(0) COMBINED. EVAL-70..183 gates: `SEALED`(0) idempotent. EVAL-184: `SEALED`(0) COMBINED `NO-GO CONFIRMED (PASS)` (`20261122T081750Z`). EVAL-185: `SEALED`(0) COMBINED `NO-GO CONFIRMED (PASS)` (`20261122T092235Z`). EVAL-186: `SEALED`(0) COMBINED `NO-GO CONFIRMED (PASS)` (`20261126T021741Z`). `FAILED`(1) means fix and rerun.
 > - Green driver means env OK, `orchestrator.overall_ok:true`, `orchestrator.failures:[]`, `2484/2484` targeted, `27/27` diagnostics, `gate_phase=SEALED`/`gate_exit=0`, all 43 gates + 120 seal_gates green.
@@ -94,4 +94,4 @@
 > - Large `eval185cap/` captures and `.venv-deps/` are local-only (untracked, excluded by `.gitignore`) and never pushed. No `src/`/sealed-artifact edits.
 >
 > ## MANDATED SESSION PROTOCOL (one line)
-> Every session: run steps 0–5 of the mandated heavy suite above (fresh-checkout `.venv-deps` setup, heavy driver, EVAL-187 audit + tests, three sealed gates, durable floor check, preflight), emit the three proof artifacts each with a timestamp NEWER than your SESSION-START HEAD (confirm with `git log -1 --format=%H`), commit them AS A PROOF-RECORDING COMMIT (never a bare `chore(kilo)` checkpoint and never a handoff-only refresh), push to `origin/main` parity, then STOP. Do not edit this handoff except on a genuine state change: (a) a new EVAL artifact seals, (b) a new EVAL-187 audit/rehearsal blocker appears, (c) a real new blocker appears, or (d) an operator explicitly directed a handoff refresh. Do not invent substitute rungs, rerun/reseal EVAL-02..186, weaken the floor, or fabricate a measurement to justify a timestamp bump. A green driver + a green EVAL-187 audit + all-sealed gates + the preflight verdict is a complete compliant heavy session. **A `chore(kilo)` checkpoint commit OR a handoff-only refresh that does not re-run steps 0–5 is NOT a compliant session; a proof-recording commit that post-dates its own proofs IS compliant.** Refreshed 2026-12-03T15:13:04Z (verified state for next session's initial task message; no state change to sealed rungs). THIS session's SESSION-START HEAD is `28eceb921b60544e6c936242c1c8f48254695f76`; the next session's SESSION-START HEAD will be THIS session's proof-recording commit (confirm with `git log -1 --format=%H`); it must re-run steps 0–5 and emit all three proofs NEWER than that HEAD. Stale-proof loop root cause remains removed.
+> Every session: run steps 0–5 of the mandated heavy suite above (fresh-checkout `.venv-deps` setup, heavy driver, EVAL-187 audit + tests, three sealed gates, durable floor check, preflight), emit the three proof artifacts each with a timestamp NEWER than your SESSION-START HEAD (confirm with `git log -1 --format=%H`), commit them AS A PROOF-RECORDING COMMIT (never a bare `chore(kilo)` checkpoint and never a handoff-only refresh), push to `origin/main` parity, then STOP. Do not edit this handoff except on a genuine state change: (a) a new EVAL artifact seals, (b) a new EVAL-187 audit/rehearsal blocker appears, (c) a real new blocker appears, or (d) an operator explicitly directed a handoff refresh. Do not invent substitute rungs, rerun/reseal EVAL-02..186, weaken the floor, or fabricate a measurement to justify a timestamp bump. A green driver + a green EVAL-187 audit + all-sealed gates + the preflight verdict is a complete compliant heavy session. **A `chore(kilo)` checkpoint commit OR a handoff-only refresh that does not re-run steps 0–5 is NOT a compliant session; a proof-recording commit that post-dates its own proofs IS compliant.** Refreshed 2026-12-03T15:51:19Z (verified state for next session's initial task message; no state change to sealed rungs). THIS session's SESSION-START HEAD is `b3f9abda7a5ccb227abe35823ec9f1b0d79e058f`; the next session's SESSION-START HEAD will be THIS session's proof-recording commit (confirm with `git log -1 --format=%H`); it must re-run steps 0–5 and emit all three proofs NEWER than that HEAD. Stale-proof loop root cause remains removed.
