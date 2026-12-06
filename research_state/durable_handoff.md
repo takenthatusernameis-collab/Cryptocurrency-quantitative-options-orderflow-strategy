@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T12:01:22Z (SESSION-START HEAD is `0ab539bd5323fec9c08b3947b2cd235baedb7358`, a bare `chore(kilo)` checkpoint — NON-COMPLIANT; the last proof-recording commit `6b5b972fb` carries proofs driver `11:35:07Z` / audit `11:35:07Z` / preflight `11:49:35Z`, but the bare checkpoint chain regrew on top of it without sealing them. **Your three proofs must each be NEWER than the proofs currently on disk: driver `2026-12-06T11:35:07Z` / audit `2026-12-06T11:35:07Z` / preflight `2026-12-06T11:51:39Z.**`)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T12:03:46Z (SESSION-START HEAD is `089345864c4a2e6318cda1680219a571646d65fe`, a bare `chore(kilo)` checkpoint — NON-COMPLIANT; proofs on disk driver `11:35:07Z` / audit `11:35:07Z` / preflight `11:49:35Z` still unsealed; the bare checkpoint chain regrew. **Your three proofs must each be NEWER than the proofs currently on disk: driver `2026-12-06T11:35:07Z` / audit `2026-12-06T11:35:07Z` / preflight `2026-12-06T11:51:39Z`.**)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
