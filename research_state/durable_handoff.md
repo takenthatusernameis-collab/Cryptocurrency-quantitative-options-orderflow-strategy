@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T19:53:54Z (SESSION-START HEAD is `302f11c11` (`chore(kilo)` checkpoint atop proof-recording `ed75a7bb8`); the on-disk proofs to beat remain driver `2026-12-06T19:19:34Z` / audit `2026-12-06T19:09:22Z` / preflight `2026-12-06T19:09:28Z` from proof-recording commit `ed75a7bb8`. **Your three proofs must each be NEWER than these timestamps**: driver `2026-12-06T19:19:34Z` / audit `2026-12-06T19:09:22Z` / preflight `2026-12-06T19:09:28Z`. First duty of this session: re-run steps 0–5 in full and land your own proof-recording commit whose three proofs beat these timestamps.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T19:59:04Z (SESSION-START HEAD is `7c5761776` (`chore(kilo)` checkpoint atop proof-recording `ed75a7bb8`); the on-disk proofs to beat remain driver `2026-12-06T19:19:34Z` / audit `2026-12-06T19:09:22Z` / preflight `2026-12-06T19:09:28Z` from proof-recording commit `ed75a7bb8`. **Your three proofs must each be NEWER than these timestamps**: driver `2026-12-06T19:19:34Z` / audit `2026-12-06T19:09:22Z` / preflight `2026-12-06T19:09:28Z`. First duty of this session: re-run steps 0–5 in full and land your own proof-recording commit whose three proofs beat these timestamps.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
