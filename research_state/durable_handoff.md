@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T12:35:51Z (SESSION-START HEAD is `068efb367f507c409ddbd5fc92c7b5b2c1353ca0`, a **bare `chore(kilo)` checkpoint** — NON-COMPLIANT terminal state; the last proof-recording commit `aa4fe0880` sits one commit back with proofs at driver `12:24:36Z` / audit `12:13:39Z` / preflight `12:29:41Z`. **Your three proofs must each be NEWER than the proofs currently on disk: driver `2026-12-06T12:24:36Z` / audit `2026-12-06T12:13:39Z` / preflight `2026-12-06T12:29:41Z`.**)>
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-06T13:26:58Z (SESSION-START HEAD is `6e78d11cdd67f8e0a9e8729dd304537b67f67c1b`, a **bare `chore(kilo)` checkpoint** — NON-COMPLIANT terminal state; the last proof-recording commit `aa4fe0880` sits one commit back with proofs at driver `12:24:36Z` / audit `12:13:39Z` / preflight `12:29:41Z`. **Your three proofs must each be NEWER than the proofs currently on disk: driver `2026-12-06T12:24:36Z` / audit `2026-12-06T12:13:39Z` / preflight `2026-12-06T12:29:41Z`.**)>
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
 > **Charter (inferred from the repository name — HIGHEST priority):** crypto **OPTIONS surface** + **OPTIONS order-flow** → a **tradeable, net-of-cost alpha strategy** on **REAL public data**. Paper-only. Never synthetic/relabeled. Never weaken the EVAL-64 floor. Sealed rungs are append-only: do NOT re-run/re-seal EVAL-02..186 and do NOT edit `src/`.
