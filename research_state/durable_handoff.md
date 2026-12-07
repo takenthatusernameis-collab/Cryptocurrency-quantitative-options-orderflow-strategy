@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T13:04:00Z (SESSION-START HEAD is `346a4675eea9900afe307241084360b7c92275a1` at `2026-12-07T13:03:42Z` — a **bare `chore(kilo)` checkpoint**, NOT a proof-recording commit; this session MUST clear the bare-checkpoint HEAD by re-running steps 0–5 in full and emitting all three proofs NEWER than `13:01:45Z` / `12:54:42Z` / `12:55:04Z`, then commit as a `proof-recording:` commit and push to `origin/main`.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T13:08:34Z (SESSION-START HEAD is `836c192c7bab33cbcc91b6651e45955231a0d8f4` at `2026-12-07T13:06:15Z` — a **bare `chore(kilo)` checkpoint**, NOT a proof-recording commit; this session MUST clear the bare-checkpoint HEAD by re-running steps 0–5 in full and emitting all three proofs NEWER than `13:01:45Z` / `12:54:42Z` / `12:55:04Z`, then commit as a `proof-recording:` commit and push to `origin/main`.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
