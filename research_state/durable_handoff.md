@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T01:08:16Z (SESSION-START HEAD is THIS session's PROOF-RECORDING commit, which post-dates its own three proofs — NOT a bare `chore(kilo)` checkpoint; the prior bare checkpoints `522354112` / `484b68d1b` are now CLEARED. Confirm with `git log -1 --format=%H` — HEAD MUST be a `proof-recording:` commit, never a bare `chore(kilo): checkpoint agent session`.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T01:45:28Z (SESSION-START HEAD is THIS session's PROOF-RECORDING commit `5033a8c50` (`proof-recording: steps 0-5 complete — driver 2026-12-07T01:07:46Z audit 2026-12-07T01:02:22Z preflight 2026-12-07T01:02:31Z`), which post-dates its own three proofs — NOT a bare `chore(kilo)` checkpoint; the prior bare checkpoints `522354112` / `484b68d1b` are now CLEARED. Confirm with `git log -1 --format=%H` — HEAD MUST be a `proof-recording:` commit, never a bare `chore(kilo): checkpoint agent session`.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
