@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T11:09:12Z (SESSION-START HEAD is `4237f99914` — a `chore(kilo): checkpoint agent session` commit at `2026-12-07T11:09:00Z`, NOT a `proof-recording:` commit; ending a session on it is non-compliance per the anti-avoidance teeth below. Prior proof-recording `d39f1c82e` at `2026-12-06T14:45:13Z` cleared a bare-checkpoint chain, but non-proof-recording commits were added after it (up to `4237f99914`). **The next session MUST re-run steps 0–5 and end ONLY on a `proof-recording:` commit whose three proofs beat `10:34:13Z` / `10:24:27Z` / `10:24:08Z`, then push to `origin/main`.)**
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-07T11:11:59Z (SESSION-START HEAD is `143d2735b48884a4b404d6248ef9a5c8888c0cb0` — a `chore(kilo): checkpoint agent session` commit at `2026-12-07T11:11:48Z`, NOT a `proof-recording:` commit; ending a session on it is non-compliance per the anti-avoidance teeth below. Prior proof-recording `d39f1c82e` at `2026-12-06T14:45:13Z` cleared a bare-checkpoint chain, but non-proof-recording commits were added after it (up to `143d2735b48884a4b404d6248ef9a5c8888c0cb0`). **The next session MUST re-run steps 0–5 and end ONLY on a `proof-recording:` commit whose three proofs beat `10:34:13Z` / `10:24:27Z` / `10:24:08Z`, then push to `origin/main`.)**
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
