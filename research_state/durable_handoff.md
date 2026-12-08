@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T10:48:15Z (SESSION-START HEAD is `30809fa76` (`2026-12-08T10:47:12Z` bare `chore(kilo)` checkpoint — the LAST PROOF-RECORDING commit is `92e049f90` (`2026-12-08T09:17:00Z`) with proofs driver `09:15:56Z`, audit `09:04:21Z`, preflight `09:04:21Z` — note the on-disk EVAL-187 audit file reads `generated_at 10:21:01Z` and the preflight stdout reads `generated_at 10:47:12Z` but BOTH are from bare checkpoints, NOT proof-recording commits — the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `09:15:56Z` / `10:21:01Z` / `09:04:21Z` in a PROOF-RECORDING commit, push to `origin/main`, then STOP.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T10:51:07Z (SESSION-START HEAD is `30809fa76` (`2026-12-08T10:47:12Z` bare `chore(kilo)` checkpoint — the LAST PROOF-RECORDING commit is `92e049f90` (`2026-12-08T09:17:00Z`) with proofs driver `09:15:56Z`, audit `09:04:21Z`, preflight `09:04:21Z` — note the on-disk EVAL-187 audit file reads `generated_at 10:21:01Z` and the preflight stdout reads `generated_at 10:47:12Z` but BOTH are from bare checkpoints, NOT proof-recording commits — the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `09:15:56Z` / `10:21:01Z` / `09:04:21Z` in a PROOF-RECORDING commit, push to `origin/main`, then STOP.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
