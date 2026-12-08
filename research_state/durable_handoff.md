@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T08:48:07Z (SESSION-START HEAD is `3cb16cd337466d019b1e0c5e48992b2675369f8e` (`2026-12-08T08:48:07Z` proof-recording commit) — current session HEAD with three proofs `08:28:08Z` / `08:21:23Z` / `08:34:47Z` already committed and pushed. The next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than these timestamps: driver `research_state/EVAL_67_PREWINDOW_READINESS.json` internal `updated_at` (beat `2026-12-08T08:28:08Z`), audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` `generated_at` (beat `2026-12-08T08:21:23Z`), preflight stdout `verdict`+`floor_ok`+`generated_at` (beat `2026-12-08T08:48:07Z`.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T08:52:27Z (SESSION-START HEAD is `3cb16cd337466d019b1e0c5e48992b2675369f8e` (`2026-12-08T08:48:07Z` proof-recording commit) — current session HEAD with three proofs `08:28:08Z` / `08:21:23Z` / `08:34:47Z` already committed and pushed. The next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than these timestamps: driver `research_state/EVAL_67_PREWINDOW_READINESS.json` internal `updated_at` (beat `2026-12-08T08:28:08Z`), audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` `generated_at` (beat `2026-12-08T08:21:23Z`), preflight stdout `verdict`+`floor_ok`+`generated_at` (beat `2026-12-08T08:48:07Z`.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
