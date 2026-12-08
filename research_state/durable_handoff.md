@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T09:28:00Z (SESSION-START HEAD is `92e049f90f988253db3d7d4634a6730534fe2112` (`2026-12-08T09:17:00Z` proof-recording commit — **COMPLIANT**; the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than the last proof-recording commit's proofs: driver `research_state/EVAL_67_PREWINDOW_READINESS.json` internal `updated_at` (beat `2026-12-08T09:15:56Z`), audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` `generated_at` (beat `2026-12-08T09:04:21Z`), preflight stdout `verdict`+`floor_ok`+`generated_at` (beat `2026-12-08T09:04:21Z`).)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T09:31:11Z (SESSION-START HEAD is `92e049f90f988253db3d7d4634a6730534fe2112` (`2026-12-08T09:17:00Z` proof-recording commit — **COMPLIANT**; the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than the last proof-recording commit's proofs: driver `research_state/EVAL_67_PREWINDOW_READINESS.json` internal `updated_at` (beat `2026-12-08T09:15:56Z`), audit `research_state/EVAL_187_REAL_DATA_READINESS.{json,md}` `generated_at` (beat `2026-12-08T09:04:21Z`), preflight stdout `verdict`+`floor_ok`+`generated_at` (beat `2026-12-08T09:04:21Z`).)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
