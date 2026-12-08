@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T10:02:12Z (SESSION-START HEAD is `ee5045205181623439638d90efe4276d83c2f567` (`2026-12-08T10:02:03Z` bare `chore(kilo)` checkpoint — **NON-COMPLIANT**; the LAST PROOF-RECORDING commit is `92e049f90` (`2026-12-08T09:17:00Z`) with proofs driver `09:15:56Z`, audit `09:04:21Z`, preflight `09:04:21Z` — the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `09:15:56Z` / `09:04:21Z` / `09:04:21Z` in a PROOF-RECORDING commit, push to `origin/main`, then STOP.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T10:10:42Z (SESSION-START HEAD is `5bcdedd09db699507d2d2d50b31b54914fd1b15a` (`2026-12-08T10:10:42Z` bare `chore(kilo)` checkpoint — **NON-COMPLIANT**; the LAST PROOF-RECORDING commit is `92e049f90` (`2026-12-08T09:17:00Z`) with proofs driver `09:15:56Z`, audit `09:04:21Z`, preflight `09:04:21Z` — the next session MUST re-run steps 0–5 in full and emit all three proofs NEWER than `09:15:56Z` / `09:04:21Z` / `09:04:21Z` in a PROOF-RECORDING commit, push to `origin/main`, then STOP.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
