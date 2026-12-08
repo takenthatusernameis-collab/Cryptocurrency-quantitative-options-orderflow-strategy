@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T00:17:10Z (SESSION-START HEAD is proof-recording commit `ed3dfa17e` (`2026-12-08T00:17:07Z`) which superseded proof-recording `04f01170a`. Last compliant proofs on disk: driver mtime `2026-12-08T00:15:48Z` / audit `generated_at 2026-12-08T00:16:03Z` / preflight `generated_at 2026-12-08T00:16:57Z`. This session MUST re-run steps 0–5 in full and emit all three proofs NEWER than those timestamps.)
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-08T00:19:41Z (SESSION-START HEAD is proof-recording commit `b38929933cf580f354980f185dbed1c0f6f7270d` (`2026-12-08T00:19:19Z`) which superseded proof-recording `ed3dfa17e`. Last compliant proofs on disk: driver mtime `2026-12-08T00:15:48Z` / audit `generated_at 2026-12-08T00:16:03Z` / preflight `generated_at 2026-12-08T00:16:57Z`. This session MUST re-run steps 0–5 in full and emit all three proofs NEWER than those timestamps.)
 >
 > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 >
