@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """EVAL-186 FORWARD-DATA PREFLIGHT (anti-avoidance gate).
 
-This is the MANDATORY first heavy-work check for every session while EVAL-186
-(TRACK A fresh-window replication) is sealed ``BLOCKED`` for lack of forward real
-data. It deterministically answers one question:
+This is the MANDATORY first heavy-work check for every session. EVAL-186
+(TRACK A fresh-window replication) is sealed ``NO-GO CONFIRMED (PASS)``
+(``20261126T021741Z``) on a floor-compliant, strictly-forward, disjoint real
+BTC+ETH capture; this preflight is now the durable forward-data floor check
+for any subsequent strictly-forward window (it never re-opens EVAL-186).
+It deterministically answers one question:
 
     "Is a floor-compliant, strictly-forward, disjoint capture now ACQUIRABLE?
      If so, what exact acquisition command produces it?"
@@ -320,8 +323,9 @@ def build_report(capture_dir: str, out_dir: str, now: Optional[datetime] = None)
         "followup_commands": followup,
         "per_underlying": per_underlying,
         "note": (
-            "EVAL-186 is sealed BLOCKED (append-only). This preflight only reports "
-            "forward-data sufficiency; it never seals, writes captures, or weakens the floor."
+            "EVAL-186 is sealed NO-GO CONFIRMED (PASS) 20261126T021741Z (append-only). "
+            "This preflight only reports forward-data sufficiency; it never seals, "
+            "writes captures, or weakens the floor."
         ),
     }
 
