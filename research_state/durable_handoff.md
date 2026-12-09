@@ -1,8 +1,8 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T20:08:45Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T20:11:14Z
 
-**Session-start HEAD (prior session):** `a07e14249` — proof-recording commit (`driver 2026-12-09T20:01:22Z / audit 2026-12-09T20:03:44Z / preflight 2026-12-09T20:03:57Z; handoff 2026-12-09T20:05:00Z`) — B2 chain already broken; no bare-checkpoint debt. **The next session MUST confirm `git log -1 --format=%H` is that proof-recording commit (pushed to `origin/main`, HEAD == `origin/main`), then re-run steps 0–5 and emit all three proofs NEWER than `2026-12-09T20:01:22Z` (driver) / `2026-12-09T20:03:44Z` (audit) / `2026-12-09T20:03:57Z` (preflight).** Trust `git log -1 --format=%H` and internal JSON timestamps on disk — not stale prose in `AGENTS.md` or prior handoffs.
+**Session-start HEAD (prior session):** `f8ed8b5b3` — bare `chore(kilo)` checkpoint on top of proof-recording `a07e14249` (driver `2026-12-09T20:01:22Z` / audit `2026-12-09T20:03:44Z` / preflight `2026-12-09T20:03:57Z`; handoff `2026-12-09T20:05:00Z`) — **B2 bare-checkpoint chain re-introduced; must be broken this session.** **The next session MUST confirm `git log -1 --format=%H`, then re-run steps 0–5 and emit all three proofs NEWER than `2026-12-09T20:01:22Z` (driver) / `2026-12-09T20:03:44Z` (audit) / `2026-12-09T20:03:57Z` (preflight), committed as a proof-recording commit (never bare `chore(kilo)`), pushed to `origin/main`, with `git rev-parse HEAD == git rev-parse origin/main`.** Trust `git log -1 --format=%H` and internal JSON timestamps on disk — not stale prose in `AGENTS.md` or prior handoffs.
 
 **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 
