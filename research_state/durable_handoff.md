@@ -1,8 +1,8 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T01:33:43Z
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T04:22:00Z
 > >
-> > **SESSION-START HEAD (this session):** `0d96af73e` (bare `chore(kilo)` checkpoint `2026-12-09T01:33:35Z` — NON-COMPLIANT as standalone work per AGENTS.md anti-avoidance; proof-recording ancestor `cb3270fd4` COMPLIANT). **Current on-disk proofs to beat:** driver `updated_at` `2026-12-08T23:45:16Z` (from `cb3270fd4` proof-recording), audit `generated_at` `2026-12-09T00:51:51Z` (EVAL-187 `ok:true`, `audit_status:PASS`, 8/8 captures OK), preflight `generated_at` `2026-12-09T01:08:47Z`. The next session MUST re-run steps 0–5 in full and produce a NEW proof-recording commit whose three artifacts beat `23:45:16Z` / `00:51:51Z` / `01:08:47Z` (i.e., NEWER than whatever proofs are on disk at session start).
+> > **SESSION-START HEAD (this session):** `bb2aa9499` (current HEAD at refresh `2026-12-09T04:22:00Z`). **Current on-disk proofs to beat:** driver `updated_at` `2026-12-09T00:47:19Z` (on-disk proof), audit `generated_at` `2026-12-09T00:51:51Z` (EVAL-187 `ok:true`, `audit_status:PASS`, 8/8 captures OK), preflight `generated_at` `2026-12-09T01:08:47Z`. The next session MUST re-run steps 0–5 in full and produce a NEW proof-recording commit whose three artifacts beat `00:47:19Z` / `00:51:51Z` / `01:08:47Z` (i.e., NEWER than whatever proofs are on disk at session start).
 > >
 > > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 > >
