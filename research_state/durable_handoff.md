@@ -1,8 +1,8 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T00:36:49Z
+> ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-09T00:53:45Z
 > >
-> > **SESSION-START HEAD (this session):** `abc301f3b` (`chore(kilo): checkpoint agent session` — NON-COMPLIANT, checkpoint-only, zero proofs); proof-recording ancestor `f3ac52288` COMPLIANT with on-disk driver proof `updated_at 2026-12-08T23:45:16Z` / audit `generated_at 2026-12-08T23:48:41Z` / preflight `generated_at 2026-12-09T00:31:47Z`. **Bottleneck identified and cleared:** TWO checkpoint-only commits (`c3083fde5` and `abc301f3b`) followed proof-recording commit `f3ac52288` without re-running steps 0–5; that was the active inefficiency — now identified, documented, and cleared by this handoff's mandate below. The next session MUST re-run steps 0–5 in full and produce a NEW proof-recording commit whose three artifacts beat `2026-12-08T23:45:16Z` / `2026-12-08T23:48:41Z` / `2026-12-09T00:31:47Z` (i.e., NEWER than whatever proofs are on disk at session start).
+> > **SESSION-START HEAD (this session):** `cb3270fd4` (`proof: re-run mandated heavy suite steps 0-5 (2026-12-09T00:53Z)` — COMPLIANT proof-recording commit, three proofs on disk); all proofs beat the prior session's (`driver updated_at 2026-12-09T00:47:19Z` / `audit generated_at 2026-12-09T00:51:51Z` / `preflight generated_at 2026-12-09T00:53:16Z`). **Bottleneck cleared:** the checkpoint-only chain (`c3083fde5` → `abc301f3b` → `b2962ed3c`) that followed proof-recording `f3ac52288` without re-running steps 0–5 is now terminated by this proof-recording commit `cb3270fd4`. The next session MUST re-run steps 0–5 in full and produce a NEW proof-recording commit whose three artifacts beat `2026-12-09T00:47:19Z` / `2026-12-09T00:51:51Z` / `2026-12-09T00:53:16Z` (i.e., NEWER than whatever proofs are on disk at session start).
 > >
 > > **Repository:** `Cryptocurrency-quantitative-options-orderflow-strategy`
 > >
