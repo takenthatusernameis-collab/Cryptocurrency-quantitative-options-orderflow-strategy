@@ -19,6 +19,16 @@ cap2 window end): a trailing retry window may overlap a prior BLOCKED
 attempt window, but never a sealed verdict window. Mirrors the sealed
 EVAL-188 gate pattern; new script only, never edits sealed artifacts or
 ``src/``.
+
+B25 fix (2026-12-10): the printed acquisition command previously used
+``--end <now>`` even before the earliest eligible trailing-window end,
+so running it pre-window built a window starting at/below the forward
+floor (disjoint-dead BLOCKED by construction, ~55 min wasted). The
+default ``--end`` is now clamped to ``max(now, earliest_end)`` and the
+readiness evidence carries ``acquisition_not_before``; an explicit
+``--end`` is still respected verbatim (tests/callers own it). The
+scheduled watcher ``scripts/eval189_scheduled_stage2.py`` sleeps until
+that instant and then acquires + seals unattended.
 """
 
 from __future__ import annotations
@@ -29,7 +39,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -125,6 +135,21 @@ def _to_stamp(iso_ts: str) -> str:
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def earliest_trailing_window_end() -> str:
+    # floor + 3.7d lands the window start exactly AT the floor (not
+    # strictly after it); the binding bound carries a further +0.3d
+    # safety margin so first-bar fetch jitter cannot cross the floor.
+    # floor 2026-12-10T10:57:14Z + 4.0d = 2026-12-14T10:57:14Z exactly.
+    floor = _parse_iso(FORWARD_FLOOR_START)
+    if floor is None:
+        raise ValueError(f"bad FORWARD_FLOOR_START: {FORWARD_FLOOR_START!r}")
+    return (floor + timedelta(days=ACQUIRE_DAYS) + timedelta(days=0.3)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+
+
+EARLIEST_TRAILING_WINDOW_END = "2026-12-14T10:57:14Z"
 
 
 def task_floor_stamp(task_id: str = TASK_ID) -> str:
@@ -434,6 +459,12 @@ def decide_phase(*, sealed: bool, capture_present: bool, runner_green: bool) -> 
 def acquisition_command(
     capture_dir: Path = CAPTURE_DIR, *, end_iso: Optional[str] = None
 ) -> List[str]:
+    if end_iso is None:
+        now_iso = _utc_now_iso()
+        earliest = earliest_trailing_window_end()
+        now_dt, earliest_dt = _parse_iso(now_iso), _parse_iso(earliest)
+        end_iso = now_iso if (now_dt is not None and earliest_dt is not None
+                              and now_dt >= earliest_dt) else earliest
     return [
         sys.executable,
         "scripts/eval60_acquire_three_way.py",
@@ -465,6 +496,12 @@ def _readiness_evidence(
         "sealed_windows": [list(w) for w in SEALED_WINDOWS],
         "acquire_days": float(ACQUIRE_DAYS),
         "acquire_max_per_expiry": int(ACQUIRE_MAX_PER_EXPIRY),
+        "earliest_trailing_window_end": earliest_trailing_window_end(),
+        "acquisition_not_before": earliest_trailing_window_end(),
+        "acquisition_window_eligible_now": bool(
+            (_parse_iso(_utc_now_iso()) or datetime.min.replace(tzinfo=timezone.utc))
+            >= (_parse_iso(earliest_trailing_window_end())
+                or datetime.max.replace(tzinfo=timezone.utc))),
         "acquisition_command": acquisition_command(capture_dir),
         "runner": RUNNER_REL,
         "stage2_config_frozen": {
@@ -572,8 +609,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 f"capture with window start strictly after {FORWARD_FLOOR_START} and "
                 "disjoint from all sealed windows, using the frozen Stage-1 "
                 "configuration. Do not substitute any sealed capture. Earliest "
-                "trailing-window end is 2026-12-14T10:57:14Z; before then the "
-                "deliverable is Stage-1/runner/test work, never idle waiting."
+                "trailing-window end is 2026-12-14T10:57:14Z (the printed command's "
+                "--end is clamped to it: never run a manual acquisition before "
+                "acquisition_not_before, its window would start at/below the floor "
+                "and seal BLOCKED by construction). The persistent watcher "
+                "scripts/eval189_scheduled_stage2.py sleeps until that instant, "
+                "then acquires and seals in-session-equivalent unattended; a "
+                "session before then verifies the watcher is alive (restart it "
+                "if dead) plus gate/runner green -- never idle waiting."
             ),
         })
         return EXIT_WAIT_CAPTURE

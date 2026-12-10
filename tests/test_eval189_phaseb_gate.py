@@ -149,6 +149,36 @@ def test_acquisition_command():
     assert "--seal" in cmd
 
 
+def test_earliest_trailing_window_end():
+    # floor + 3.7d exactly; the constant must never drift from the formula.
+    assert gate.earliest_trailing_window_end() == "2026-12-14T10:57:14Z"
+    assert gate.EARLIEST_TRAILING_WINDOW_END == gate.earliest_trailing_window_end()
+
+
+def test_acquisition_command_default_end_never_before_earliest(monkeypatch):
+    # B25: pre-window, the printed command must not offer --end <now>
+    # (that window starts at/below the floor and seals BLOCKED).
+    monkeypatch.setattr(gate, "_utc_now_iso", lambda: "2026-12-10T13:00:00Z")
+    cmd = gate.acquisition_command()
+    assert cmd[cmd.index("--end") + 1] == "2026-12-14T10:57:14Z"
+    monkeypatch.setattr(gate, "_utc_now_iso", lambda: "2026-12-20T00:00:00Z")
+    cmd = gate.acquisition_command()
+    assert cmd[cmd.index("--end") + 1] == "2026-12-20T00:00:00Z"
+
+
+def test_readiness_evidence_earliest_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "_utc_now_iso", lambda: "2026-12-10T13:00:00Z")
+    ev = gate._readiness_evidence(tmp_path, capture_dir=tmp_path / "eval189cap")
+    assert ev["earliest_trailing_window_end"] == "2026-12-14T10:57:14Z"
+    assert ev["acquisition_not_before"] == "2026-12-14T10:57:14Z"
+    assert ev["acquisition_window_eligible_now"] is False
+    assert ev["acquisition_command"][ev["acquisition_command"].index("--end") + 1] == \
+        "2026-12-14T10:57:14Z"
+    monkeypatch.setattr(gate, "_utc_now_iso", lambda: "2026-12-15T00:00:00Z")
+    ev = gate._readiness_evidence(tmp_path, capture_dir=tmp_path / "eval189cap")
+    assert ev["acquisition_window_eligible_now"] is True
+
+
 def test_compute_verdict_go():
     report = _report([_capture("BTC"), _capture("ETH")])
     out = gate.compute_verdict(report)
