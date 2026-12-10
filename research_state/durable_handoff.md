@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-10T10:09:03Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-10T10:11:34Z
 
 **Session-start HEAD (this session):** `af8b9bc54ad1cd8d210cc86ae590cd629fcd3b9c` — a **PROOF-RECORDING commit** (subject begins `proof-recording:`). **B2 RESOLVED.** The next session MUST confirm `git log -1 --format='%H %s'`, re-run steps 0–6 below, emit all three proofs NEWER than `2026-12-10T08:49:23Z` (driver `EVAL_67_PREWINDOW_READINESS.json:updated_at`) / `2026-12-10T08:51:52Z` (audit `EVAL_187_REAL_DATA_READINESS.json:generated_at`) / `2026-12-10T08:53:06Z` (preflight stdout `generated_at`, no file — B5), AND advance EVAL-188 Stage-2 by its retry acquisition (step 6), committed as a proof-recording commit (never bare `chore(kilo)`, never handoff-only, never diagnostics-only), pushed to `origin/main`, with `git rev-parse HEAD == git rev-parse origin/main`.** Trust `git log -1` + on-disk JSON timestamps — not stale prose. If this file ever names two different session-start HEADs, that is a defect: `git log -1` wins and the file must be corrected alongside fresh proofs.
 
