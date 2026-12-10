@@ -217,11 +217,14 @@ def _match_leg(trade: Dict[str, Any], rec: Dict[str, Any], key: str) -> bool:
         return False
     if abs(strike - rec["strike"]) > 1e-9:
         return False
-    if str(trade.get("expiry") or "") != rec["expiry"]:
+    if str(trade.get("expiry") or "")[:10] != str(rec["expiry"])[:10]:
         return False
     if str(trade.get("option_type") or "").lower() != key:
         return False
-    return str(trade.get("underlying") or "").upper() == rec["underlying"].upper()
+    trade_underlying = str(trade.get("underlying") or "").upper()
+    if not trade_underlying:
+        trade_underlying = str(trade.get("instrument") or "").split("-")[0].upper()
+    return trade_underlying == rec["underlying"].upper()
 
 
 def _simulate(

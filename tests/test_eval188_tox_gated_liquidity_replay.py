@@ -225,6 +225,30 @@ def test_run_eval188_no_write_returns_report(tmp_path):
     assert "stage2_config_frozen" in report
 
 
+def test_crossing_rule_date_only_rec_expiry_matches_iso_trade_expiry():
+    # Regression (2026-12-10): _build_states emits date-only rec expiries
+    # ("2026-12-31") while real capture trades carry ISO expiries
+    # ("2026-12-31T00:00:00Z"); exact-string matching gave zero fills on
+    # every real capture. Date-part matching must fill.
+    recs = _records(n=6)
+    for r in recs:
+        r["expiry"] = "2026-12-31"
+    trades = [_trade(BASE + 5000, "buy", 1.0, 0.011, opt="call")]
+    ungated = e188._simulate(recs, _trades_by_bar({0: trades}), "ungated", e188.CONFIG)
+    assert ungated["n_fills"] == 1
+
+
+def test_crossing_rule_trade_without_underlying_field_matches_by_instrument():
+    # Regression (2026-12-10): real capture trades carry no "underlying"
+    # key (only instrument "BTC-31DEC26-...-C"); requiring the field gave
+    # zero fills on every real capture.
+    recs = _records(n=6)
+    trade = _trade(BASE + 5000, "buy", 1.0, 0.011, opt="call")
+    del trade["underlying"]
+    ungated = e188._simulate(recs, _trades_by_bar({0: [trade]}), "ungated", e188.CONFIG)
+    assert ungated["n_fills"] == 1
+
+
 def test_markout_fields_present():
     recs = _records(n=6)
     trades = [_trade(BASE + 5000, "buy", 1.0, 0.011, opt="call")]
