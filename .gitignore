@@ -56,13 +56,13 @@ data/raw/eval84cap/
 # commit or push it. Re-acquire locally via scripts/eval60_acquire_three_way.py.
 data/raw/eval185cap/
 
-# EVAL-188 Stage-2 strictly-forward 3.7d three-way capture (BTC+ETH, sealed
-# 2026-12-10); likewise local-only, never commit or push the raw capture.
-data/raw/eval188cap/
-# EVAL-188 Stage-2 retry capture dirs (eval188cap2, eval188cap3, ...): local-only
-# raw captures, never commit or push; one fresh dir per step-6 acquisition attempt.
-data/raw/eval188cap2/
-data/raw/eval188cap3/
+# EVAL-188 Stage-2 strictly-forward 3.7d three-way captures + retry dirs
+# (eval188cap, eval188cap2, eval188cap3, eval188cap4, ...): local-only raw
+# captures, never commit or push; one fresh dir per step-6 attempt. The
+# trailing glob (not per-N entries) keeps cap4+ out of git by construction.
+data/raw/eval188cap*/
+# EVAL-189 Stage-2 strictly-forward capture + retry dirs: likewise local-only.
+data/raw/eval189cap*/
 
 # EVAL-187 24h acquisition rehearsal capture is local, under-floor, and never
 # a verdict input; keep it out of the checkout.

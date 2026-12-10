@@ -102,6 +102,11 @@ def test_capture_inventory(tmp_path):
 
 def test_window_forward_disjoint():
     assert gate.window_forward_disjoint_ok(FORWARD) is True
+    # Disjointness is vs SEALED_WINDOWS + forward floor only: the BLOCKED
+    # eval188cap attempt window is not sealed, so a trailing retry window
+    # overlapping it is still disjoint-ok (no forced multi-day idle wait).
+    assert gate.window_forward_disjoint_ok(
+        ["2026-12-06T15:53:08Z", "2026-12-10T08:41:08Z"]) is True
     assert gate.window_forward_disjoint_ok(
         ["2026-11-25T23:34:43Z", "2026-12-01T00:00:00Z"]) is False
     assert gate.window_forward_disjoint_ok(
@@ -138,6 +143,11 @@ def test_acquisition_command():
     cmd = gate.acquisition_command(end_iso="2026-12-10T08:00:00Z")
     assert "scripts/eval60_acquire_three_way.py" in cmd
     assert cmd[cmd.index("--days") + 1] == "3.7"
+    # 60, not the acquisition default 30: at 30 ETH had 142 < 150 distinct
+    # traded instruments (attempt #3 BLOCKED, B20) -- the printed command
+    # must never route a future session back into that floor trap.
+    assert gate.ACQUIRE_MAX_PER_EXPIRY == 60
+    assert cmd[cmd.index("--max-per-expiry") + 1] == "60"
     assert cmd[cmd.index("--end") + 1] == "2026-12-10T08:00:00Z"
     assert cmd[cmd.index("--out-dir") + 1].endswith("data/raw/eval188cap")
     assert "--seal" in cmd

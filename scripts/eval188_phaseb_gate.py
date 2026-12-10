@@ -13,6 +13,10 @@ artifact -- never ``NO-GO`` -- and BLOCKED is NON-TERMINAL: it is recorded
 append-only but does not satisfy the seal, so the next session must acquire
 a fresh forward capture and re-execute. Only COMBINED artifacts whose
 verdict is ``GO CONFIRMED`` or ``NO-GO CONFIRMED (PASS)`` are terminal.
+Disjointness is enforced against ``SEALED_WINDOWS`` plus the
+``FORWARD_FLOOR_START`` bound only: a trailing retry window may overlap a
+prior BLOCKED attempt window (attempts are not sealed verdict windows), so
+a compliant retry never has to idle until a trailing window clears one.
 Mirrors the sealed EVAL-186 gate pattern; new script only, never edits sealed
 artifacts or ``src/``.
 """
@@ -66,6 +70,9 @@ RUNNER_REL = "scripts/eval188_tox_gated_liquidity_replay.py"
 CAPTURE_DIR = ROOT / "data" / "raw" / "eval188cap"
 UNDERLYINGS: Tuple[str, ...] = ("BTC", "ETH")
 ACQUIRE_DAYS = 3.7
+# 60 (not the acquisition default 30): at 30, eval188cap ETH had only 142
+# distinct traded instruments (< 150 floor leg), sealing attempt #3 BLOCKED.
+ACQUIRE_MAX_PER_EXPIRY = 60
 FORWARD_FLOOR_START = "2026-11-25T23:34:43Z"
 SEALED_WINDOWS: Tuple[Tuple[str, str], ...] = (
     ("2026-11-09T06:48:16Z", "2026-11-16T06:48:16Z"),
@@ -427,7 +434,7 @@ def acquisition_command(
         "--underlying", "ETH",
         "--days", str(ACQUIRE_DAYS),
         "--end", end_iso or _utc_now_iso(),
-        "--max-per-expiry", "30",
+        "--max-per-expiry", str(ACQUIRE_MAX_PER_EXPIRY),
         "--out-dir", str(capture_dir),
         "--seal",
     ]
@@ -450,6 +457,7 @@ def _readiness_evidence(
         "forward_floor_start": FORWARD_FLOOR_START,
         "sealed_windows": [list(w) for w in SEALED_WINDOWS],
         "acquire_days": float(ACQUIRE_DAYS),
+        "acquire_max_per_expiry": int(ACQUIRE_MAX_PER_EXPIRY),
         "acquisition_command": acquisition_command(capture_dir),
         "runner": RUNNER_REL,
         "stage2_config_frozen": {
