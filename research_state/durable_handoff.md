@@ -1,35 +1,34 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:59:21Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:59:44Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
-This session (started HEAD `f825d9c1db3a7c6970d557dbef8de6fb242885f8`,
-a bare `chore(kilo): checkpoint agent session` commit stacking on the
-last proof-recording commit `496570a96` — B2 recurs; cleared only by
-finishing steps 1–6 and landing a new proof-recording commit) ends
-with ONE new proof-recording commit pushed to `origin/main`
-(HEAD == origin/main). Next session: do not trust prose hashes —
-run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
+This session (started HEAD from a bare `chore(kilo): checkpoint agent session`
+commit — B2 recurs; cleared only by finishing steps 1–6 and landing a
+new proof-recording commit) ends with ONE new proof-recording commit
+pushed to `origin/main` (HEAD == origin/main). Next session: do not
+trust prose hashes — run step 0 and trust `git log -1` + on-disk JSON
+timestamps (B3).
 
 ### Proof baselines to EXCEED (emit all three NEWER, quote verbatim
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at = 2026-12-11T05:32:48Z`, exit 0,
+  `updated_at` NEWER than `2026-12-11T05:32:48Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys),
   `gate_phase:SEALED`, `gate_exit:0` (TOP-LEVEL, not under
   `orchestrator`), `orchestrator.overall_ok:true`,
   `orchestrator.failures:[]` (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at = 2026-12-11T05:33:29Z`, exit 0, `ok:true`,
+  `generated_at` NEWER than `2026-12-11T05:33:29Z`, exit 0, `ok:true`,
   `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file — B5):
-  run at `2026-12-11T05:33:45Z`, `verdict:"BLOCKED_NO_CAPTURE"`,
+  run LAST of steps 2–5, `verdict:"BLOCKED_NO_CAPTURE"`,
   `floor_ok:false`, exit 1. Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 
@@ -130,7 +129,7 @@ handoff-only commits. Never commit `.venv-deps/`, capture payloads
 (`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
 or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T05:51:07Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T05:59:44Z)
 
 - B35 (REMOVED this session): EVAL-189 runner exceeds the default
   120 s bash timeout (replay finished `2026-12-11T05:37:38Z` only
@@ -196,7 +195,7 @@ or the watcher log.
   step 4 BLOCKED rc0, preflight BLOCKED_NO_CAPTURE exit1 (rc1),
   gate189 WAIT_CAPTURE(10), runner green (monitor, B35),
   watcher alive (heartbeat `sleeping` fresh within ~10 min,
-  ~277452 s remaining to `2026-12-14T10:57:14Z`;
+  ~277,152 s remaining to `2026-12-14T10:57:14Z`;
   pid-independent heartbeat-PRIMARY check passes:
   `python3 -u scripts/eval189_scheduled_stage2.py` process line
   present, kilo-launcher self-match excluded via `[e]val189...`
@@ -278,7 +277,8 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   never emits GO/NO-GO, never replaces EVAL-186.
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
-  watcher sleeping to `2026-12-14T10:57:14Z` (heartbeat-verified).
+  watcher sleeping to `2026-12-14T10:57:14Z` (heartbeat-verified at
+  `2026-12-11T05:58:01Z`).
 
 ## PROHIBITED / INVARIANTS
 
