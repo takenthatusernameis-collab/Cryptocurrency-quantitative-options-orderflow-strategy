@@ -1,15 +1,15 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:41:09Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:51:07Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
-This session (started HEAD `618ac59bd17bca93bf2c227fe9324796f188408c`,
-the proof-recording commit for driver `2026-12-11T05:17:30Z` /
-audit `2026-12-11T05:18:12Z` / preflight `2026-12-11T05:18:27Z`)
+This session (started HEAD `496570a96e96ed5f5b7b664fbecb9f50aaeb4543`,
+the proof-recording commit for driver `2026-12-11T05:32:48Z` /
+audit `2026-12-11T05:33:29Z` / preflight `2026-12-11T05:33:45Z`)
 ends with ONE new proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). Next session: do not trust prose hashes —
 run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
@@ -129,7 +129,7 @@ handoff-only commits. Never commit `.venv-deps/`, capture payloads
 (`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
 or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T05:41:09Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T05:51:07Z)
 
 - B35 (REMOVED this session): EVAL-189 runner exceeds the default
   120 s bash timeout (replay finished `2026-12-11T05:37:38Z` only
@@ -194,8 +194,12 @@ or the watcher log.
 - NO BLOCKER this session: driver/audit exit 0, gates SEALED,
   step 4 BLOCKED rc0, preflight BLOCKED_NO_CAPTURE exit1 (rc1),
   gate189 WAIT_CAPTURE(10), runner green (monitor, B35),
-  watcher alive (heartbeat `2026-12-11T05:38:01Z`,
-  278352.4 s remaining; python process line present).
+  watcher alive (heartbeat `sleeping` fresh within ~10 min,
+  ~277452 s remaining to `2026-12-14T10:57:14Z`;
+  pid-independent heartbeat-PRIMARY check passes:
+  `python3 -u scripts/eval189_scheduled_stage2.py` process line
+  present, kilo-launcher self-match excluded via `[e]val189...`
+  bracket pattern; no restart needed while alive).
 
 ## NEXT FOCUS CAMPAIGN — EVAL-189 Stage-2 (binding until terminal seal)
 
