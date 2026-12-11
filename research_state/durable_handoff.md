@@ -1,15 +1,15 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:22:03Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:41:09Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
-This session (started HEAD `576791dd1277dbeef0862902973f9a3135f1e0b0`,
-the proof-recording commit for driver `2026-12-11T04:59:02Z` /
-audit `2026-12-11T04:59:58Z` / preflight `2026-12-11T05:00:13Z`)
+This session (started HEAD `618ac59bd17bca93bf2c227fe9324796f188408c`,
+the proof-recording commit for driver `2026-12-11T05:17:30Z` /
+audit `2026-12-11T05:18:12Z` / preflight `2026-12-11T05:18:27Z`)
 ends with ONE new proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). Next session: do not trust prose hashes —
 run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
@@ -18,16 +18,17 @@ run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at = 2026-12-11T05:17:30Z`, exit 0,
+  `updated_at = 2026-12-11T05:32:48Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys),
   `gate_phase:SEALED`, `gate_exit:0` (TOP-LEVEL, not under
-  `orchestrator`), `orchestrator.overall_ok:true`, `failures:[]`.
+  `orchestrator`), `orchestrator.overall_ok:true`,
+  `orchestrator.failures:[]` (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at = 2026-12-11T05:18:12Z`, exit 0, `ok:true`,
+  `generated_at = 2026-12-11T05:33:29Z`, exit 0, `ok:true`,
   `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file — B5):
-  run at `2026-12-11T05:18:27Z`, `verdict:"BLOCKED_NO_CAPTURE"`,
+  run at `2026-12-11T05:33:45Z`, `verdict:"BLOCKED_NO_CAPTURE"`,
   `floor_ok:false`, exit 1. Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 
@@ -45,7 +46,7 @@ run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
 1. Driver ONCE via `background_process monitor` (timeout 600000 ms):
    `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval67_prethreshold_progress.py --execute`
    Require exit 0 and the driver proof fields above, NEWER than
-   `2026-12-11T05:17:30Z`. Do not re-run it in the same session (B6);
+   `2026-12-11T05:32:48Z`. Do not re-run it in the same session (B6);
    ~360 s targeted tests is normal.
 2. ONE sequential shell: audit then bundled pytest.
    Audit stdout is huge (full per-capture JSON, B33): redirect it
@@ -67,7 +68,7 @@ run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
    `tests/test_eval189_tox_filtered_surface_replay.py`
    `tests/test_eval189_scheduled_stage2.py`
    Expected 83 passed (recount verbatim if tests change).
-   Audit `generated_at` NEWER than `2026-12-11T05:18:12Z`.
+   Audit `generated_at` NEWER than `2026-12-11T05:33:29Z`.
 3. Same shell: `python3 scripts/eval184_phaseb_gate.py`,
    `eval185_phaseb_gate.py`, `eval186_phaseb_gate.py` — each
    `phase:SEALED`, `seal_gate_rc:0`, exit 0 (idempotent no-ops).
@@ -87,10 +88,14 @@ run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
 6. EVAL-189 Stage-2 progression (THE deliverable until terminal seal):
    - Pre-window (now < `2026-12-14T10:57:14Z`): watcher-alive
      evidence + `python3 scripts/eval189_phaseb_gate.py` ->
-     `WAIT_CAPTURE` exit 10 + `PYTHONPATH=$PWD/.venv-deps python3`
-     `scripts/eval189_tox_filtered_surface_replay.py --no-write`
-     (exit 0, `written:null`). NO manual acquisition before Dec-14:
-     its printed `--end` is clamped to `acquisition_not_before`
+     `WAIT_CAPTURE` exit 10 + runner `--no-write` (exit 0,
+     `written:null`) via `background_process monitor`
+     (timeout 600000 ms, stdout redirected to `/tmp`, then print
+     only `generated_at/written/n_captures/pooled`). NEVER the
+     default-timeout bash shell: its 120 s cap kills the runner
+     mid-replay (observed live this session, B35).
+     NO manual acquisition before Dec-14: the gate's printed
+     `--end` is clamped to `acquisition_not_before`
      (B25); an early window seals BLOCKED by construction.
    - Watcher alive check is PID-INDEPENDENT and heartbeat-PRIMARY
      (B30+B32): evidence = last line of
@@ -124,21 +129,27 @@ handoff-only commits. Never commit `.venv-deps/`, capture payloads
 (`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
 or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T05:22:03Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T05:41:09Z)
 
-- B32 (REMOVED this session): watcher pgrep self-match false
-  positives. Bare `pgrep -af eval189_scheduled_stage2` matches the
+- B35 (REMOVED this session): EVAL-189 runner exceeds the default
+  120 s bash timeout (replay finished `2026-12-11T05:37:38Z` only
+  via monitor/600000 ms after a 120 s kill). Fix in step 6: runner
+  ONLY via `background_process monitor` (timeout 600000 ms),
+  stdout to `/tmp`, summary keys extracted — never re-run it in
+  the same session once green (B6 discipline applies to step 6).
+- B32 (standing, re-verified this session): watcher pgrep self-match
+  false positives. Bare `pgrep -af eval189_scheduled_stage2` matches the
   checking shell itself and the kilo bash launcher, so a DEAD
   watcher still "passes" (observed live: launcher pid + checker
   pid both matched). Fix in step 6: heartbeat-PRIMARY evidence +
   bracket pattern `'[e]val189_scheduled_stage2.py'` + require an
   actual `python3 -u scripts/...` process line.
-- B33 (REMOVED this session): audit stdout floods agent context
+- B33 (standing): audit stdout floods agent context
   with full per-capture JSON every session (8 captures, ~9.5 s scan
   output dwarfing the 5 summary fields agents actually need).
   Fix in step 2: redirect stdout to `/tmp`, extract
   `generated_at/ok/audit_status/summary` from the rolling JSON.
-- B34 (REMOVED this session): post-Dec-14 dead-campaign gap. The
+- B34 (standing): post-Dec-14 dead-campaign gap. The
   watcher may seal EVAL-189 unattended (no session active), so the
   next session could find steps 0–5 green + gate SEALED with NO
   active campaign and stall in regression-only avoidance. Fix:
@@ -151,14 +162,17 @@ or the watcher log.
   only: step 0 expects bare, steps 1–6 + proof-recording commit
   clear it. Do not burn a session merely relabelling — the
   clearing commit must carry proofs. (This session started clean
-  on proof-recording `576791dd1`; the pattern recurs regardless.)
+  on proof-recording `618ac59bd`; the pattern recurs regardless.)
 - B29 (standing): keep every handoff line short. >2000-char
   single-line paragraphs get truncated by file readers. No
   mega-lines in future edits.
 - B30 (standing, hardened by B32): pid-bound watcher claims go
   stale on fresh checkouts. Heartbeat log tail is the proof.
-- B31 (standing): driver `gate_phase`/`gate_exit` are TOP-LEVEL
-  JSON keys, not `orchestrator.*`. Locations pinned in step 1.
+- B31 (standing): driver `gate_phase`/`gate_exit`/`tests_passed`/
+  `diagnostics_passed` are TOP-LEVEL JSON keys, not
+  `orchestrator.*`; `overall_ok`/`failures` are under
+  `orchestrator.*` (no top-level `failures`). Locations pinned
+  in step 1 — quote keys verbatim, never hunt for absent ones.
 - B1 (standing): `.venv-deps/` absent on fresh checkouts — step 0
   rebuild+verify is mandatory-first, never a reason to skip step 1.
 - B3/B5 (standing): trust `git log -1` + on-disk JSON over prose;
@@ -179,8 +193,9 @@ or the watcher log.
   watcher log gitignored. Never hand-edit the clamp or 60 back to 30.
 - NO BLOCKER this session: driver/audit exit 0, gates SEALED,
   step 4 BLOCKED rc0, preflight BLOCKED_NO_CAPTURE exit1 (rc1),
-  gate189 WAIT_CAPTURE(10), runner green, watcher alive
-  (heartbeat `2026-12-11T05:18:01Z`, 279552.5 s remaining).
+  gate189 WAIT_CAPTURE(10), runner green (monitor, B35),
+  watcher alive (heartbeat `2026-12-11T05:38:01Z`,
+  278352.4 s remaining; python process line present).
 
 ## NEXT FOCUS CAMPAIGN — EVAL-189 Stage-2 (binding until terminal seal)
 
@@ -213,7 +228,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (checkout-local, 8 captures):
 pooled unconditional −26.984338 / filtered −14.705059,
-`written:null`, runner generated `2026-12-11T05:18:31Z`.
+`written:null`, runner generated `2026-12-11T05:37:38Z`.
 
 ### CONTINGENT CAMPAIGN EVAL-190 (pre-defined now, B34 — build ONLY
 ### after EVAL-189 terminal seal; never peek/tune EVAL-189 with it)
