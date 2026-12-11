@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Single heavy-session runner for handoff steps 0 and 2-6 (checks only).
+
+Removes the recurring session bottlenecks mechanically: it rebuilds
+``.venv-deps`` when absent (B1), captures every subprocess stdout to a
+temp file so the EVAL-187 audit flood never reaches agent context
+(B33), verifies the EVAL-189 watcher by heartbeat freshness plus an
+exact ``/proc`` argv match instead of a self-matching ``pgrep`` (B32),
+and prints one compact summary JSON. It changes no frozen config,
+floor, script, or verdict: every step is the sanctioned command from
+``research_state/durable_handoff.md``, run in the mandated order with
+the preflight LAST. The driver (step 1) stays a separate once-per
+session run; this wrapper never invokes it.
+
+    python3 scripts/session_heavy_work.py --execute
+    python3 scripts/session_heavy_work.py --execute --with-runner
+
+Run ``--execute`` under an explicit long timeout (the 120 s default
+shell cap kills the bundled pytest/runner steps, B35), e.g. the bash
+tool with ``timeout=1800000``. Exit 0 iff every step matches its
+expected verdict/rc for the current capture-presence state.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+VENV_DIR = ROOT / ".venv-deps"
+WATCHER_SCRIPT = "eval189_scheduled_stage2.py"
+WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
+DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
+AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
+EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T15:53:28Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T15:59:43Z"
+HEARTBEAT_MAX_AGE_SECONDS = 600.0
+
+BUNDLED_TESTS = [
+    "tests/test_eval187_real_data_readiness_audit.py",
+    "tests/test_eval188_phaseb_gate.py",
+    "tests/test_eval188_tox_gated_liquidity_replay.py",
+    "tests/test_eval186_forward_data_preflight.py",
+    "tests/test_eval189_phaseb_gate.py",
+    "tests/test_eval189_tox_filtered_surface_replay.py",
+    "tests/test_eval189_scheduled_stage2.py",
+    "tests/test_session_heavy_work.py",
+]
+
+GATE189_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30}
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(value: Any) -> Optional[datetime]:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def is_newer(value: Any, baseline: str) -> bool:
+    parsed = parse_iso(value)
+    base = parse_iso(baseline)
+    if parsed is None or base is None:
+        return False
+    return parsed > base
+
+
+def is_watcher_argv(argv: Sequence[str]) -> bool:
+    if len(argv) < 2:
+        return False
+    if not os.path.basename(argv[0]).startswith("python"):
+        return False
+    return any(os.path.basename(arg) == WATCHER_SCRIPT for arg in argv[1:])
+
+
+def find_watcher_process(proc_root: Path = Path("/proc")) -> Optional[int]:
+    if not proc_root.is_dir():
+        return None
+    for entry in sorted(proc_root.iterdir()):
+        if not entry.name.isdigit():
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        argv = [p.decode("utf-8", "replace") for p in raw.split(b"\0") if p]
+        if is_watcher_argv(argv):
+            return int(entry.name)
+    return None
+
+
+def last_heartbeat(log_path: Path = WATCHER_LOG) -> Optional[Dict[str, Any]]:
+    try:
+        lines = log_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(record, dict):
+            return record
+    return None
+
+
+def classify_step4(capture_present: bool, rc: int,
+                   payload: Dict[str, Any]) -> bool:
+    if not capture_present:
+        return (rc == 0 and payload.get("verdict") == "BLOCKED"
+                and payload.get("floor_ok") is False
+                and payload.get("missing_underlyings") == ["BTC", "ETH"])
+    return rc == 0 and payload.get("floor_ok") is True
+
+
+def classify_step5(capture_present: bool, rc: int,
+                   payload: Dict[str, Any]) -> bool:
+    if not capture_present:
+        return (rc == 1 and payload.get("verdict") == "BLOCKED_NO_CAPTURE"
+                and payload.get("floor_ok") is False)
+    return rc == 0 and payload.get("floor_ok") is True
+
+
+def classify_gate189(rc: int, payload: Dict[str, Any]) -> bool:
+    phase = payload.get("phase")
+    return phase in GATE189_RC_BY_PHASE and GATE189_RC_BY_PHASE[phase] == rc
+
+
+def watcher_status(*, log_path: Path = WATCHER_LOG,
+                   now: Optional[datetime] = None,
+                   proc_root: Path = Path("/proc")) -> Dict[str, Any]:
+    heartbeat = last_heartbeat(log_path)
+    checked_at = now or datetime.now(timezone.utc)
+    age: Optional[float] = None
+    fresh = False
+    if heartbeat is not None:
+        ts = parse_iso(heartbeat.get("ts"))
+        if ts is not None:
+            age = (checked_at - ts).total_seconds()
+            fresh = 0.0 <= age <= HEARTBEAT_MAX_AGE_SECONDS
+    pid = find_watcher_process(proc_root)
+    proc_available = proc_root.is_dir()
+    alive = bool(fresh and (pid is not None or not proc_available))
+    return {
+        "alive": alive,
+        "heartbeat_fresh": fresh,
+        "heartbeat_age_seconds": None if age is None else round(age, 1),
+        "heartbeat_event": None if heartbeat is None else heartbeat.get("event"),
+        "heartbeat_ts": None if heartbeat is None else heartbeat.get("ts"),
+        "process_pid": pid,
+        "proc_check_available": proc_available,
+    }
+
+
+def _child_env() -> Dict[str, str]:
+    env = dict(os.environ)
+    existing = env.get("PYTHONPATH", "")
+    parts = [str(VENV_DIR)] + ([existing] if existing else [])
+    env["PYTHONPATH"] = os.pathsep.join(parts)
+    return env
+
+
+def _venv_import_ok(runner: Callable[..., Any] = subprocess.run) -> bool:
+    probe = runner(
+        [sys.executable, "-c",
+         "import numpy, pandas, scipy, pytest"],
+        cwd=str(ROOT), env=_child_env(),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        timeout=120)
+    return int(probe.returncode) == 0
+
+
+def ensure_venv(runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    if _venv_import_ok(runner):
+        return {"ok": True, "action": "present"}
+    proc = runner(
+        [sys.executable, "-m", "pip", "install", "--target",
+         str(VENV_DIR), "-r", str(ROOT / "requirements.txt")],
+        cwd=str(ROOT), env=dict(os.environ), timeout=1200)
+    if int(proc.returncode) != 0:
+        return {"ok": False, "action": "rebuilt_failed_pip"}
+    if _venv_import_ok(runner):
+        return {"ok": True, "action": "rebuilt"}
+    return {"ok": False, "action": "rebuilt_failed_import"}
+
+
+def restart_watcher(popen: Callable[..., Any] = subprocess.Popen) -> Dict[str, Any]:
+    proc = popen(
+        [sys.executable, "-u", str(ROOT / "scripts" / WATCHER_SCRIPT)],
+        cwd=str(ROOT), env=_child_env(), stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, start_new_session=True)
+    return {"ok": True, "action": "restarted", "pid": int(proc.pid)}
+
+
+def _run_step(name: str, cmd: Sequence[str], timeout: int,
+              runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    started = time.monotonic()
+    with tempfile.NamedTemporaryFile(
+            "w+", prefix=f"heavysession_{name}_", suffix=".log",
+            delete=False) as handle:
+        stdout_path = handle.name
+        proc = runner(list(cmd), cwd=str(ROOT), env=_child_env(),
+                      stdout=handle, stderr=subprocess.STDOUT,
+                      timeout=timeout)
+    rc = int(proc.returncode)
+    text = Path(stdout_path).read_text(encoding="utf-8", errors="replace")
+    payload: Dict[str, Any] = {}
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            payload = parsed
+    except ValueError:
+        pass
+    return {
+        "name": name,
+        "rc": rc,
+        "duration_seconds": round(time.monotonic() - started, 1),
+        "stdout_file": stdout_path,
+        "stdout_tail": text.strip().splitlines()[-1:] or [],
+        "payload": {k: payload.get(k) for k in
+                    ("phase", "verdict", "floor_ok", "missing_underlyings",
+                     "seal_gate_rc", "generated_at", "written")}
+        if payload else {},
+    }
+
+
+def load_proofs(driver_not_before: str,
+                audit_not_before: str) -> Dict[str, Any]:
+    proofs: Dict[str, Any] = {}
+    try:
+        driver = json.loads(DRIVER_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"ok": False, "error": f"driver unreadable: {exc}"}
+    orch = driver.get("orchestrator") or {}
+    proofs["driver"] = {
+        "updated_at": driver.get("updated_at"),
+        "newer_than_baseline": is_newer(driver.get("updated_at"),
+                                        driver_not_before),
+        "tests_passed": driver.get("tests_passed"),
+        "diagnostics_passed": driver.get("diagnostics_passed"),
+        "gate_phase": driver.get("gate_phase"),
+        "gate_exit": driver.get("gate_exit"),
+        "overall_ok": orch.get("overall_ok"),
+        "failures": orch.get("failures"),
+    }
+    proofs["driver"]["ok"] = bool(proofs["driver"]["newer_than_baseline"]
+                                  and proofs["driver"]["tests_passed"] == 2484
+                                  and proofs["driver"]["diagnostics_passed"] == 27
+                                  and proofs["driver"]["gate_phase"] == "SEALED"
+                                  and proofs["driver"]["gate_exit"] == 0
+                                  and proofs["driver"]["overall_ok"] is True
+                                  and proofs["driver"]["failures"] == [])
+    try:
+        audit = json.loads(AUDIT_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        proofs["audit"] = {"ok": False, "error": f"audit unreadable: {exc}"}
+        proofs["ok"] = False
+        return proofs
+    proofs["audit"] = {
+        "generated_at": audit.get("generated_at"),
+        "newer_than_baseline": is_newer(audit.get("generated_at"),
+                                        audit_not_before),
+        "ok": audit.get("ok"),
+        "audit_status": audit.get("audit_status"),
+        "summary": audit.get("summary"),
+    }
+    proofs["audit"]["ok"] = bool(
+        proofs["audit"]["newer_than_baseline"]
+        and proofs["audit"]["ok"] is True
+        and proofs["audit"]["audit_status"] == "PASS")
+    proofs["ok"] = bool(proofs["driver"]["ok"] and proofs["audit"]["ok"])
+    return proofs
+
+
+def run_heavy_session(*, with_runner: bool,
+                      restart_if_dead: bool,
+                      driver_not_before: str,
+                      audit_not_before: str) -> Dict[str, Any]:
+    py = sys.executable
+    steps: List[Dict[str, Any]] = []
+    oks: List[bool] = []
+
+    venv = ensure_venv()
+    steps.append({"name": "venv", **venv})
+    oks.append(bool(venv["ok"]))
+    if not venv["ok"]:
+        return {"generated_at": _utc_now_iso(), "steps": steps,
+                "overall_ok": False}
+
+    capture_present = EVAL185CAP.is_dir()
+
+    audit_step = _run_step("audit", [py, "scripts/eval187_real_data_readiness_audit.py",
+                                     "--execute"], timeout=600)
+    audit_step["ok"] = bool(audit_step["rc"] == 0)
+    steps.append(audit_step)
+    oks.append(audit_step["ok"])
+
+    audit_json = AUDIT_JSON.read_text(encoding="utf-8") if AUDIT_JSON.exists() else "{}"
+    audit_payload = json.loads(audit_json)
+    audit_step["generated_at"] = audit_payload.get("generated_at")
+    audit_step["audit_status"] = audit_payload.get("audit_status")
+    audit_step["ok"] = bool(audit_step["ok"]
+                            and audit_payload.get("ok") is True
+                            and audit_payload.get("audit_status") == "PASS")
+    oks[-1] = audit_step["ok"]
+
+    pytest_step = _run_step("pytest", [py, "-m", "pytest", "-q", *BUNDLED_TESTS],
+                            timeout=1800)
+    pytest_step["ok"] = pytest_step["rc"] == 0
+    steps.append(pytest_step)
+    oks.append(pytest_step["ok"])
+
+    for gate_name in ("eval184_phaseb_gate", "eval185_phaseb_gate",
+                      "eval186_phaseb_gate"):
+        gate_step = _run_step(gate_name, [py, f"scripts/{gate_name}.py"],
+                              timeout=300)
+        gate_step["ok"] = bool(gate_step["rc"] == 0
+                               and gate_step["payload"].get("phase") == "SEALED"
+                               and gate_step["payload"].get("seal_gate_rc") == 0)
+        steps.append(gate_step)
+        oks.append(gate_step["ok"])
+
+    step4 = _run_step("step4_eval186_no_write",
+                      [py, "scripts/eval186_track_a_fresh_window_replication.py",
+                       "--capture-dir", "data/raw/eval185cap", "--no-write"],
+                      timeout=600)
+    step4["ok"] = classify_step4(capture_present, step4["rc"],
+                                 step4["payload"])
+    steps.append(step4)
+    oks.append(step4["ok"])
+
+    step5 = _run_step("step5_preflight_last",
+                      [py, "scripts/eval186_forward_data_preflight.py"],
+                      timeout=300)
+    step5["ok"] = classify_step5(capture_present, step5["rc"],
+                                 step5["payload"])
+    step5["capture_present"] = capture_present
+    steps.append(step5)
+    oks.append(step5["ok"])
+
+    gate189 = _run_step("gate189", [py, "scripts/eval189_phaseb_gate.py"],
+                        timeout=300)
+    gate189["ok"] = classify_gate189(gate189["rc"], gate189["payload"])
+    steps.append(gate189)
+    oks.append(gate189["ok"])
+
+    if with_runner:
+        runner_step = _run_step(
+            "eval189_runner_no_write",
+            [py, "scripts/eval189_tox_filtered_surface_replay.py", "--no-write"],
+            timeout=1800)
+        runner_step["ok"] = bool(runner_step["rc"] == 0
+                                 and runner_step["payload"].get("written") is None)
+        steps.append(runner_step)
+        oks.append(runner_step["ok"])
+
+    status = watcher_status()
+    watcher_step: Dict[str, Any] = {"name": "watcher189", **status}
+    if (restart_if_dead and not status["alive"]
+            and gate189["payload"].get("phase") != "SEALED"):
+        watcher_step["restart"] = restart_watcher()
+        time.sleep(3.0)
+        watcher_step["after_restart"] = watcher_status()
+        watcher_step["ok"] = bool(watcher_step["after_restart"]["alive"])
+    else:
+        watcher_step["ok"] = bool(status["alive"]
+                                  or gate189["payload"].get("phase") == "SEALED")
+    steps.append(watcher_step)
+    oks.append(watcher_step["ok"])
+
+    proofs = load_proofs(driver_not_before, audit_not_before)
+    return {
+        "generated_at": _utc_now_iso(),
+        "steps": steps,
+        "proofs": proofs,
+        "overall_ok": bool(all(oks) and proofs["ok"]),
+    }
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Run handoff heavy steps 0 and 2-6 exactly once, "
+                    "printing only a compact summary JSON.")
+    parser.add_argument("--execute", action="store_true",
+                        help="actually run the heavy steps (default: proofs+watcher only)")
+    parser.add_argument("--with-runner", action="store_true",
+                        help="also run the EVAL-189 runner --no-write (step 6)")
+    parser.add_argument("--restart-watcher-if-dead", action="store_true",
+                        help="restart the EVAL-189 watcher via Popen if heartbeat+proc check fail")
+    parser.add_argument("--driver-not-before", default=DEFAULT_DRIVER_NOT_BEFORE)
+    parser.add_argument("--audit-not-before", default=DEFAULT_AUDIT_NOT_BEFORE)
+    args = parser.parse_args(argv)
+
+    if not args.execute:
+        summary = {
+            "generated_at": _utc_now_iso(),
+            "watcher189": watcher_status(),
+            "proofs": load_proofs(args.driver_not_before,
+                                  args.audit_not_before),
+        }
+        summary["overall_ok"] = bool(summary["proofs"]["ok"])
+        print(json.dumps(summary, indent=2, default=str))
+        return 0 if summary["overall_ok"] else 1
+
+    summary = run_heavy_session(
+        with_runner=args.with_runner,
+        restart_if_dead=args.restart_watcher_if_dead,
+        driver_not_before=args.driver_not_before,
+        audit_not_before=args.audit_not_before)
+    print(json.dumps(summary, indent=2, default=str))
+    return 0 if summary["overall_ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
