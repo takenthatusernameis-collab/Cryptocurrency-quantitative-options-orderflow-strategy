@@ -1,8 +1,8 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T03:02:30Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T03:10:41Z
 
-**Session-start HEAD (this session):** proof-recording commit (B2 cleared this session: bare checkpoints `c30cff5c2`, `e4063e274`, `719d92575` replaced by one proof-recording commit pushed to `origin/main`, `HEAD == origin/main` verified). **NO active bottleneck.** Last recorded proofs to EXCEED (new baselines): driver `2026-12-11T03:00:16Z` (2484+27, overall_ok, SEALED), audit `2026-12-11T03:00:49Z` (PASS 8/8, 83 tests), preflight stdout `2026-12-11T03:01:04Z` (BLOCKED_NO_CAPTURE exit1). Emit THREE fresh proofs each NEWER than those, quoted verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3).
+**Session-start HEAD (this session):** proof-recording commit (B2 cleared prior session: bare checkpoints `c30cff5c2`, `e4063e274`, `719d92575` replaced by one proof-recording commit pushed to `origin/main`, `HEAD == origin/main` verified). **NO active bottleneck.** Last recorded proofs to EXCEED (new baselines): driver `2026-12-11T03:00:16Z` (2484+27, overall_ok, SEALED), audit `2026-12-11T03:00:49Z` (PASS 8/8, 83 tests), preflight stdout `2026-12-11T03:01:04Z` (BLOCKED_NO_CAPTURE exit1). Emit THREE fresh proofs each NEWER than those, quoted verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3).
 
 **Last recorded proofs to EXCEED:** driver `2026-12-11T03:00:16Z` (2484+27, overall_ok, SEALED), audit `2026-12-11T03:00:49Z` (PASS 8/8, 83 tests), preflight stdout `2026-12-11T03:01:04Z` (BLOCKED_NO_CAPTURE exit1). Emit THREE fresh proofs each NEWER than those, quoted verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3).
 
@@ -26,7 +26,7 @@
 
 Then emit ALL THREE proofs each NEWER than the on-disk proofs, plus the step-6 deliverable. Commit driver + audit + handoff + stage artifacts AS A PROOF-RECORDING COMMIT, push `origin/main`, verify HEAD == origin/main, then STOP.
 
-### BOTTLENECK REVIEW (refreshed 2026-12-11T03:02:30Z)
+### BOTTLENECK REVIEW (refreshed 2026-12-11T03:10:41Z)
 
 - **B2 (CLEARED this session):** bare checkpoints `c30cff5c2`, `e4063e274`, `719d92575` replaced by a single proof-recording commit pushed to `origin/main`; `git log -1 --format='%H %s'` is the proof-recording commit and `HEAD == origin/main` verified. No bare/diagnostics-only/handoff-only ending (B2/B9 compliance).
 - **B1 (REMOVED procedurally): `.venv-deps/` absent + false PRESENT claims.** Step 0 rebuild+verify mandatory-first; this checkout present+verified.
@@ -116,6 +116,6 @@ All verdicts live in `research_state/EVAL_<n>_*.md`. Do not rerun a sealed rung 
 
 ## MANDATED SESSION PROTOCOL (one line)
 
-Every session: steps 0–6 (venv/HEAD check → driver once via monitor → EVAL-187 audit + bundled pytest incl. EVAL-189+watcher tests → three sealed gates → step-4 floor check → preflight last → **EVAL-189 Stage-2 progression per step 6: verify/restart persistent watcher pre-Dec-14, block-wait it post-Dec-14**), three proofs NEWER than `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, one proof-recording commit (never bare/diagnostics-only/handoff-only) pushed with HEAD == origin/main verified, then STOP. Edit this handoff only on genuine state change in that same commit. Do not invent substitute rungs, rerun/reseal EVAL-02..188 or EVAL-189 prereg/Stage-1, tune on evaluation evidence, weaken the floor, acquire pre-Dec-14, or use synthetic data. Steps 0–5 alone are non-compliant (B14). Refreshed 2026-12-11T03:02:30Z (session-start HEAD proof-recording — B2 cleared this session, bare checkpoints `c30cff5c2`/`e4063e274`/`719d92575` replaced, `HEAD == origin/main` verified; last proof-recording baselines driver/audit/preflight `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, 83 tests; watcher pid 3609 alive, heartbeat `2026-12-11T02:58:01Z`, sleeping to `2026-12-14T10:57:14Z`).
+Every session: steps 0–6 (venv/HEAD check → driver once via monitor → EVAL-187 audit + bundled pytest incl. EVAL-189+watcher tests → three sealed gates → step-4 floor check → preflight last → **EVAL-189 Stage-2 progression per step 6: verify/restart persistent watcher pre-Dec-14, block-wait it post-Dec-14**), three proofs NEWER than `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, one proof-recording commit (never bare/diagnostics-only/handoff-only) pushed with HEAD == origin/main verified, then STOP. Edit this handoff only on genuine state change in that same commit. Do not invent substitute rungs, rerun/reseal EVAL-02..188 or EVAL-189 prereg/Stage-1, tune on evaluation evidence, weaken the floor, acquire pre-Dec-14, or use synthetic data. Steps 0–5 alone are non-compliant (B14). Refreshed 2026-12-11T03:10:41Z (session-start HEAD proof-recording — B2 cleared prior session, bare checkpoints `c30cff5c2`/`e4063e274`/`719d92575` replaced, `HEAD == origin/main` verified; last proof-recording baselines driver/audit/preflight `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, 83 tests; watcher pid 3609 alive, heartbeat `2026-12-11T02:58:01Z`, sleeping to `2026-12-14T10:57:14Z`).
 
 (End of file)
