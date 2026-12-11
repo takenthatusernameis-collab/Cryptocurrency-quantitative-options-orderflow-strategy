@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T21:05:09Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T21:13:14Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -69,7 +69,7 @@ Bottleneck removals (binding — do not reintroduce these waits):
 
 HEAD is the proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). A bare auto-checkpoint commit, if it
-appears, is cleared only by finishing steps 0-6 and landing ONE
+appears, is cleared only by finishing steps 1-6 and landing ONE
 new proof-recording commit pushed to `origin/main` (HEAD ==
 origin/main); a `COMPLETED_AT_HEAD` fast check at a
 proof-recording HEAD needs no commit at all (nothing changed).
@@ -104,8 +104,8 @@ clean tree (any local edit voids it).
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T21:04:55Z` (this session
-  `2026-12-11T21:04:55Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-11T21:13:57Z` (this session
+  `2026-12-11T21:13:57Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   105 passed (9 files, 16 in `test_session_heavy_work.py`,
