@@ -1,16 +1,17 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:56:31Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:58:40Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
-This session (started HEAD `679db88b221812229d510f5052792ae9b0a18f37`,
-the proof-recording commit for driver `2026-12-11T05:32:48Z` /
-audit `2026-12-11T05:33:29Z` / preflight `2026-12-11T05:33:45Z`)
-ends with ONE new proof-recording commit pushed to `origin/main`
+This session (started HEAD `f825d9c1db3a7c6970d557dbef8de6fb242885f8`,
+a bare `chore(kilo): checkpoint agent session` commit stacking on the
+last proof-recording commit `496570a96` — B2 recurs; cleared only by
+finishing steps 1–6 and landing a new proof-recording commit) ends
+with ONE new proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). Next session: do not trust prose hashes —
 run step 0 and trust `git log -1` + on-disk JSON timestamps (B3).
 
