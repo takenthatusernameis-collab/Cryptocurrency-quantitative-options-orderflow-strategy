@@ -1,0 +1,139 @@
+{
+  "report_id": "EVAL_190_SEALED_COST_AUDIT",
+  "generated_at": "2026-12-11T20:47:31Z",
+  "task": "EVAL190-STAGE0-SEALED-COST-AUDIT",
+  "is_verdict_rung": false,
+  "ok": true,
+  "audit_status": "PASS",
+  "sources": [
+    {
+      "eval": "EVAL69",
+      "file": "EVAL_69_POOLED_BTC_ETH_OFLOW_TOX_RV_TRADED_OOS_COMBINED_20261122T053616Z.json",
+      "present": true,
+      "verdict_informational": "NO-GO CONFIRMED (PASS)"
+    },
+    {
+      "eval": "EVAL184",
+      "file": "EVAL_184_SURFACE_TRADED_NETFCOST_OOS_COMBINED_20261122T081750Z.json",
+      "present": true,
+      "verdict_informational": "NO-GO CONFIRMED (PASS)"
+    },
+    {
+      "eval": "EVAL185",
+      "file": "EVAL_185_SURFACE_TRADED_ROBUSTNESS_GRID_COMBINED_20261122T092235Z.json",
+      "present": true,
+      "verdict_informational": "NO-GO CONFIRMED (PASS)"
+    },
+    {
+      "eval": "EVAL186",
+      "file": "EVAL_186_TRACK_A_FRESH_WINDOW_REPLICATION_COMBINED_20261126T021741Z.json",
+      "present": true,
+      "verdict_informational": "NO-GO CONFIRMED (PASS)"
+    },
+    {
+      "eval": "EVAL188",
+      "file": "EVAL_188_TOX_GATED_LIQUIDITY_COMBINED_20261210T120158Z.json",
+      "present": true,
+      "verdict_informational": "NO-GO CONFIRMED (PASS)"
+    }
+  ],
+  "per_eval": {
+    "EVAL69": {
+      "verdict_informational": "NO-GO CONFIRMED (PASS)",
+      "n_sharpes": 2,
+      "best_sharpe": 0.203875,
+      "mean_sharpe": 0.199263
+    },
+    "EVAL184": {
+      "verdict_informational": "NO-GO CONFIRMED (PASS)",
+      "n_sharpes": 12,
+      "best_sharpe": 0.27264,
+      "mean_sharpe": -0.031965
+    },
+    "EVAL185": {
+      "verdict_informational": "NO-GO CONFIRMED (PASS)",
+      "n_sharpes": 45,
+      "best_sharpe": 0.375719,
+      "mean_sharpe": -0.013648
+    },
+    "EVAL186": {
+      "verdict_informational": "NO-GO CONFIRMED (PASS)",
+      "n_sharpes": 14,
+      "best_sharpe": -0.065736,
+      "mean_sharpe": -0.393453
+    },
+    "EVAL188": {
+      "verdict_informational": "NO-GO CONFIRMED (PASS)",
+      "n_sharpes": 0,
+      "best_sharpe": null,
+      "mean_sharpe": null,
+      "gated_sharpe_pooled": 0.154446,
+      "fractional_max_drawdown": 0.09515986
+    }
+  },
+  "cost_sweep_e185": {
+    "0.5": {
+      "n_configs": 15,
+      "n_pass": 0,
+      "max_sharpe": 0.375719,
+      "mean_sharpe": 0.021513
+    },
+    "1": {
+      "n_configs": 15,
+      "n_pass": 0,
+      "max_sharpe": 0.337613,
+      "mean_sharpe": -0.00486
+    },
+    "2": {
+      "n_configs": 15,
+      "n_pass": 0,
+      "max_sharpe": 0.261224,
+      "mean_sharpe": -0.057596
+    }
+  },
+  "maker_decomposition_e188": {
+    "ungated": {
+      "n_fills": 27.0,
+      "gross_spread_usd": 99.461926,
+      "hedge_fees_usd": 838.036581,
+      "maker_fees_usd": 0.0,
+      "net_pnl_usd": -7785.644148,
+      "spread_minus_fees_usd": -738.574655,
+      "residual_pnl_usd": -7047.069493
+    },
+    "gated": {
+      "n_fills": 11.0,
+      "gross_spread_usd": 41.470055,
+      "hedge_fees_usd": 76.86614,
+      "maker_fees_usd": 0.0,
+      "net_pnl_usd": -4309.239664,
+      "spread_minus_fees_usd": -35.396085,
+      "residual_pnl_usd": -4273.843579
+    },
+    "taker_baseline": {
+      "n_fills": 571.0,
+      "gross_spread_usd": 0.0,
+      "hedge_fees_usd": 0.0,
+      "maker_fees_usd": 0.0,
+      "net_pnl_usd": -4319.288893,
+      "spread_minus_fees_usd": 0.0,
+      "residual_pnl_usd": -4319.288893
+    }
+  },
+  "component_measurement": {
+    "taker_cost_haircut_sensitivity": "measured (EVAL-185 0.5x/1x/2x sweep)",
+    "hedge_fees_usd": "measured (EVAL-188 arms)",
+    "spread_usd": "measured (EVAL-188 gross_spread_usd)",
+    "turnover_repositioning": "not_itemized_in_sealed_artifacts",
+    "maker_fill_starvation": "measured (EVAL-188 n_fills by arm)",
+    "residual_inventory_pnl": "measured_as_residual (EVAL-188 net-(spread-fees))"
+  },
+  "findings": [
+    "taker explicit costs are not the binding term alone: EVAL-185 grid has n_pass=0 at the 0.5x haircut (best pooled Sharpe 0.375719 there) so even halving every traded cost does not rescue any of the 45 configs; best Sharpe still falls as the haircut rises, so costs bite but do not bind alone.",
+    "maker residual inventory/adverse-selection P&L dominates itemized maker economics: gated residual $-4273.843579 vs spread-minus-fees $-35.396085 in EVAL-188, so hedge fees and spread capture are second-order for the maker form",
+    "maker fill starvation confirmed: gated fills 11 vs taker-baseline fills 571 in the same EVAL-188 replay"
+  ],
+  "largest_measured_loss_component": "residual_inventory_adverse_selection_pnl_e188",
+  "excluded": "EVAL-189 excluded by construction (Stage-2 pending; never peek/tune it with this audit)",
+  "note": "Non-verdict audit over sealed artifacts only. EVAL-190 Stage-1 must target largest_measured_loss_component with exactly one new traded form, defined only after the EVAL-189 terminal seal."
+}

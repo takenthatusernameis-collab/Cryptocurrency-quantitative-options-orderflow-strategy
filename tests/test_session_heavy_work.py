@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43)."""
 
 from __future__ import annotations
 
@@ -182,3 +182,61 @@ def test_bump_baselines_rewrites_only_when_newer(tmp_path):
     again = heavy.bump_baselines(
         "2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z", path=script)
     assert again["action"] == "unchanged"
+
+
+def test_load_proofs_at_baseline_content_ok_but_not_newer(tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    proofs = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    assert proofs["ok"] is False
+    assert proofs["content_ok"] is True
+    assert proofs["at_baseline"] is True
+    assert proofs["driver"]["content_ok"] is True
+    assert proofs["audit"]["content_ok"] is True
+
+
+def _head(**over):
+    head = {"available": True, "subject_proof_recording": True, "dirty": False,
+            "driver_ts": "2026-12-11T17:00:00Z", "audit_ts": "2026-12-11T17:01:00Z"}
+    head.update(over)
+    return head
+
+
+def test_classify_fast_state_matrix(tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    assert heavy.classify_fast_state(fresh, _head()) == ("FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(at_baseline, _head()) == ("COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(at_baseline, _head(dirty=True)) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(at_baseline, _head(driver_ts="2026-12-11T16:00:00Z")) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(at_baseline, _head(subject_proof_recording=False)) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(at_baseline, {"available": False}) == ("STALE_OR_DIRTY", False)
+    _write_proofs(tmp_path, monkeypatch, 2483, 27)
+    bad = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    assert heavy.classify_fast_state(bad, _head()) == ("STALE_OR_DIRTY", False)
+
+
+def test_head_proof_state_fake_git():
+    def make_runner(dirty, rc=0):
+        def runner(cmd, **kw):
+            if "log" in cmd:
+                out = "proof-recording: driver x\n"
+            elif "status" in cmd:
+                out = " M scripts/session_heavy_work.py\n" if dirty else ""
+            elif any("EVAL_67" in c for c in cmd):
+                out = json.dumps({"updated_at": "2026-12-11T17:00:00Z"})
+            elif any("EVAL_187" in c for c in cmd):
+                out = json.dumps({"generated_at": "2026-12-11T17:01:00Z"})
+            else:
+                out = ""
+            return type("P", (), {"returncode": rc, "stdout": out})()
+        return runner
+
+    clean = heavy.head_proof_state(runner=make_runner(dirty=False))
+    assert clean["available"] is True and clean["dirty"] is False
+    assert clean["subject_proof_recording"] is True
+    assert clean["driver_ts"] == "2026-12-11T17:00:00Z"
+    assert clean["audit_ts"] == "2026-12-11T17:01:00Z"
+    dirty = heavy.head_proof_state(runner=make_runner(dirty=True))
+    assert dirty["dirty"] is True
+    assert heavy.head_proof_state(runner=make_runner(dirty=False, rc=1)) == {"available": False}

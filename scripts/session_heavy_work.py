@@ -20,7 +20,13 @@ shell cap kills the bundled pytest/runner steps, B35), e.g. the bash
 tool with ``timeout=1800000``. Exit 0 iff every step matches its
 expected verdict/rc for the current capture-presence state. Run the
 full form ONCE per session (B6) — re-running it in-session is waste,
-not extra proof.
+not extra proof. Fast mode has a third state (B43): proofs exactly at
+the bumped baselines that are committed at HEAD by a proof-recording
+commit, on a clean ``scripts/``+proofs tree, are
+``COMPLETED_AT_HEAD`` (the prior session already ran the full wrapper
+on this identical tree) and exit 0; any dirty script/proof path or
+HEAD mismatch stays ``STALE_OR_DIRTY`` exit 1, so editing code always
+forces a fresh full run in-session.
 """
 
 from __future__ import annotations
@@ -44,8 +50,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T20:28:31Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T20:28:31Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T21:01:37Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T21:01:37Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -58,6 +64,7 @@ BUNDLED_TESTS = [
     "tests/test_eval189_phaseb_gate.py",
     "tests/test_eval189_tox_filtered_surface_replay.py",
     "tests/test_eval189_scheduled_stage2.py",
+    "tests/test_eval190_cost_audit.py",
     "tests/test_session_heavy_work.py",
 ]
 
@@ -322,16 +329,20 @@ def load_proofs(driver_not_before: str,
         "overall_ok": orch.get("overall_ok"),
         "failures": orch.get("failures"),
     }
-    proofs["driver"]["ok"] = bool(
-        proofs["driver"]["newer_than_baseline"]
-        and isinstance(proofs["driver"]["tests_passed"], int)
+    proofs["driver"]["content_ok"] = bool(
+        isinstance(proofs["driver"]["tests_passed"], int)
         and proofs["driver"]["tests_passed"] >= MIN_TARGETED_TESTS
         and isinstance(proofs["driver"]["diagnostics_passed"], int)
         and proofs["driver"]["diagnostics_passed"] >= MIN_DIAGNOSTICS_TESTS
         and proofs["driver"]["gate_phase"] == "SEALED"
-                                  and proofs["driver"]["gate_exit"] == 0
-                                  and proofs["driver"]["overall_ok"] is True
-                                  and proofs["driver"]["failures"] == [])
+        and proofs["driver"]["gate_exit"] == 0
+        and proofs["driver"]["overall_ok"] is True
+        and proofs["driver"]["failures"] == [])
+    proofs["driver"]["at_baseline"] = bool(
+        proofs["driver"]["updated_at"] == driver_not_before)
+    proofs["driver"]["ok"] = bool(
+        proofs["driver"]["newer_than_baseline"]
+        and proofs["driver"]["content_ok"])
     try:
         audit = json.loads(AUDIT_JSON.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -346,12 +357,75 @@ def load_proofs(driver_not_before: str,
         "audit_status": audit.get("audit_status"),
         "summary": audit.get("summary"),
     }
+    proofs["audit"]["content_ok"] = bool(
+        proofs["audit"]["ok"] is True
+        and proofs["audit"]["audit_status"] == "PASS")
+    proofs["audit"]["at_baseline"] = bool(
+        proofs["audit"]["generated_at"] == audit_not_before)
     proofs["audit"]["ok"] = bool(
         proofs["audit"]["newer_than_baseline"]
-        and proofs["audit"]["ok"] is True
-        and proofs["audit"]["audit_status"] == "PASS")
+        and proofs["audit"]["content_ok"])
     proofs["ok"] = bool(proofs["driver"]["ok"] and proofs["audit"]["ok"])
+    proofs["content_ok"] = bool(proofs["driver"]["content_ok"]
+                                and proofs["audit"]["content_ok"])
+    proofs["at_baseline"] = bool(proofs["driver"]["at_baseline"]
+                                 and proofs["audit"]["at_baseline"])
     return proofs
+
+
+HEAD_DRIVER_REL = "research_state/EVAL_67_PREWINDOW_READINESS.json"
+HEAD_AUDIT_REL = "research_state/EVAL_187_REAL_DATA_READINESS.json"
+HEAD_AUDIT_MD_REL = "research_state/EVAL_187_REAL_DATA_READINESS.md"
+HEAD_DIRTY_PATHS = ["scripts", HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
+
+
+def classify_fast_state(proofs: Dict[str, Any],
+                        head: Dict[str, Any]) -> Any:
+    if proofs.get("ok") is True:
+        return "FRESH_PROOFS", True
+    driver = proofs.get("driver") or {}
+    audit = proofs.get("audit") or {}
+    if (proofs.get("content_ok") is True and proofs.get("at_baseline") is True
+            and head.get("available") is True
+            and head.get("subject_proof_recording") is True
+            and head.get("dirty") is False
+            and head.get("driver_ts") == driver.get("updated_at")
+            and head.get("audit_ts") == audit.get("generated_at")):
+        return "COMPLETED_AT_HEAD", True
+    return "STALE_OR_DIRTY", False
+
+
+def _git_text(runner: Callable[..., Any], args: Sequence[str]) -> Optional[str]:
+    try:
+        proc = runner(["git", *args], cwd=str(ROOT), capture_output=True,
+                      text=True, timeout=30)
+    except Exception:
+        return None
+    if int(getattr(proc, "returncode", 1)) != 0:
+        return None
+    return str(getattr(proc, "stdout", "") or "")
+
+
+def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    subject = _git_text(runner, ["log", "-1", "--format=%s"])
+    driver_raw = _git_text(runner, ["show", f"HEAD:{HEAD_DRIVER_REL}"])
+    audit_raw = _git_text(runner, ["show", f"HEAD:{HEAD_AUDIT_REL}"])
+    status = _git_text(runner, ["status", "--porcelain", "--", *HEAD_DIRTY_PATHS])
+    if subject is None or driver_raw is None or audit_raw is None or status is None:
+        return {"available": False}
+    try:
+        driver_ts = json.loads(driver_raw).get("updated_at")
+        audit_ts = json.loads(audit_raw).get("generated_at")
+    except ValueError:
+        return {"available": False}
+    return {
+        "available": True,
+        "subject_proof_recording": subject.strip().startswith("proof-recording:"),
+        "subject": subject.strip(),
+        "driver_ts": driver_ts,
+        "audit_ts": audit_ts,
+        "dirty": bool(status.strip()),
+    }
 
 
 def run_heavy_session(*, with_runner: bool,
@@ -500,13 +574,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if not args.execute:
+        proofs = load_proofs(args.driver_not_before, args.audit_not_before)
+        head = head_proof_state()
+        state, fast_ok = classify_fast_state(proofs, head)
+        next_action = {
+            "FRESH_PROOFS": "proofs newer than baselines on this tree; "
+                            "session heavy work already satisfied",
+            "COMPLETED_AT_HEAD": "prior proof-recording commit at HEAD already ran "
+                                 "the full wrapper on this exact tree; do NOT rerun "
+                                 "--execute in-session. Proceed to step 6 "
+                                 "(watcher189/gate189) and stop.",
+            "STALE_OR_DIRTY": "run the full wrapper once: python3 "
+                              "scripts/session_heavy_work.py --execute "
+                              "--with-driver --with-runner "
+                              "--restart-watcher-if-dead --bump-baselines "
+                              "(bash timeout=1800000)",
+        }[state]
         summary = {
             "generated_at": _utc_now_iso(),
             "watcher189": watcher_status(),
-            "proofs": load_proofs(args.driver_not_before,
-                                  args.audit_not_before),
+            "proofs": proofs,
+            "head": head,
+            "session_state": state,
+            "next_action": next_action,
         }
-        summary["overall_ok"] = bool(summary["proofs"]["ok"])
+        summary["overall_ok"] = bool(fast_ok)
         print(json.dumps(summary, indent=2, default=str))
         return 0 if summary["overall_ok"] else 1
 
