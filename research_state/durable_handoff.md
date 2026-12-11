@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T18:43:51Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T19:14:45Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -22,6 +22,28 @@ TL;DR (read this first, detail below is binding):
   `eval189capN` per retry). Terminal seal activates EVAL-190
   in the same commit (contingent campaign below).
 
+Bottleneck removals (binding — do not reintroduce these waits):
+- Missing `.venv-deps/` (fresh checkout): wrapper auto-rebuilds;
+  never a manual-bootstrap excuse.
+- Absent `data/raw/eval185cap` / `eval189cap` pre-window: the
+  wrapper already classifies step4/5 `BLOCKED` and gate189
+  `WAIT_CAPTURE`(10) as ok — data-presence, never a blocker,
+  never a reason to acquire early or invent a substitute.
+- Dec-11→14 idle gap: the persistent watcher sleeps to
+  `2026-12-14T10:57:14Z` unattended; pre-window wrapper-green
+  + watcher-alive IS completion (no manufactured busywork).
+  If the watcher is found dead, `--restart-watcher-if-dead`
+  (wrapper) or one `persistent:true` restart revives it — the
+  only sanctioned revival, never a second live copy.
+- Hand-chaining steps 0-5, stale-proof sessions, and
+  timestamp-only bumps: all collapsed into the ONE wrapper
+  command below (incl. its `--bump-baselines` auto-rewrite).
+  Fast mode (`python3 scripts/session_heavy_work.py`, exit 1
+  until fresh proofs exist) is the anti-avoidance tripwire:
+  exit 1 = you have NOT done the heavy work yet. A red full
+  run = fix the documented wrapper/test bug, then rerun ONCE;
+  never hand-chain around it, never declare red/green by prose.
+
 HEAD is the proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). A bare auto-checkpoint commit, if it
 appears, is cleared only by finishing steps 0-6 and landing ONE
@@ -38,31 +60,31 @@ non-compliance.
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-11T18:38:07Z`, exit 0,
+  `updated_at` NEWER than `2026-12-11T19:11:24Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-11T18:38:07Z`, exit 0,
+  `generated_at` NEWER than `2026-12-11T19:11:24Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-11T18:38:23Z`,
+  `generated_at` NEWER than `2026-12-11T19:11:40Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T18:43:51Z`; bundled pytest
+  generated NEWER than `2026-12-11T19:14:45Z`; bundled pytest
   96 passed (8 files, 13 in `test_session_heavy_work.py` —
   recount verbatim from `wrapper` step if the list changes);
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-11T18:38:24Z` this session (pooled
+  generated `2026-12-11T19:11:41Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-11T18:38:07Z`
+  `baseline_bump.action:"bumped"` to `2026-12-11T19:11:24Z`
   for BOTH defaults.
 
 ### Mandatory every session, in order (steps 0-6; steps 0-5 alone = FAIL)
@@ -132,9 +154,9 @@ non-compliance.
       Never invented acquisitions, threshold tweaks, or
       timestamp bumps.
    - Watcher restarted PRIMARY path if the wrapper reports it
-     dead (fresh-checkout absence is normal; this session it
+      dead (fresh-checkout absence is normal; this session it
       was ALIVE from the prior session — heartbeat `sleeping`
-      `2026-12-11T18:38:41Z`, pid 3621, wrapper-verified;
+      `2026-12-11T19:13:41Z`, pid 3621, wrapper-verified;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session):
      `background_process start`, `persistent:true`, command
@@ -198,7 +220,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-11T18:38:24Z`): pooled unconditional −26.984338 /
+`2026-12-11T19:11:41Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -246,7 +268,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher alive this session (heartbeat-verified `sleeping` at
-  `2026-12-11T18:38:41Z`, pid 3621 — re-verify every session).
+  `2026-12-11T19:13:41Z`, pid 3621 — re-verify every session).
 - Session tooling: `scripts/session_heavy_work.py` is the
   sanctioned steps 0-6 runner in its full flag form;
   `--bump-baselines` moves its `DEFAULT_*_NOT_BEFORE` each
