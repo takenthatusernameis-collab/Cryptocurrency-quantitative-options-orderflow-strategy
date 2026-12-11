@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottleneck removals B1/B32/B33/B38/B39/B40)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42)."""
 
 from __future__ import annotations
 
@@ -84,6 +84,13 @@ def test_classify_gate189_rc_mapping():
     assert heavy.classify_gate189(30, {"phase": "DUE"}) is True
     assert heavy.classify_gate189(10, {"phase": "SEALED"}) is False
     assert heavy.classify_gate189(1, {"phase": "FAILED"}) is False
+    # B42: BLOCKED_RECORDED is a legitimate non-terminal retry state
+    # (rc 1, same code as FAILED -- the phase pairing separates them).
+    assert heavy.classify_gate189(1, {"phase": "BLOCKED_RECORDED"}) is True
+    assert heavy.classify_gate189(0, {"phase": "BLOCKED_RECORDED"}) is False
+    assert heavy.classify_gate189(10, {"phase": "BLOCKED_RECORDED"}) is False
+    # A not-green runner must never be masked as progress.
+    assert heavy.classify_gate189(20, {"phase": "WAIT_RUNNER"}) is False
 
 
 def test_ensure_venv_present_short_circuit(monkeypatch):

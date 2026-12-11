@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T16:37:15Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T17:04:32Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -22,7 +22,7 @@ non-compliance.
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-11T16:33:38Z`, exit 0,
+  `updated_at` NEWER than `2026-12-11T17:00:58Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   wrapper now enforces >=2484/>=27 minimums, B40 — quote the
   ACTUAL counts verbatim), `gate_phase:SEALED`, `gate_exit:0`
@@ -30,22 +30,24 @@ non-compliance.
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-11T16:33:38Z`, exit 0,
+  `generated_at` NEWER than `2026-12-11T17:00:58Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file — B5; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-11T16:33:54Z`,
+  `generated_at` NEWER than `2026-12-11T17:01:13Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T16:36:55Z`; bundled pytest
+  generated NEWER than `2026-12-11T17:04:16Z`; bundled pytest
   96 passed (8 files, 13 in `test_session_heavy_work.py` —
   recount verbatim from `wrapper` step if the list changes);
-  gate189 `WAIT_CAPTURE` rc10 pre-window; runner `written:null`,
-  generated `2026-12-11T16:33:55Z` this session (pooled
+  gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
+  `BLOCKED_RECORDED` rc1 is also wrapper-ok, B42);
+  runner `written:null`,
+  generated `2026-12-11T17:01:14Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-11T16:33:38Z`
+  `baseline_bump.action:"bumped"` to `2026-12-11T17:00:58Z`
   for BOTH defaults (B39).
 
 ### Mandatory every session, in order (steps 0-6; steps 0-5 alone = FAIL)
@@ -111,10 +113,10 @@ non-compliance.
      watcher-alive + documented bottleneck removal in the
      wrapper/tests only — never invented acquisitions,
      threshold tweaks, or timestamp bumps.
-   - Watcher restarted PRIMARY path if the wrapper reports it
-     dead (fresh-checkout absence is normal, B37; this session
-     it was ALIVE from the prior session — heartbeat `sleeping`
-     `2026-12-11T16:33:41Z`, pid 3621, wrapper-verified;
+    - Watcher restarted PRIMARY path if the wrapper reports it
+      dead (fresh-checkout absence is normal, B37; this session
+      it was ALIVE from the prior session — heartbeat `sleeping`
+      `2026-12-11T17:03:41Z`, pid 3621, wrapper-verified;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session):
      `background_process start`, `persistent:true`, command
@@ -123,15 +125,17 @@ non-compliance.
      one is alive. The wrapper's `--restart-watcher-if-dead` is
      the detached fallback. Post-Dec-14 a restart acquires
      immediately (watcher `sleep_until` returns 0 once eligible).
-   - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the
-     watcher in-session (same-session seal, B24), then
-     `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`.
-     Terminal `SEALED`(0) ends the campaign AND activates the
-     contingent EVAL-190 below (B34) in the same commit;
-     `BLOCKED_RECORDED`(1) is non-terminal — retry next fresh dir
-     `eval189cap2`, `eval189cap3`, ... (watcher does ≤6 attempts;
-     wrapper classifies a `DUE`(30) gate189 step ok and a
-     `BLOCKED_RECORDED`(1) step NOT ok — expected, keep retrying).
+    - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the
+      watcher in-session (same-session seal, B24), then
+      `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`.
+      Terminal `SEALED`(0) ends the campaign AND activates the
+      contingent EVAL-190 below (B34) in the same commit;
+      `BLOCKED_RECORDED`(1) is non-terminal — retry next fresh dir
+      `eval189cap2`, `eval189cap3`, ... (watcher does ≤6 attempts).
+      Since B42 the wrapper classifies `BLOCKED_RECORDED`(1) ok
+      (phase+rc paired; `FAILED`(1) and `WAIT_RUNNER`(20) stay
+      not-ok), so baseline bump still fires and a legitimate
+      retry loop stays green — never treat that green as a seal.
 
 Then: commit driver JSON + audit JSON/MD + this handoff + the
 wrapper (incl. its auto-bumped `DEFAULT_*_NOT_BEFORE`, B39) +
@@ -144,7 +148,37 @@ handoff-only bump — do not repeat it). Never commit
 `.venv-deps/`, capture payloads (`data/raw/eval188cap*/`,
 `data/raw/eval189cap*/`, gitignored globs), or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T16:37:15Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T17:04:32Z)
+
+- B42 (REMOVED this session, by code): post-window red-forever
+  trap. `GATE189_RC_BY_PHASE` accepted only WAIT_CAPTURE/SEALED/
+  DUE, so a legitimate `BLOCKED_RECORDED`(1) — append-only BLOCKED
+  record, watcher retries next fresh dir unattended — forced
+  wrapper `overall_ok:false`, skipped the B39 baseline bump, and
+  left proofs stale-red for every later session until terminal
+  seal: green was impossible during a correct retry, inviting
+  agents to hand-acquire the same dir or stall. Fix: map gains
+  `"BLOCKED_RECORDED": 1` (phase+rc pairing keeps `FAILED`(1)
+  not-ok; `WAIT_RUNNER`(20) deliberately stays not-ok — a
+  not-green runner is a break, not a retry state). Tests extended
+  in `test_classify_gate189_rc_mapping` (bundled still 96 passed,
+  13 wrapper tests). This session proved the full wrapper green
+  pre-window anyway: driver rc0 in 467.5 s, runner rc0 in
+  182.6 s, wrapper rc0 `overall_ok:true` at
+  `2026-12-11T17:04:16Z`, bumped both defaults to
+  `2026-12-11T17:00:58Z`.
+- B43 (NEW this session, mitigated procedurally): watcher
+  attempts exhaustion. After ≤6 BLOCKED attempts the watcher
+  logs `attempts_exhausted` and exits rc1 dead; the next
+  session's wrapper `--restart-watcher-if-dead` restarts it at
+  attempt 1 (`capture_present_skip_acquire` on eval189cap ->
+  gate re-execute -> BLOCKED append-only -> attempt 2 acquires
+  fresh...). Workable but slow and easy to misread as a loop.
+  Mitigation: if two consecutive sessions show watcher restarts
+  + `BLOCKED_RECORDED` with no terminal seal, post-window only,
+  block-wait the restarted watcher in-session (B24) instead of
+  firing another wrapper; never hand-acquire into an existing
+  started dir (watcher `partial_dir_skip` + fresh-dir rule).
 
 - B38 (REMOVED this session, by code): the driver was a separate
   manual step 1 (own monitor run, own timeout trap, easy to
@@ -198,7 +232,7 @@ handoff-only bump — do not repeat it). Never commit
   exact `/proc` argv); restart PRIMARY via persistent
   `background_process`, FALLBACK via wrapper Popen. Never trust
   a prior session's alive claim across checkouts. (This
-  session: alive, pid 3621, heartbeat `2026-12-11T16:33:41Z`.)
+  session: alive, pid 3621, heartbeat `2026-12-11T17:03:41Z`.)
 - AGENTS.md duplication (mitigated this session): AGENTS.md's
   hand-chained queue duplicated this handoff (and its
   >2000-char lines truncate, B29) — future agents following it
@@ -229,9 +263,11 @@ handoff-only bump — do not repeat it). Never commit
   stack bare commits. Procedural fix: step 0 expects bare,
   steps 1-6 + proof-recording commit clear it; never burn a
   session merely relabelling. (This session started on
-  `097e9356887f...` "proof-recording: handoff timestamp bump
-  2026-12-11T16:08:44Z ..." — a handoff-only commit, HEAD ==
-  origin/main; this session's commit supersedes that pattern.)
+  `a4a4a22bd259...` "proof-recording: driver 2026-12-11T16:33:38Z
+  audit 2026-12-11T16:33:38Z preflight 2026-12-11T16:33:54Z
+  step6 EVAL-189 WAIT_CAPTURE runner written:null watcher
+  alive" — HEAD == origin/main; this session's commit
+  supersedes that pattern with a B42 code removal.)
 - B29 (standing): keep every handoff line short. >2000-char
   single-line paragraphs get truncated by file readers.
 - B30 (standing, subsumed by B32/B37 fix): pid-bound watcher
@@ -261,14 +297,14 @@ handoff-only bump — do not repeat it). Never commit
   acquires+seals; watcher log gitignored. Never hand-edit the
   clamp or 60 back to 30.
 - NO BLOCKER this session: single-command wrapper rc0
-  `overall_ok:true` (`2026-12-11T16:36:55Z`; driver rc0
-  `2026-12-11T16:33:38Z` 2484+27, audit PASS same ts, bundled
+  `overall_ok:true` (`2026-12-11T17:04:16Z`; driver rc0
+  `2026-12-11T17:00:58Z` 2484+27, audit PASS same ts, bundled
   pytest 96 passed, gates SEALED, step4 BLOCKED rc0, preflight
-  BLOCKED_NO_CAPTURE rc1 at `2026-12-11T16:33:54Z`, gate189
-  WAIT_CAPTURE rc10, runner green `2026-12-11T16:33:55Z`),
-  `baseline_bump` bumped both defaults to `2026-12-11T16:33:38Z`,
+  BLOCKED_NO_CAPTURE rc1 at `2026-12-11T17:01:13Z`, gate189
+  WAIT_CAPTURE rc10, runner green `2026-12-11T17:01:14Z`),
+  `baseline_bump` bumped both defaults to `2026-12-11T17:00:58Z`,
   watcher alive pid 3621 heartbeat `sleeping`
-  `2026-12-11T16:33:41Z`.
+  `2026-12-11T17:03:41Z`.
 
 ## NEXT FOCUS CAMPAIGN — EVAL-189 Stage-2 (binding until terminal seal)
 
@@ -300,7 +336,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-11T16:33:55Z`): pooled unconditional −26.984338 /
+`2026-12-11T17:01:14Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -348,7 +384,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher alive this session (heartbeat-verified `sleeping` at
-  `2026-12-11T16:33:41Z`, pid 3621 — re-verify every session, B37).
+  `2026-12-11T17:03:41Z`, pid 3621 — re-verify every session, B37).
 - Session tooling: `scripts/session_heavy_work.py` (B36+B38+B39)
   is the sanctioned steps 0-6 runner in its full flag form;
   `--bump-baselines` moves its `DEFAULT_*_NOT_BEFORE` each

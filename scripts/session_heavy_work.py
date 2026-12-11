@@ -44,8 +44,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T16:33:38Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T16:33:38Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T17:00:58Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T17:00:58Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -61,7 +61,15 @@ BUNDLED_TESTS = [
     "tests/test_session_heavy_work.py",
 ]
 
-GATE189_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30}
+# BLOCKED_RECORDED (B42): gate --execute sealed an append-only BLOCKED
+# record (floor/disjoint/power fail). Non-terminal by contract -- the
+# watcher retries the next fresh dir unattended. Classifying it ok
+# keeps a legitimate post-window retry green (baseline bump allowed)
+# instead of red-forever; FAILED (also rc 1) stays not-ok because the
+# classify pairs phase with rc, and WAIT_RUNNER (20) stays not-ok
+# because a not-green runner is a real break to fix, not a retry state.
+GATE189_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
+                       "BLOCKED_RECORDED": 1}
 
 
 def _utc_now_iso() -> str:
