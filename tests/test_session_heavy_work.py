@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottleneck removals B1/B32/B33)."""
+"""Tests for scripts/session_heavy_work.py (bottleneck removals B1/B32/B33/B38/B39/B40)."""
 
 from __future__ import annotations
 
@@ -111,3 +111,67 @@ def test_ensure_venv_rebuilds_when_import_fails(monkeypatch):
     result = heavy.ensure_venv(runner=fake_runner)
     assert result == {"ok": True, "action": "rebuilt"}
     assert state["calls"] == 3
+
+
+def test_classify_driver_step_rc_only():
+    assert heavy.classify_driver_step(0) is True
+    assert heavy.classify_driver_step(1) is False
+    assert heavy.classify_driver_step(30) is False
+
+
+def _write_proofs(tmp_path, monkeypatch, tests_passed, diagnostics_passed):
+    driver_path = tmp_path / "DRIVER.json"
+    audit_path = tmp_path / "AUDIT.json"
+    driver_path.write_text(json.dumps({
+        "updated_at": "2026-12-11T17:00:00Z",
+        "tests_passed": tests_passed,
+        "diagnostics_passed": diagnostics_passed,
+        "gate_phase": "SEALED", "gate_exit": 0,
+        "orchestrator": {"overall_ok": True, "failures": []},
+    }))
+    audit_path.write_text(json.dumps({
+        "generated_at": "2026-12-11T17:01:00Z",
+        "ok": True, "audit_status": "PASS", "summary": {},
+    }))
+    monkeypatch.setattr(heavy, "DRIVER_JSON", driver_path)
+    monkeypatch.setattr(heavy, "AUDIT_JSON", audit_path)
+
+
+def test_load_proofs_minimums_allow_test_growth(tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2490, 28)
+    proofs = heavy.load_proofs(
+        "2026-12-11T15:53:28Z", "2026-12-11T15:59:43Z")
+    assert proofs["ok"] is True
+    assert proofs["driver"]["tests_passed"] == 2490
+
+
+def test_load_proofs_rejects_counts_below_minimum(tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2483, 27)
+    proofs = heavy.load_proofs(
+        "2026-12-11T15:53:28Z", "2026-12-11T15:59:43Z")
+    assert proofs["driver"]["ok"] is False
+    _write_proofs(tmp_path, monkeypatch, 2484, 26)
+    proofs = heavy.load_proofs(
+        "2026-12-11T15:53:28Z", "2026-12-11T15:59:43Z")
+    assert proofs["driver"]["ok"] is False
+
+
+def test_bump_baselines_rewrites_only_when_newer(tmp_path):
+    script = tmp_path / "session_heavy_work.py"
+    script.write_text(
+        'DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T15:53:28Z"\n'
+        'DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T15:59:43Z"\n'
+        "OTHER = 1\n")
+    older = heavy.bump_baselines(
+        "2026-12-11T15:00:00Z", "2026-12-11T15:59:43Z", path=script)
+    assert older["ok"] is True and older["action"] == "unchanged"
+    assert '"2026-12-11T15:53:28Z"' in script.read_text()
+    bumped = heavy.bump_baselines(
+        "2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z", path=script)
+    assert bumped["ok"] is True and bumped["action"] == "bumped"
+    text = script.read_text()
+    assert 'DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T17:00:00Z"' in text
+    assert 'DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T17:01:00Z"' in text
+    again = heavy.bump_baselines(
+        "2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z", path=script)
+    assert again["action"] == "unchanged"

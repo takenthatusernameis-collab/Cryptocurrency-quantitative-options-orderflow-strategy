@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""Single heavy-session runner for handoff steps 0 and 2-6 (checks only).
+"""Single heavy-session runner for handoff steps 0-6 (checks only).
 
 Removes the recurring session bottlenecks mechanically: it rebuilds
 ``.venv-deps`` when absent (B1), captures every subprocess stdout to a
-temp file so the EVAL-187 audit flood never reaches agent context
-(B33), verifies the EVAL-189 watcher by heartbeat freshness plus an
-exact ``/proc`` argv match instead of a self-matching ``pgrep`` (B32),
-and prints one compact summary JSON. It changes no frozen config,
-floor, script, or verdict: every step is the sanctioned command from
-``research_state/durable_handoff.md``, run in the mandated order with
-the preflight LAST. The driver (step 1) stays a separate once-per
-session run; this wrapper never invokes it.
+temp file so the EVAL-187 audit/driver flood never reaches agent
+context (B33), verifies the EVAL-189 watcher by heartbeat freshness
+plus an exact ``/proc`` argv match instead of a self-matching ``pgrep``
+(B32), optionally runs the driver (step 1, B38) and bumps the proof
+baselines in this file (B39), and prints one compact summary JSON. It
+changes no frozen config, floor, or verdict: every step is the
+sanctioned command from ``research_state/durable_handoff.md``, run in
+the mandated order with the preflight LAST.
 
-    python3 scripts/session_heavy_work.py --execute
-    python3 scripts/session_heavy_work.py --execute --with-runner
+    python3 scripts/session_heavy_work.py --execute --with-driver \
+        --with-runner --restart-watcher-if-dead --bump-baselines
 
 Run ``--execute`` under an explicit long timeout (the 120 s default
 shell cap kills the bundled pytest/runner steps, B35), e.g. the bash
 tool with ``timeout=1800000``. Exit 0 iff every step matches its
-expected verdict/rc for the current capture-presence state.
+expected verdict/rc for the current capture-presence state. Run the
+full form ONCE per session (B6) — re-running it in-session is waste,
+not extra proof.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,8 +44,10 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T15:53:28Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T15:59:43Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-11T16:33:38Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-11T16:33:38Z"
+MIN_TARGETED_TESTS = 2484
+MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
 
 BUNDLED_TESTS = [
@@ -143,6 +148,53 @@ def classify_step5(capture_present: bool, rc: int,
 def classify_gate189(rc: int, payload: Dict[str, Any]) -> bool:
     phase = payload.get("phase")
     return phase in GATE189_RC_BY_PHASE and GATE189_RC_BY_PHASE[phase] == rc
+
+
+def classify_driver_step(rc: int) -> bool:
+    return rc == 0
+
+
+def bump_baselines(driver_ts: Any, audit_ts: Any,
+                   path: Optional[Path] = None) -> Dict[str, Any]:
+    target = Path(path) if path is not None else Path(__file__)
+    try:
+        text = target.read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"ok": False, "action": "unreadable", "error": str(exc)}
+
+    def current(name: str) -> Optional[str]:
+        match = re.search(
+            rf'^{name} = "([^"]+)"$', text, flags=re.MULTILINE)
+        return match.group(1) if match else None
+
+    updates = {
+        "DEFAULT_DRIVER_NOT_BEFORE": driver_ts,
+        "DEFAULT_AUDIT_NOT_BEFORE": audit_ts,
+    }
+    new_text = text
+    bumped = False
+    for name, value in updates.items():
+        old = current(name)
+        if old is None or not isinstance(value, str):
+            return {"ok": False, "action": "missing_baseline",
+                    "name": name}
+        if not is_newer(value, old):
+            continue
+        new_text, count = re.subn(
+            rf'^{name} = "[^"]+"$',
+            f'{name} = "{value}"', new_text, count=1,
+            flags=re.MULTILINE)
+        if count != 1:
+            return {"ok": False, "action": "rewrite_failed", "name": name}
+        bumped = True
+    if bumped:
+        target.write_text(new_text, encoding="utf-8")
+    return {
+        "ok": True,
+        "action": "bumped" if bumped else "unchanged",
+        "driver_not_before": updates["DEFAULT_DRIVER_NOT_BEFORE"],
+        "audit_not_before": updates["DEFAULT_AUDIT_NOT_BEFORE"],
+    }
 
 
 def watcher_status(*, log_path: Path = WATCHER_LOG,
@@ -262,10 +314,13 @@ def load_proofs(driver_not_before: str,
         "overall_ok": orch.get("overall_ok"),
         "failures": orch.get("failures"),
     }
-    proofs["driver"]["ok"] = bool(proofs["driver"]["newer_than_baseline"]
-                                  and proofs["driver"]["tests_passed"] == 2484
-                                  and proofs["driver"]["diagnostics_passed"] == 27
-                                  and proofs["driver"]["gate_phase"] == "SEALED"
+    proofs["driver"]["ok"] = bool(
+        proofs["driver"]["newer_than_baseline"]
+        and isinstance(proofs["driver"]["tests_passed"], int)
+        and proofs["driver"]["tests_passed"] >= MIN_TARGETED_TESTS
+        and isinstance(proofs["driver"]["diagnostics_passed"], int)
+        and proofs["driver"]["diagnostics_passed"] >= MIN_DIAGNOSTICS_TESTS
+        and proofs["driver"]["gate_phase"] == "SEALED"
                                   and proofs["driver"]["gate_exit"] == 0
                                   and proofs["driver"]["overall_ok"] is True
                                   and proofs["driver"]["failures"] == [])
@@ -294,7 +349,9 @@ def load_proofs(driver_not_before: str,
 def run_heavy_session(*, with_runner: bool,
                       restart_if_dead: bool,
                       driver_not_before: str,
-                      audit_not_before: str) -> Dict[str, Any]:
+                      audit_not_before: str,
+                      with_driver: bool = False,
+                      bump_baselines_flag: bool = False) -> Dict[str, Any]:
     py = sys.executable
     steps: List[Dict[str, Any]] = []
     oks: List[bool] = []
@@ -307,6 +364,15 @@ def run_heavy_session(*, with_runner: bool,
                 "overall_ok": False}
 
     capture_present = EVAL185CAP.is_dir()
+
+    if with_driver:
+        driver_step = _run_step(
+            "driver",
+            [py, "scripts/eval67_prethreshold_progress.py", "--execute"],
+            timeout=1800)
+        driver_step["ok"] = classify_driver_step(driver_step["rc"])
+        steps.append(driver_step)
+        oks.append(driver_step["ok"])
 
     audit_step = _run_step("audit", [py, "scripts/eval187_real_data_readiness_audit.py",
                                      "--execute"], timeout=600)
@@ -388,20 +454,35 @@ def run_heavy_session(*, with_runner: bool,
     oks.append(watcher_step["ok"])
 
     proofs = load_proofs(driver_not_before, audit_not_before)
-    return {
+    overall_ok = bool(all(oks) and proofs["ok"])
+    summary: Dict[str, Any] = {
         "generated_at": _utc_now_iso(),
         "steps": steps,
         "proofs": proofs,
-        "overall_ok": bool(all(oks) and proofs["ok"]),
+        "overall_ok": overall_ok,
     }
+    if bump_baselines_flag and overall_ok:
+        bump = bump_baselines(
+            proofs["driver"].get("updated_at"),
+            proofs["audit"].get("generated_at"))
+        summary["baseline_bump"] = bump
+        summary["overall_ok"] = bool(overall_ok and bump["ok"])
+    elif bump_baselines_flag:
+        summary["baseline_bump"] = {"ok": False, "action": "skipped_not_green"}
+        summary["overall_ok"] = False
+    return summary
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Run handoff heavy steps 0 and 2-6 exactly once, "
+        description="Run handoff heavy steps 0-6 exactly once, "
                     "printing only a compact summary JSON.")
     parser.add_argument("--execute", action="store_true",
                         help="actually run the heavy steps (default: proofs+watcher only)")
+    parser.add_argument("--with-driver", action="store_true",
+                        help="also run the EVAL-67 driver --execute first (step 1, B38)")
+    parser.add_argument("--bump-baselines", action="store_true",
+                        help="after a green run, rewrite DEFAULT_*_NOT_BEFORE to the fresh proof timestamps (B39)")
     parser.add_argument("--with-runner", action="store_true",
                         help="also run the EVAL-189 runner --no-write (step 6)")
     parser.add_argument("--restart-watcher-if-dead", action="store_true",
@@ -425,7 +506,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         with_runner=args.with_runner,
         restart_if_dead=args.restart_watcher_if_dead,
         driver_not_before=args.driver_not_before,
-        audit_not_before=args.audit_not_before)
+        audit_not_before=args.audit_not_before,
+        with_driver=args.with_driver,
+        bump_baselines_flag=args.bump_baselines)
     print(json.dumps(summary, indent=2, default=str))
     return 0 if summary["overall_ok"] else 1
 
