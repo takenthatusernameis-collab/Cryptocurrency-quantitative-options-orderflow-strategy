@@ -1,18 +1,19 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:59:44Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T06:08:22Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
-This session (started HEAD from a bare `chore(kilo): checkpoint agent session`
-commit — B2 recurs; cleared only by finishing steps 1–6 and landing a
-new proof-recording commit) ends with ONE new proof-recording commit
-pushed to `origin/main` (HEAD == origin/main). Next session: do not
-trust prose hashes — run step 0 and trust `git log -1` + on-disk JSON
-timestamps (B3).
+HEAD starts on bare `chore(kilo): checkpoint agent session` commit
+(B2 recurs). Clear it only by finishing steps 1–6 and landing ONE new
+proof-recording commit pushed to `origin/main` (HEAD == origin/main).
+Do not trust prose hashes — run step 0 and trust `git log -1` +
+on-disk JSON timestamps (B3). Steps 0–5 are the floor, never the
+ceiling; every session also lands ≥1 EVAL-189 Stage-2 step-6
+deliverable until terminal seal. Regression-only is non-compliance.
 
 ### Proof baselines to EXCEED (emit all three NEWER, quote verbatim
 ### in final message AND in your proof-recording commit subject)
@@ -129,7 +130,7 @@ handoff-only commits. Never commit `.venv-deps/`, capture payloads
 (`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
 or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T05:59:44Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T06:08:22Z)
 
 - B35 (REMOVED this session): EVAL-189 runner exceeds the default
   120 s bash timeout (replay finished `2026-12-11T05:37:38Z` only
@@ -195,7 +196,7 @@ or the watcher log.
   step 4 BLOCKED rc0, preflight BLOCKED_NO_CAPTURE exit1 (rc1),
   gate189 WAIT_CAPTURE(10), runner green (monitor, B35),
   watcher alive (heartbeat `sleeping` fresh within ~10 min,
-  ~277,152 s remaining to `2026-12-14T10:57:14Z`;
+  ~276,552 s remaining to `2026-12-14T10:57:14Z`;
   pid-independent heartbeat-PRIMARY check passes:
   `python3 -u scripts/eval189_scheduled_stage2.py` process line
   present, kilo-launcher self-match excluded via `[e]val189...`
