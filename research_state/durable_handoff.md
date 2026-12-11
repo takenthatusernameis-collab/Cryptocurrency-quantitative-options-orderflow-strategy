@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T16:04:51Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T16:08:44Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -129,7 +129,7 @@ handoff-only commits. Never commit `.venv-deps/`, capture payloads
 (`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
 or the watcher log.
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T16:04:51Z)
+## BOTTLENECK REVIEW (refreshed 2026-12-11T16:08:44Z)
 
 - B36 (REMOVED this session, by code): sessions burned their
   budget hand-chaining five shells — venv bootstrap, audit
