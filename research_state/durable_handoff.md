@@ -1,105 +1,226 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T04:45:31Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T05:06:01Z
 
-**Session-start HEAD (this session):** `cdfc29ff6365e7b4d47df5e5d4ba9a0c6f3881bf` — message `proof-recording: driver 2026-12-11T04:36:54Z (2484+27, overall_ok, SEALED) audit 2026-12-11T04:39:44Z (PASS 8/8, 83 tests) preflight 2026-12-11T04:40:00Z (BLOCKED_NO_CAPTURE exit1); EVAL-189 WAIT_CAPTURE (watcher pid3609 alive sleeping to 2026-12-14T10:57:14Z, runner --no-write green); B2 cleared bare checkpoints 70e84b97/51a17aad, handoff 2026-12-11T04:43:52Z advances proof baselines`, a **proof-recording commit**; HEAD == `origin/main` verified, working tree clean. **Step 0 MUST** run `git log -1 --format='%H %s'`, confirm HEAD is a proof-recording commit (subject starts with `proof-recording:`). `.venv-deps/` present+verified (numpy 2.5.5/pandas 3.1.2/scipy 1.18.1/pytest 9.2.0 — rebuild if absent: `python3 -m pip install --target .venv-deps -r requirements.txt`). Last recorded proofs to EXCEED (new baselines): driver `2026-12-11T04:36:54Z` (2484+27, overall_ok, SEALED), audit `2026-12-11T04:39:44Z` (PASS 8/8, 83 tests), preflight stdout `2026-12-11T04:40:00Z` (BLOCKED_NO_CAPTURE exit1). Emit THREE fresh proofs each NEWER than those baselines, quoted verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3). EVAL-189 watcher pid 3609 alive (python, started `2026-12-11T00:48:01Z`, heartbeat verified `2026-12-11T04:43:01Z` this session), sleeping to `2026-12-14T10:57:14Z` (~3.3 days remaining, pre-window): step 6 pre-window path mandatory every session — verify/restart watcher + gate `WAIT_CAPTURE` + runner `--no-write` + watcher-alive evidence; NO early (pre-Dec-14) acquisition; `eval189cap` absent ⇒ `WAIT_CAPTURE`, not a verdict change.
+Charter (repo-name priority): cryptocurrency quantitative options
+surface + options order-flow -> tradeable, net-of-cost alpha on
+REAL public data. Paper-only. Never synthetic. Never weaken the
+EVAL-64 floor.
 
-**Emit THREE fresh proofs each NEWER than** driver `2026-12-11T04:36:54Z`, audit `2026-12-11T04:39:44Z`, preflight `2026-12-11T04:40:00Z`; quote verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3).
+This session (started HEAD `524b0f43321b9dc9c04f254b518c10fd30c4956c`,
+a bare `chore(kilo): checkpoint agent session` on proof-recording
+`cdfc29ff6365e7b4d47df5e5d4ba9a0c6f3881bf`) ends with ONE new
+proof-recording commit pushed to `origin/main` (HEAD == origin/main).
+It clears bare checkpoint `524b0f433` and records the proofs below.
+Next session: do not trust prose hashes — run step 0 and trust
+`git log -1` + on-disk JSON timestamps (B3).
 
-**Mandatory every session, in order:** (0) confirm `git log -1 --format='%H %s'` (expect proof-recording commit; if bare checkpoint, clear it FIRST via a new proof-recording commit after steps 1–6); verify `.venv-deps/` present+importable (numpy 2.5.5/pandas 3.1.2/scipy 1.18.1/pytest 9.2.0 — rebuild if absent), (1) `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval67_prethreshold_progress.py --execute` ONCE via `background_process monitor` (timeout ≥600000 ms; require exit 0; PROOF `research_state/EVAL_67_PREWINDOW_READINESS.json:updated_at` NEWER than `2026-12-11T04:36:54Z`, `orchestrator.overall_ok:true`, `failures:[]`, `gate_phase:SEALED`, `gate_exit:0`, `tests_passed:2484`, `diagnostics_passed:27`), (2) in ONE sequential shell: `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval187_real_data_readiness_audit.py --execute` (exit 0, `ok:true`, `audit_status:PASS`) then `PYTHONPATH=$PWD/.venv-deps python3 -m pytest -q tests/test_eval187_real_data_readiness_audit.py tests/test_eval188_phaseb_gate.py tests/test_eval188_tox_gated_liquidity_replay.py tests/test_eval186_forward_data_preflight.py tests/test_eval189_phaseb_gate.py tests/test_eval189_tox_filtered_surface_replay.py tests/test_eval189_scheduled_stage2.py` (expected **83 passed**; recount verbatim if tests change; PROOF `research_state/EVAL_187_REAL_DATA_READINESS.json:generated_at` NEWER than `2026-12-11T04:39:44Z`), (3) same shell: `python3 scripts/eval184_phaseb_gate.py` / `eval185_phaseb_gate.py` / `eval186_phaseb_gate.py` — each `phase:SEALED`, `seal_gate_rc:0`, exit 0 (idempotent; EVAL-188 gate optional/no-op `SEALED`(0)), (4) same shell: `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval186_track_a_fresh_window_replication.py --capture-dir data/raw/eval185cap --no-write` → `verdict:"BLOCKED"`, `missing_underlyings:["BTC","ETH"]`, `floor_ok:false`, rc 0 (data-presence, NOT a verdict change; excuses nothing), (5) same shell, LAST of steps 2–5: `python3 scripts/eval186_forward_data_preflight.py` → `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1 (data-presence, expected; not a verdict change), (6) **EVAL-189 Stage-2 progression** — pre-window (before `2026-12-14T10:57:14Z`): `python3 scripts/eval189_phaseb_gate.py` → `WAIT_CAPTURE`(10) + `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval189_tox_filtered_surface_replay.py --no-write` (runner green, `written:null`) + watcher pid 3609 alive/restarted evidence (ps + log tail `EVAL_189_WATCHER_LOG.jsonl`); post-window (on/after `2026-12-14T10:57:14Z`): block-wait watcher (background_process monitor or in-session wait) + `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute` → seal attempt recorded (`SEALED`(0) or `BLOCKED_RECORDED`(1) non-terminal, retry next fresh dir). Step 6 IS the deliverable until terminal seal — skipping it = non-compliance (B14).
+### Proof baselines to EXCEED (emit all three NEWER, quote verbatim
+### in final message AND in your proof-recording commit subject)
 
-Then emit ALL THREE proofs each NEWER than the on-disk proofs, plus the step-6 deliverable. Commit driver + audit + handoff + stage artifacts AS A PROOF-RECORDING COMMIT, push `origin/main`, verify HEAD == origin/main, then STOP.
+- Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
+  `updated_at = 2026-12-11T04:59:02Z`, exit 0,
+  `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys),
+  `gate_phase:SEALED`, `gate_exit:0` (TOP-LEVEL, not under
+  `orchestrator`), `orchestrator.overall_ok:true`, `failures:[]`.
+- Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
+  `generated_at = 2026-12-11T04:59:58Z`, exit 0, `ok:true`,
+  `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
+  3,136,613 records on this checkout — count is checkout-local).
+- Preflight (stdout only, no file — B5):
+  run at `2026-12-11T05:00:13Z`, `verdict:"BLOCKED_NO_CAPTURE"`,
+  `floor_ok:false`, exit 1. Expected: `data/raw/eval185cap` absent.
+  Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 
-## BOTTLENECK REVIEW (refreshed 2026-12-11T04:45:31Z)
+### Mandatory every session, in order (steps 0–6; 0–5 alone = FAIL)
 
-- **B2 (CLEARED this session):** Prior bare checkpoint `70e84b97...` stacked on `51a17aad...` (last proof-recording `ef3e24459`) now cleared by proof-recording commit `cdfc29ff6365...` pushed to origin/main. Next session step 0 expects `proof-recording:` subject — verified.
-- **B1 (REMOVED procedurally):** `.venv-deps/` absent + false PRESENT claims. Step 0 rebuild+verify mandatory-first; this checkout present+verified.
-- **B3 (REMOVED this session):** stale proof targets. Single source of truth now: driver `2026-12-11T04:36:54Z`; audit `2026-12-11T04:39:44Z`; preflight stdout `2026-12-11T04:40:00Z`. Trust `git log -1` + on-disk JSON over prose.
-- **B5 (REMOVED procedurally):** preflight proof myth. Proof = stdout `verdict`/`floor_ok` in final message + commit subject, run LAST of steps 2–5.
-- **B6 (REMOVED procedurally):** duplicate heavy runs & idle polling. Step 1 once via monitor; steps 2–5 one shell; acquisitions via persistent background `start` + one in-session blocking wait.
-- **B8/B9 (REMOVED procedurally):** prose HEAD claims / bare-checkpoint mislabeling. Step 0 includes `git log -1`; subject without `proof-recording:` = bare by definition.
-- **B10 (REMOVED procedurally):** handoff-refresh-as-work avoidance. Handoff edits ride only in a proof-recording commit with fresh driver+audit and a stage deliverable.
-- **B12/B16 (REMOVED procedurally):** absent-capture traps. `eval185cap` absent ⇒ steps 4/5 BLOCKED expected, NO acquisition (sealed EVAL-186). `eval189cap` absent pre-Dec-14 ⇒ step-6 pre-window evidence path, NO early acquisition (disjoint-dead on arrival).
-- **B14 (REMOVED by EVAL-189 mandate):** terminal NO-GO infinite-regression loop. Steps 0–5 are the floor, never the ceiling; every session advances EVAL-189 per step 6 until terminal seal.
-- **B17/B18/B19 (DELIVERED/REMOVED prior sessions):** EVAL-188 Stage-1 + non-terminal-BLOCKED gate logic + zero-fill matcher fixes. Attempts #1–#3 remain append-only evidence.
-- **B20 (REMOVED IN CODE + EMPIRICALLY):** ETH floor 142<150 loop. Root cause not only sampling: EVAL-188 gate's *printed* acquisition command said `--max-per-expiry 30`. Fixed in `scripts/eval188_phaseb_gate.py` (`ACQUIRE_MAX_PER_EXPIRY = 60`, used in command + readiness evidence, regression-asserted in tests); EVAL-189's gate is born with 60. On cap2 both underlyings' floors passed all 10 checks. Lesson encoded: acquisition command prints 60 forever; never hand-edit back to 30.
-- **B21 (REMOVED IN CODE):** contradictory disjoint prose. Binding definition (gate docstring + test): disjoint vs **sealed verdict windows** + forward floor; BLOCKED attempt windows do not block a trailing retry. For EVAL-189 the sealed set explicitly includes both terminal EVAL-188 windows and the floor is the cap2 end — enforced in code, not prose.
-- **B22 (REMOVED this session):** per-N `.gitignore` entries. `eval188cap/`, `eval188cap2/`, `eval188cap3/` replaced by globs `data/raw/eval188cap*/` + `data/raw/eval189cap*/` (verified `git check-ignore` on hypothetical `eval188cap4/`). cap4+/eval189capN payloads can never enter git by construction.
-- **B24 (REMOVED this session):** cross-session seal deferral. Step 6 mandates same-session block-wait + execute.
-- **B25 (REMOVED IN CODE `8b9e8d77`):** pre-window dead acquisition. Gate's printed `--end` clamped to `max(now, earliest_end)`; readiness carries `earliest_trailing_window_end`/`acquisition_not_before`/`acquisition_window_eligible_now`. Never remove the clamp; never hand-run pre-Dec-14.
-- **B26 (REMOVED IN CODE `8b9e8d77` + WATCHER RUNNING):** Dec-10→14 idle/deferral trap. Persistent watcher `scripts/eval189_scheduled_stage2.py` (python pid 3609 since `2026-12-11T00:48:01Z`, heartbeat verified `2026-12-11T04:43:01Z` this session, sleeping to `2026-12-14T10:57:14Z`): each session verifies/restarts it; post-Dec-14 sessions block-wait it in-session. Watcher log gitignored (B27).
-- **B27 (REMOVED this session):** undocumented watcher + stale counts + untracked watcher log. Fixed + AGENTS.md item (6) + `.gitignore`.
-- **B28 (REMOVED procedurally):** preflight acquisition-command copy-trap. `eval186_forward_data_preflight.py`'s printed `acquire_command` still says `--max-per-expiry 30` — that is the EVAL-186 *recovery-only* command (sealed `20261126T021741Z`; triggered ONLY if its COMBINED artifact is absent) and must NEVER be copied into an EVAL-189 acquisition: EVAL-189's gate prints `--max-per-expiry 60` (B20: 30 starved the ETH floor) and the watcher uses 60. Binding rule: the acquisition command is ALWAYS taken verbatim from `scripts/eval189_phaseb_gate.py` output (or the watcher), never from preflight stdout and never hand-edited. No code change: preflight semantics for sealed EVAL-186 are untouched.
-- **Step 1 COUNTS (last recorded):** `tests_passed:2484`, `diagnostics_passed:27`, `orchestrator.overall_ok:true`, `failures:[]`, `gate_phase:SEALED`, `gate_exit:0`. **NO BLOCKER.**
-- **Step 2 EVAL-187 (last recorded):** `ok:true`, `audit_status:PASS`, 8/8 OK on this fresh checkout (603,664,515 bytes, 3,136,613 records; gitignored cap2/eval185cap absent here — count is checkout-local); bundled pytest **83/83** (incl. watcher 8). **NO BLOCKER.**
-- **Step 3 gates:** EVAL-184/185/186 all `SEALED` exit 0. **Step 4:** BLOCKED rc0. **Step 5:** `BLOCKED_NO_CAPTURE` exit 1 expected. **Step 6:** EVAL-188 `DUE`(30) → `--execute` `SEALED`(0) terminal; EVAL-189 built + Stage-1 sealed + gate `WAIT_CAPTURE`(10). **NO BLOCKER.**
-- **0b. `eval185cap` absent — data-presence, NOT a workflow blocker.** Does NOT excuse skipping any step or step 6.
-- **Handoff-only-refresh rule.** Edit this file only alongside fresh proofs + a stage deliverable in the same proof-recording commit (genuine state change: new seal, new blocker, operator directive, or stage deliverable).
+0. `git log -1 --format='%H %s'` — expect subject starting
+   `proof-recording:`. If bare (`chore(kilo): checkpoint...`), it is
+   cleared ONLY by finishing steps 1–6 and landing a new
+   proof-recording commit (B2 — recurs every session; do not stall).
+   Verify `.venv-deps/` present+importable:
+   numpy 2.5.5 / pandas 3.1.2 / scipy 1.18.1 / pytest 9.2.0.
+   If absent (fresh checkout, gitignored by design):
+   `python3 -m pip install --target .venv-deps -r requirements.txt`
+   then re-run the import check. Never skip step 1 for missing deps.
+1. Driver ONCE via `background_process monitor` (timeout 600000 ms):
+   `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval67_prethreshold_progress.py --execute`
+   Require exit 0 and the driver proof fields above, NEWER than
+   `2026-12-11T04:59:02Z`. Do not re-run it in the same session (B6);
+   ~360 s targeted tests is normal.
+2. ONE sequential shell: audit then bundled pytest.
+   `PYTHONPATH=$PWD/.venv-deps python3 scripts/eval187_real_data_readiness_audit.py --execute`
+   (exit 0, `ok:true`, `audit_status:PASS`) then
+   `PYTHONPATH=$PWD/.venv-deps python3 -m pytest -q`
+   `tests/test_eval187_real_data_readiness_audit.py`
+   `tests/test_eval188_phaseb_gate.py`
+   `tests/test_eval188_tox_gated_liquidity_replay.py`
+   `tests/test_eval186_forward_data_preflight.py`
+   `tests/test_eval189_phaseb_gate.py`
+   `tests/test_eval189_tox_filtered_surface_replay.py`
+   `tests/test_eval189_scheduled_stage2.py`
+   Expected 83 passed (recount verbatim if tests change).
+   Audit `generated_at` NEWER than `2026-12-11T04:59:58Z`.
+3. Same shell: `python3 scripts/eval184_phaseb_gate.py`,
+   `eval185_phaseb_gate.py`, `eval186_phaseb_gate.py` — each
+   `phase:SEALED`, `seal_gate_rc:0`, exit 0 (idempotent no-ops).
+   EVAL-188 gate: sealed, optional no-op.
+4. Same shell: `PYTHONPATH=$PWD/.venv-deps python3`
+   `scripts/eval186_track_a_fresh_window_replication.py`
+   `--capture-dir data/raw/eval185cap --no-write` ->
+   `verdict:"BLOCKED"`, `missing_underlyings:["BTC","ETH"]`,
+   `floor_ok:false`, rc 0. Do NOT acquire (sealed EVAL-186, B12).
+5. Same shell, LAST of steps 2–5 (its stdout timestamp is the proof):
+   `python3 scripts/eval186_forward_data_preflight.py` ->
+   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
+   Its printed `--max-per-expiry 30` acquire command is the sealed
+   EVAL-186 recovery-only command — NEVER copy it for EVAL-189 (B28;
+   30 starved the ETH floor, B20). EVAL-189 always uses 60, taken
+   verbatim from `scripts/eval189_phaseb_gate.py` or the watcher.
+6. EVAL-189 Stage-2 progression (THE deliverable until terminal seal):
+   - Pre-window (now < `2026-12-14T10:57:14Z`): watcher-alive
+     evidence + `python3 scripts/eval189_phaseb_gate.py` ->
+     `WAIT_CAPTURE` exit 10 + `PYTHONPATH=$PWD/.venv-deps python3`
+     `scripts/eval189_tox_filtered_surface_replay.py --no-write`
+     (exit 0, `written:null`). NO manual acquisition before Dec-14:
+     its printed `--end` is clamped to `acquisition_not_before`
+     (B25); an early window seals BLOCKED by construction.
+   - Watcher alive check is PID-INDEPENDENT (B30): pids do not
+     survive fresh checkouts/machines. Evidence =
+     `pgrep -af eval189_scheduled_stage2` non-empty AND last line of
+     `research_state/EVAL_189_WATCHER_LOG.jsonl` (`sleeping`,
+     fresh within ~10 min). If absent/dead: restart it as a
+     PERSISTENT background process in-session
+     (`background_process start`, `persistent:true`,
+     command `PYTHONPATH=$PWD/.venv-deps python3 -u scripts/eval189_scheduled_stage2.py`,
+     ready pattern `sleeping`), then re-verify from log tail.
+     Never restart a second copy while one is alive.
+   - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the watcher
+     in-session (same-session seal, B24), then
+     `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`.
+     Terminal `SEALED`(0) ends the campaign (see below);
+     `BLOCKED_RECORDED`(1) is non-terminal — retry next fresh dir
+     `eval189cap2`, `eval189cap3`, ... (watcher does ≤6 attempts).
 
-## NEXT FOCUS CAMPAIGN — EVAL-189 Stage-2 (binding until terminal seal; BUILT 2026-12-10, watcher started 2026-12-11)
+Then: commit driver JSON + audit JSON/MD + this handoff + any stage
+artifact as ONE `proof-recording:` commit (subject must carry the
+three fresh proof timestamps + step-6 result), push `origin/main`,
+verify HEAD == origin/main, then STOP. Never bare/diagnostics-only/
+handoff-only commits. Never commit `.venv-deps/`, capture payloads
+(`data/raw/eval188cap*/`, `data/raw/eval189cap*/`, gitignored globs),
+or the watcher log.
 
-**Why (repo-name priority + sealed evidence):** every traded form is now sealed `NO-GO CONFIRMED (PASS)` — order-flow taker (EVAL-69), surface taker (EVAL-184/185/186, 0/45 configs), and toxicity-gated maker (EVAL-188, terminal `20261210T120158Z`). EVAL-188's terminal read on floor-compliant cap2 (`[2026-12-06T18:09:14Z, 2026-12-10T10:57:14Z]`, floors ✓ both, 1000 pooled eval bars): gated Sharpe BTC **+0.902** / ETH **−0.593** / pooled +0.154, gated fills **7 / 4**, pooled permutation p=**0.577**, bootstrap CI [−2.11e-04, 2.13e-04] ∋ 0, BH any-reject false, fractional MDD 0.095 ≤ 0.20 ✓. Two lessons: (1) maker crossing fills are power-starved; (2) toxicity gating helped BTC (+) and hurt ETH (−) as a *quote* filter. EVAL-189 therefore flips the filter to the other side of the trade: keep the sealed EVAL-184 taker form, enter **only when causal toxicity is low** (z < 1.5), flat otherwise — per-bar entries keep fills adequate (Stage-1 below).
+## BOTTLENECK REVIEW (refreshed 2026-12-11T05:06:01Z)
 
-**Built 2026-12-10, watcher started 2026-12-11 (do not rebuild, do not re-seal):**
-- Runner `scripts/eval189_tox_filtered_surface_replay.py`: EVAL-184 skew states (300s) + EVAL-62 mark-path costs verbatim; filtered arm zeroes side/exposure at bars with causal EVAL-67 toxicity z ≥ 1.5 before the cost model (exit/entry costs of gating charged); single frozen config, no grid; 9 replay tests.
-- Gate `scripts/eval189_phaseb_gate.py`: mirrors the sealed 188 gate (terminal-vs-BLOCKED detection, DUE/execute, `--max-per-expiry 60`), `FORWARD_FLOOR_START=2026-12-10T10:57:14Z`, `SEALED_WINDOWS` = Nov windows + both EVAL-188 windows; 21 gate tests (incl. B25 clamp `acquisition_not_before`).
-- Watcher `scripts/eval189_scheduled_stage2.py` (B26, checkpoint `8b9e8d77`, python pid 3609 persistent since `2026-12-11T00:48:01Z`, heartbeat verified alive `2026-12-11T04:43:01Z` this session): sleep-to-Dec-14 → acquire → gate `--execute` → fresh-dir-per-BLOCKED (≤6 attempts, ≤2 same-dir retries), idempotent already-sealed no-op, partial dirs never overwritten; 8 tests; log `research_state/EVAL_189_WATCHER_LOG.jsonl` (gitignored).
-- Preregistration sealed `EVAL_189_TOX_FILTERED_SURFACE_PREREGISTRATION_20261210T122213Z`; Stage-1 sealed `EVAL_189_TOX_FILTERED_SURFACE_STAGE1_20261210T122216Z` (12 captures, no verdict): pooled mean Sharpe unconditional −23.912 vs filtered −16.227 (annualized, eval halves — both negative; filtering helps but does not rescue on historical captures), filtered fills mean BTC 207.9 / ETH 205.8 per capture, gated-off share BTC 11.1% / ETH 5.4%, kill-zone bars 248 total, missing-toxicity bars **0** (alignment verified on real data). **Stage-1 prejudges nothing:** the frozen config goes to Stage-2 unchanged — no threshold tuning, no abandoning on Stage-1 evidence (that discipline is the campaign).
-- AGENTS.md queue item (6) now points at the EVAL-189 gate; `.gitignore` covers `eval189cap*/` by glob.
+- B2 (recurring, cleared this session): kilo auto-checkpoints stack
+  bare commits on the last proof-recording commit (this session:
+  `524b0f433` on `cdfc29ff6`). Procedural fix only: step 0 expects
+  bare, steps 1–6 + proof-recording commit clear it. Do not burn a
+  session merely relabelling — the clearing commit must carry proofs.
+- B29 (REMOVED this session): >2000-char single-line paragraphs in
+  this handoff were truncated by file readers, forcing agents to
+  slice lines with ad-hoc scripts and risking missed step-6 text.
+  This rewrite wraps every line short and puts each step on its own
+  lines. Keep it that way: no mega-lines in future edits.
+- B30 (REMOVED this session): pid-bound watcher claims (`pid 3609`)
+  go stale on any fresh checkout and cannot be verified there.
+  Replaced by pid-independent evidence (pgrep + heartbeat log tail)
+  and an exact persistent-restart procedure in step 6. This session
+  verified: watcher alive since `2026-12-11T00:48:01Z`, heartbeat
+  `2026-12-11T05:03:01Z` (`sleeping`, 280452.5 s remaining).
+- B31 (REMOVED this session): driver `gate_phase`/`gate_exit` are
+  TOP-LEVEL JSON keys, not `orchestrator.*` (orchestrator holds only
+  `overall_ok`/`failures`/etc.). False FAILED diagnoses came from
+  reading the wrong level. Locations pinned in step 1 above.
+- B1 (standing): `.venv-deps/` absent on fresh checkouts — step 0
+  rebuild+verify is mandatory-first, never a reason to skip step 1.
+- B3/B5 (standing): trust `git log -1` + on-disk JSON over prose;
+  preflight proof = stdout verdict/floor_ok, run LAST of steps 2–5.
+- B6 (standing): driver once via monitor; steps 2–5 one shell;
+  acquisitions block-waited in-session, never idle-polled.
+- B12/B16 (standing): absent `eval185cap` => steps 4/5 BLOCKED
+  expected, NO acquisition. Absent `eval189cap` pre-Dec-14 =>
+  step-6 pre-window path, NO early acquisition.
+- B14 (standing): steps 0–5 are the floor, never the ceiling.
+  Every session advances EVAL-189 per step 6 until terminal seal.
+  "No unsealed rung exists" is non-compliance.
+- B20/B21/B25/B26/B27/B28 (standing, in code): acquisition always
+  `--max-per-expiry 60` from the EVAL-189 gate/watcher verbatim;
+  disjoint = vs sealed verdict windows + forward floor, code-enforced;
+  gate `--end` clamped to `acquisition_not_before`; persistent
+  watcher sleeps to `2026-12-14T10:57:14Z` then acquires+seals;
+  watcher log gitignored. Never hand-edit the clamp or 60 back to 30.
+- NO BLOCKER this session: driver/audit exit 0, gates SEALED,
+  step 4 BLOCKED rc0, preflight BLOCKED_NO_CAPTURE exit1,
+  gate189 WAIT_CAPTURE(10), runner green, watcher alive.
 
-- **Stage-2 spec (unchanged):** fresh capture per step 6 (earliest trailing end `2026-12-14T10:57:14Z`), EVAL-64 floor verbatim both underlyings, window start strictly after `2026-12-10T10:57:14Z` and disjoint from all sealed windows (code-enforced), ≥790 pooled eval bars. **GO bar:** filtered Sharpe >0 BTC+ETH+pooled, nonzero positions >0 per underlying, fractional MDD ≤0.20, pooled paired permutation (filtered vs unconditional) p<0.05, bootstrap CI lower >0, BH-FDR α=0.1 any-reject across per-underlying p-values, floor+disjoint+power. Else terminal `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail → `BLOCKED` non-terminal, retry next fresh dir (`eval189cap2`, …).
-- **Session deliverable until terminal:** steps 0–5 **plus** step 6 exactly as specified there (pre-window: `WAIT_CAPTURE` + runner `--no-write` + watcher-alive/restarted evidence; post-window: block-wait watcher + terminal seal attempt recorded). Ending after steps 0–5, on bare/diagnostics-only/handoff-only, or "no unsealed rung exists" = non-compliance (B14).
-- **Does NOT count:** re-running/re-sealing EVAL-02..188, re-sealing EVAL-189 prereg/Stage-1, tuning thresholds/config on Stage-1/Stage-2 evidence, editing `src/`/sealed artifacts, synthetic or mixed-window data, early (pre-Dec-14) acquisition, timestamp-only bumps, relabeling BLOCKED as NO-GO (or vice versa).
-- **On terminal seal:** the sealing session MUST replace this campaign in this handoff with the next focus campaign derived from the sealed evidence (operator pattern: never revert to timestamp bumps / infinite regression) in the same proof-recording commit.
+## NEXT FOCUS CAMPAIGN — EVAL-189 Stage-2 (binding until terminal seal)
 
-## Anti-avoidance teeth (binding on every future session)
+Why: every sealed traded form fails net-of-cost — order-flow taker
+(EVAL-69), surface taker (EVAL-184/185/186, 0/45 configs, fresh-window
+replication `20261126T021741Z`), toxicity-gated maker (EVAL-188,
+terminal `20261210T120158Z`: gated fills 7/4, pooled permutation
+p=0.577, CI ∋ 0). EVAL-189 flips the toxicity filter to entries:
+sealed EVAL-184 taker form, enter only when causal toxicity z < 1.5,
+flat otherwise (exit/entry costs of gating charged). Per-bar entries
+keep fills adequate where maker crossing fills (EVAL-188) starved.
 
-- Steps 0–6 every session (driver once via monitor; steps 2–5 one shell, preflight last of that shell; step 6 per its pre/post-window paths), all three proofs NEWER than `2026-12-11T04:36:54Z`/`2026-12-11T04:39:44Z`/`2026-12-11T04:40:00Z`, one proof-recording commit pushed to `origin/main`, HEAD == origin/main verified.
-- No stacking bare checkpoints (B2/B9); fresh checkouts rebuild `.venv-deps/` first (B1); timestamps beat prose (B3); acquisitions are block-waited and sealed **in the session that starts them** (B24).
-- Acceptable resume points: `EVAL_67_PREWINDOW_READINESS.json`, `EVAL_187_REAL_DATA_READINESS.{json,md}`, preflight stdout (B5), EVAL-188 terminal COMBINED `20261210T120158Z` + cap2 manifest `POST_EVAL_THREE_WAY_OPTIONS_ORDERFLOW_ACQUISITION_20261210T105714Z`, EVAL-189 preregistration `20261210T122213Z` + Stage-1 `20261210T122216Z`, watcher log tail (`EVAL_189_WATCHER_LOG.jsonl`, local-only).
-- **No "nothing to do" session while EVAL-189 is non-terminal:** the step-6 evidence/watcher path IS the work list; "waiting for Dec 14" before that date is discharged by gate+runner+watcher-alive evidence each session (restart watcher if dead), never by skipping step 6.
-- Raw captures are local-only gitignored (`eval188cap*/`, `eval189cap*/` globs). Never commit capture payloads or `.venv-deps/`.
+Built + sealed (do not rebuild/re-seal): runner
+`scripts/eval189_tox_filtered_surface_replay.py`, gate
+`scripts/eval189_phaseb_gate.py`, watcher
+`scripts/eval189_scheduled_stage2.py`; preregistration
+`20261210T122213Z`; Stage-1 `20261210T122216Z` (12 captures, no
+verdict: pooled Sharpe unconditional −23.912 vs filtered −16.227 —
+helps, does not rescue historically; frozen config goes unchanged).
+
+Stage-2 spec (frozen): fresh capture, earliest trailing end
+`2026-12-14T10:57:14Z`; window start strictly after
+`2026-12-10T10:57:14Z`, disjoint from all sealed windows
+(code-enforced); EVAL-64 floor verbatim BTC+ETH; ≥790 pooled eval
+bars. GO bar: filtered Sharpe >0 BTC+ETH+pooled, nonzero positions
+>0 per underlying, fractional MDD ≤0.20, pooled paired permutation
+(filtered vs unconditional) p<0.05, bootstrap CI lower >0,
+BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
+`NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
+(non-terminal, fresh dir retry).
+This session's step-6 evidence (checkout-local, 8 captures):
+pooled unconditional −26.984 / filtered −14.705, `written:null`.
+
+On terminal seal: the sealing session MUST replace this campaign
+in this handoff with the next focus campaign derived from the
+sealed evidence, in the same proof-recording commit. Never revert
+to timestamp bumps or infinite regression.
 
 ## WHERE THE PROGRAM STANDS
 
-- **Charter:** crypto options surface + options order-flow → tradeable net-of-cost alpha on real public data. Paper-only.
-- **Predictiveness EVAL-02..183 sealed** (EVAL-63 never sealed); EVAL-67/68 predictive `GO CONFIRMED`; EVAL-69 traded `NO-GO CONFIRMED (PASS)`.
-- **Surface traded-forms:** EVAL-184/185 `NO-GO CONFIRMED (PASS)`; EVAL-186 fresh-window replication **SEALED `NO-GO CONFIRMED (PASS)`** (`20261126T021741Z`) — unconditional taker closed, temporally robust.
-- **EVAL-187** non-verdict readiness audit, last run `2026-12-11T04:39:44Z` PASS 8/8 on this fresh checkout (83/83 bundled pytest incl. watcher); never a verdict, never replaces EVAL-186.
-- **EVAL-188** toxicity-gated liquidity provision **SEALED `NO-GO CONFIRMED (PASS)`** (`20261210T120158Z`) on floor-compliant cap2 (attempts #1–#3 BLOCKED append-only). Maker form closed: every sealed traded form now fails net-of-cost.
-- **EVAL-189** toxicity-filtered surface taker: preregistration (`20261210T122213Z`) + Stage-1 replay (`20261210T122216Z`, 12 captures, no verdict) sealed; gate built; **Stage-2 `WAIT_CAPTURE`** — earliest trailing-window end `2026-12-14T10:57:14Z`; watcher pid 3609 alive (ps verified + heartbeat `2026-12-11T04:43:01Z` this session), sleeping to `2026-12-14T10:57:14Z`; this-session runner `--no-write` green (checkout-local 8 captures, pooled unconditional −26.984 / filtered −14.705, `written:null` — evidence only, sealed Stage-1 unchanged).
+- Predictiveness EVAL-02..183 SEALED (EVAL-63 never sealed);
+  EVAL-67/68 predictive GO; EVAL-69 traded `NO-GO CONFIRMED (PASS)`.
+- EVAL-184/185/186 surface taker SEALED `NO-GO CONFIRMED (PASS)`.
+- EVAL-187 non-verdict readiness audit PASS (see baselines above);
+  never emits GO/NO-GO, never replaces EVAL-186.
+- EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
+- EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
+  watcher sleeping to `2026-12-14T10:57:14Z` (heartbeat-verified).
 
-## CAMPAIGN LEDGER (sealed rungs append-only; EVAL-187 rolling; EVAL-189 active non-terminal)
+## PROHIBITED / INVARIANTS
 
-| block | rungs | state |
-|---|---|---|
-| On-charter predictiveness ladder EVAL-02..66 | — | CLOSED (EVAL-63 never sealed) |
-| Forward disjoint-window ladder | EVAL-67/68/69 | SEALED COMBINED — 67 GO, 68 GO, 69 `NO-GO CONFIRMED (PASS)` |
-| Physics-independent predictiveness | EVAL-70..183 | SEALED |
-| Surface-line traded-form | EVAL-184, EVAL-185 | SEALED `NO-GO CONFIRMED (PASS)` (185: 0/45 configs) |
-| TRACK A fresh-window replication | EVAL-186 | **SEALED `NO-GO CONFIRMED (PASS)`** (`20261126T021741Z`) |
-| Real-data readiness audit | EVAL-187 | ACTIVE non-verdict; PASS `2026-12-11T04:39:44Z` 8/8 (fresh checkout) |
-| Toxicity-gated liquidity provision (maker) | EVAL-188 | **SEALED `NO-GO CONFIRMED (PASS)`** (`20261210T120158Z`, cap2; attempts #1–#3 BLOCKED) |
-| Toxicity-filtered surface taker | EVAL-189 | **ACTIVE — Stage-1 sealed (`20261210T122216Z`), Stage-2 `WAIT_CAPTURE`, watcher persistent pid 3609 sleeping to `2026-12-14T10:57:14Z`** |
+- Do not rerun/relitigate/reseal/edit sealed EVAL-02..188 artifacts
+  or `src/`. EVAL-188 attempts/cap2 terminal and EVAL-189
+  preregistration/Stage-1 are append-only evidence.
+- Do not tune thresholds/config on Stage-1/Stage-2 evidence;
+  do not acquire pre-Dec-14; do not use synthetic or mixed-window
+  data; do not relabel BLOCKED as NO-GO or vice versa.
+- Sanctioned edits only: this handoff (wrapped lines, alongside
+  fresh proofs + a stage deliverable), AGENTS.md queue item (6),
+  `.gitignore` cap globs, new `scripts/eval189_*` + tests, and the
+  documented B20/B25 bugfixes. Frozen EVAL-189 config/floor/GO-bar
+  are untouched by them.
 
-All verdicts live in `research_state/EVAL_<n>_*.md`. Do not rerun a sealed rung as a substitute for new work.
+## COMPLETION CONTRACT
 
-## DETERMINISTIC COMPLETION CONTRACT
-
-- EVAL-67/68/69 + EVAL-70..183 + EVAL-184/185/186 + EVAL-188 gates: `SEALED`(0) idempotent COMBINED as listed. `FAILED`(1) means fix and rerun.
-- Green driver: `orchestrator.overall_ok:true`, `failures:[]`, `2484` targeted + `27` diagnostics, `gate_phase=SEALED`/`gate_exit=0`, all gates + seal_gates ok. (EVAL-188/189's 83 bundled tests run in step 2, not the driver list.)
-- EVAL-187: audit exit 0 `ok:true`, regenerated rolling artifacts; `audit_status:PASS`/`ATTENTION` acceptable, `ERROR` not. Non-verdict.
-- EVAL-186 complete and untouched; COMBINED `NO-GO CONFIRMED (PASS)` (`20261126T021741Z`) present — no re-acquisition.
-- EVAL-189 completion: `python3 scripts/eval189_phaseb_gate.py --capture-dir <dir>` exits `SEALED`(0) with a terminal COMBINED verdict (`GO CONFIRMED` only if every GO-bar check passes, else `NO-GO CONFIRMED (PASS)`). `BLOCKED_RECORDED`(1) = recorded, non-terminal, retry next fresh dir. Until terminal, step 6 is mandatory every session.
-- Terminal program deliverable remains `NO-GO CONFIRMED (PASS)` on all sealed taker/maker lines through EVAL-188; EVAL-189 Stage-1 suggests the filtered taker also struggles on historical captures, but its verdict is whatever the frozen Stage-2 evaluation on a fresh forward capture seals.
-
-## PROHIBITED / INVARIANTS (non-negotiable)
-
-- Do not rerun, relitigate, reseal, or edit sealed EVAL-02..188 artifacts or `src/`. EVAL-63 was never sealed. EVAL-188 Stage-1, attempts #1–#3 and terminal COMBINED, and EVAL-189 preregistration/Stage-1 are append-only evidence — do not edit or delete them; new evidence = new append-only artifacts. Sanctioned code edits (documented, no logic/config/floor change beyond bugfix): EVAL-188 gate + tests, `_match_leg` bugfix in the unsealed 188 replay + tests, `.gitignore` globs for `eval188cap*/`/`eval189cap*/` + watcher log, `AGENTS.md` queue item (6), new `scripts/eval189_*` (runner/gate/watcher) + tests, EVAL-189 gate B25 clamp (`8b9e8d77`), 188-gate `ACQUIRE_MAX_PER_EXPIRY=60` acquisition-command fix (+ docstring/test clarification of disjointness). The B15 preflight wording fix (prior session) stands. Frozen EVAL-189 Stage-2 config/floor/windows/GO-bar: untouched by B25/B26 (watcher/gate-clamp only).
-- Large captures (`eval84cap` MISSING, `eval185cap` absent, `eval188cap*/`, `eval189cap*/` when acquired) and `.venv-deps/` are local-only gitignored, never pushed. Paper-only, real data only, EVAL-64 floor never weakened.
-
-## MANDATED SESSION PROTOCOL (one line)
-
-Every session: steps 0–6 (venv/HEAD check — expect proof-recording HEAD `cdfc29ff...` → driver once via monitor → EVAL-187 audit + bundled pytest incl. EVAL-189+watcher tests → three sealed gates → step-4 floor check → preflight last → **EVAL-189 Stage-2 progression per step 6: verify/restart persistent watcher pid 3609 pre-Dec-14, block-wait it post-Dec-14**), three proofs NEWER than `2026-12-11T04:36:54Z`/`2026-12-11T04:39:44Z`/`2026-12-11T04:40:00Z`, one proof-recording commit (never bare/diagnostics-only/handoff-only) pushed with HEAD == origin/main verified, then STOP. Edit this handoff only on genuine state change in that same commit. Do not invent substitute rungs, rerun/reseal EVAL-02..188 or EVAL-189 prereg/Stage-1, tune on evaluation evidence, weaken the floor, acquire pre-Dec-14, or use synthetic data. Steps 0–5 alone are non-compliant (B14). Refreshed 2026-12-11T04:45:31Z (session-start HEAD proof-recording `cdfc29ff6365e7b4d47df5e5d4ba9a0c6f3881bf`; last proof-recording baselines driver/audit/preflight `2026-12-11T04:36:54Z`/`2026-12-11T04:39:44Z`/`2026-12-11T04:40:00Z`, 83 tests; watcher pid 3609 alive, heartbeat verified `2026-12-11T04:43:01Z`, sleeping to `2026-12-14T10:57:14Z`).
-
-(End of file)
+- EVAL-67/68/69 + 70..183 + 184/185/186 + 188 gates `SEALED`(0).
+- Driver green: overall_ok, failures [], 2484+27, SEALED/0.
+- EVAL-187 exit 0 PASS/ATTENTION (ERROR = fix). Non-verdict.
+- EVAL-189 terminal: gate `--execute` exit `SEALED`(0) with
+  `GO CONFIRMED` (only if every GO-bar check passes) or
+  `NO-GO CONFIRMED (PASS)`. `BLOCKED_RECORDED`(1) = retry fresh dir.
