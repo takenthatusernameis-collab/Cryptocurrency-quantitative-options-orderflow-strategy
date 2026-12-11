@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T19:38:17Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T20:01:01Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -43,6 +43,14 @@ Bottleneck removals (binding — do not reintroduce these waits):
   exit 1 = you have NOT done the heavy work yet. A red full
   run = fix the documented wrapper/test bug, then rerun ONCE;
   never hand-chain around it, never declare red/green by prose.
+- Fast-mode exit 1 immediately after a green bump is EXPECTED
+  (proofs == bumped baselines, neither newer): it means the
+  prior session already did the work — do NOT rerun the wrapper
+  in-session to chase it; run it once for THIS session's fresh
+  proofs, then stop. The Dec-14 window is the only remaining
+  wait and it is floor-mandated, not inefficiency: no session
+  before `2026-12-14T10:57:14Z` can seal EVAL-189, so the
+  watcher (not agent idle-waiting) owns that interval.
 
 HEAD is the proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). A bare auto-checkpoint commit, if it
@@ -60,31 +68,34 @@ non-compliance.
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-11T19:32:40Z`, exit 0,
+  `updated_at` NEWER than `2026-12-11T19:57:11Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-11T19:32:40Z`, exit 0,
+  `generated_at` NEWER than `2026-12-11T19:57:11Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-11T19:32:56Z`,
+  `generated_at` NEWER than `2026-12-11T19:57:26Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T19:38:17Z`; bundled pytest
+  generated NEWER than `2026-12-11T19:57:11Z` (this session
+  `2026-12-11T20:00:28Z` — anchored to the PROOF timestamps,
+  never to this handoff's edit time, which always postdates
+  the printed summary; quote it verbatim); bundled pytest
   96 passed (8 files, 13 in `test_session_heavy_work.py` —
   recount verbatim from `wrapper` step if the list changes);
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-11T19:32:57Z` this session (pooled
+  generated `2026-12-11T19:57:27Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-11T19:32:40Z`
+  `baseline_bump.action:"bumped"` to `2026-12-11T19:57:11Z`
   for BOTH defaults.
 
 ### Mandatory every session, in order (steps 0-6; steps 0-5 alone = FAIL)
@@ -156,7 +167,7 @@ non-compliance.
    - Watcher restarted PRIMARY path if the wrapper reports it
       dead (fresh-checkout absence is normal; this session it
       was ALIVE from the prior session — heartbeat `sleeping`
-      `2026-12-11T19:33:41Z`, pid 3621, wrapper-verified;
+      `2026-12-11T19:58:41Z`, pid 3621, wrapper-verified;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session):
      `background_process start`, `persistent:true`, command
@@ -220,7 +231,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-11T19:32:57Z`): pooled unconditional −26.984338 /
+`2026-12-11T19:57:27Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -268,7 +279,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher alive this session (heartbeat-verified `sleeping` at
-  `2026-12-11T19:33:41Z`, pid 3621 — re-verify every session).
+  `2026-12-11T19:58:41Z`, pid 3621 — re-verify every session).
 - Session tooling: `scripts/session_heavy_work.py` is the
   sanctioned steps 0-6 runner in its full flag form;
   `--bump-baselines` moves its `DEFAULT_*_NOT_BEFORE` each
