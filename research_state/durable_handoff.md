@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T03:18:57Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T03:22:36Z
 
 **Session-start HEAD (this session):** bare checkpoint `a5c7d80c887d2f224ab8acef95c12a751468e304` ("chore(kilo): checkpoint agent session") — **NOT a proof-recording commit**. B2 is **NOT CLEARED**. This session MUST run step 0 (`git log -1 --format='%H %s'`), confirm bare checkpoint, then execute steps 1–6 and end with a **proof-recording commit** pushed to `origin/main` with `HEAD == origin/main` verified. **NO active bottleneck** once B2 is cleared. Last recorded proofs to EXCEED (new baselines): driver `2026-12-11T03:00:16Z` (2484+27, overall_ok, SEALED), audit `2026-12-11T03:00:49Z` (PASS 8/8, 83 tests), preflight stdout `2026-12-11T03:01:04Z` (BLOCKED_NO_CAPTURE exit1). Emit THREE fresh proofs each NEWER than those, quoted verbatim in the final message + commit subject. Trust `git log -1` + on-disk JSON over prose (B3).
 
@@ -10,7 +10,7 @@
 
 Then emit ALL THREE proofs each NEWER than the on-disk proofs, plus the step-6 deliverable. Commit driver + audit + handoff + stage artifacts AS A PROOF-RECORDING COMMIT, push `origin/main`, verify HEAD == origin/main, then STOP.
 
-### BOTTLENECK REVIEW (refreshed 2026-12-11T03:18:57Z)
+### BOTTLENECK REVIEW (refreshed 2026-12-11T03:22:36Z)
 
 - **B2 (NOT CLEARED — this session must clear):** HEAD is bare checkpoint `a5c7d80c887d2f224ab8acef95c12a751468e304`. Steps 1–6 then proof-recording commit required. No bare/diagnostics-only/handoff-only ending (B2/B9 compliance).
 - **B1 (REMOVED procedurally):** `.venv-deps/` absent + false PRESENT claims. Step 0 rebuild+verify mandatory-first; this checkout present+verified.
@@ -100,6 +100,6 @@ All verdicts live in `research_state/EVAL_<n>_*.md`. Do not rerun a sealed rung 
 
 ## MANDATED SESSION PROTOCOL (one line)
 
-Every session: steps 0–6 (venv/HEAD check → driver once via monitor → EVAL-187 audit + bundled pytest incl. EVAL-189+watcher tests → three sealed gates → step-4 floor check → preflight last → **EVAL-189 Stage-2 progression per step 6: verify/restart persistent watcher pre-Dec-14, block-wait it post-Dec-14**), three proofs NEWER than `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, one proof-recording commit (never bare/diagnostics-only/handoff-only) pushed with HEAD == origin/main verified, then STOP. Edit this handoff only on genuine state change in that same commit. Do not invent substitute rungs, rerun/reseal EVAL-02..188 or EVAL-189 prereg/Stage-1, tune on evaluation evidence, weaken the floor, acquire pre-Dec-14, or use synthetic data. Steps 0–5 alone are non-compliant (B14). Refreshed 2026-12-11T03:18:57Z (session-start HEAD bare checkpoint `a5c7d80c887d2f224ab8acef95c12a751468e304` — B2 **NOT CLEARED**; last proof-recording baselines driver/audit/preflight `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, 83 tests; watcher pid 3609 alive, heartbeat `2026-12-11T02:58:01Z`, sleeping to `2026-12-14T10:57:14Z`).
+Every session: steps 0–6 (venv/HEAD check → driver once via monitor → EVAL-187 audit + bundled pytest incl. EVAL-189+watcher tests → three sealed gates → step-4 floor check → preflight last → **EVAL-189 Stage-2 progression per step 6: verify/restart persistent watcher pre-Dec-14, block-wait it post-Dec-14**), three proofs NEWER than `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, one proof-recording commit (never bare/diagnostics-only/handoff-only) pushed with HEAD == origin/main verified, then STOP. Edit this handoff only on genuine state change in that same commit. Do not invent substitute rungs, rerun/reseal EVAL-02..188 or EVAL-189 prereg/Stage-1, tune on evaluation evidence, weaken the floor, acquire pre-Dec-14, or use synthetic data. Steps 0–5 alone are non-compliant (B14). Refreshed 2026-12-11T03:22:36Z (session-start HEAD bare checkpoint `a5c7d80c887d2f224ab8acef95c12a751468e304` — B2 **NOT CLEARED**; last proof-recording baselines driver/audit/preflight `2026-12-11T03:00:16Z`/`2026-12-11T03:00:49Z`/`2026-12-11T03:01:04Z`, 83 tests; watcher pid 3609 alive, heartbeat `2026-12-11T02:58:01Z`, sleeping to `2026-12-14T10:57:14Z`).
 
 (End of file)
