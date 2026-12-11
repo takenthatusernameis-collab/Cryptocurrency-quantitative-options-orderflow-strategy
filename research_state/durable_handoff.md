@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T19:14:45Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T19:20:20Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -76,7 +76,7 @@ non-compliance.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T19:14:45Z`; bundled pytest
+  generated NEWER than `2026-12-11T19:20:20Z`; bundled pytest
   96 passed (8 files, 13 in `test_session_heavy_work.py` —
   recount verbatim from `wrapper` step if the list changes);
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
