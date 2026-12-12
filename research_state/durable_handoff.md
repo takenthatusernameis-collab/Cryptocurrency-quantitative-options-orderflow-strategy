@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:36:18Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:46:16Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -65,7 +65,7 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
 
 HEAD is the proof-recording commit pushed to `origin/main`
 (HEAD == origin/main). A bare auto-checkpoint commit, if it
-appears, is cleared only by finishing steps 1-6 and landing ONE
+appears, is cleared ONLY by finishing steps 1-6 and landing ONE
 new proof-recording commit pushed to `origin/main` (HEAD ==
 origin/main); a `COMPLETED_AT_HEAD` fast check at a
 proof-recording HEAD needs no commit at all (nothing changed)
@@ -105,8 +105,8 @@ with watcher+gate re-verified mechanically THIS session.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-12T10:36:18Z` (this session
-  `2026-12-12T10:36:18Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-12T10:46:16Z` (this session
+  `2026-12-12T10:46:16Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   108 passed (9 files, 19 in `test_session_heavy_work.py`,
@@ -120,7 +120,7 @@ with watcher+gate re-verified mechanically THIS session.
   `baseline_bump.action:"bumped"` to `2026-12-12T09:59:00Z`
   for BOTH defaults; venv `present`; watcher pid 3468 alive
   (not restarted this session), heartbeat `sleeping`
-  `2026-12-12T10:31:28Z` at wrapper time.
+  `2026-12-12T10:41:28Z` at wrapper time.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
   `generated_at:2026-12-12T10:36:18Z` (built this session), `ok:true`,
@@ -221,7 +221,7 @@ with watcher+gate re-verified mechanically THIS session.
      and revived by the wrapper `--restart-watcher-if-dead`:
      heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
      pid 3468; still alive at this session's wrapper run,
-     heartbeat `sleeping` `2026-12-12T10:31:28Z`, not restarted;
+     heartbeat `sleeping` `2026-12-12T10:41:28Z`, not restarted;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session — B44 fast rc1 now
      forces this mechanically on a clean tree too):
@@ -365,7 +365,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
   `2026-12-12T08:06:28Z`, pid 3468; alive again this session
-  `2026-12-12T10:31:28Z` — re-verify every session, B44 rc1
+  `2026-12-12T10:41:28Z` — re-verify every session, B44 rc1
   if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-12T10:36:18Z`; largest measured component
@@ -423,3 +423,5 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   `GO CONFIRMED` (only if every GO-bar check passes) or
   `NO-GO CONFIRMED (PASS)`. `BLOCKED_RECORDED`(1) = retry fresh dir.
   Terminal seal activates contingent EVAL-190 (above) same-commit.
+
+(End of file - total 425 lines)
