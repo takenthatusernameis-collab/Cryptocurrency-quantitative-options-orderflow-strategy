@@ -26,7 +26,13 @@ commit, on a clean ``scripts/``+proofs tree, are
 ``COMPLETED_AT_HEAD`` (the prior session already ran the full wrapper
 on this identical tree) and exit 0; any dirty script/proof path or
 HEAD mismatch stays ``STALE_OR_DIRTY`` exit 1, so editing code always
-forces a fresh full run in-session. Fast-mode rc 0 additionally
+forces a fresh full run in-session. B45: bare auto-checkpoint commits
+landing ONLY the handoff and/or the rolling EVAL-190 audit atop the
+last proof-recording commit (diff since that commit allowlisted to
+those paths, scripts/proofs identical to it) still count as
+``COMPLETED_AT_HEAD`` -- handoff-only churn must not force a redundant
+full wrapper rerun on an identical proven tree; any other atop path
+stays ``STALE_OR_DIRTY``. Fast-mode rc 0 additionally
 requires (B44) a live watcher189 (or a terminally SEALED gate189)
 and a gate189 phase that is ok to stop on (`WAIT_CAPTURE` or
 `SEALED`): a dead watcher, a `DUE` seal waiting post-window, or a
@@ -54,8 +60,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T09:59:00Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T09:59:00Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T11:05:05Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T11:05:05Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -422,6 +428,14 @@ HEAD_DRIVER_REL = "research_state/EVAL_67_PREWINDOW_READINESS.json"
 HEAD_AUDIT_REL = "research_state/EVAL_187_REAL_DATA_READINESS.json"
 HEAD_AUDIT_MD_REL = "research_state/EVAL_187_REAL_DATA_READINESS.md"
 HEAD_DIRTY_PATHS = ["scripts", HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
+# B45: paths an auto-checkpoint may change atop the last proof-recording
+# commit without forcing a redundant full wrapper rerun. Anything else
+# (scripts, proofs, sealed artifacts, src) stays STALE_OR_DIRTY.
+ATOP_PROOF_ALLOWLIST = {
+    "research_state/durable_handoff.md",
+    "research_state/EVAL_190_SEALED_COST_AUDIT.json",
+    "research_state/EVAL_190_SEALED_COST_AUDIT.md",
+}
 
 
 def classify_fast_state(proofs: Dict[str, Any],
@@ -430,9 +444,13 @@ def classify_fast_state(proofs: Dict[str, Any],
         return "FRESH_PROOFS", True
     driver = proofs.get("driver") or {}
     audit = proofs.get("audit") or {}
+    at_proof_commit = bool(
+        head.get("subject_proof_recording") is True
+        or (head.get("atop_proof_only_allowlisted") is True
+            and head.get("proof_commit")))
     if (proofs.get("content_ok") is True and proofs.get("at_baseline") is True
             and head.get("available") is True
-            and head.get("subject_proof_recording") is True
+            and at_proof_commit
             and head.get("dirty") is False
             and head.get("driver_ts") == driver.get("updated_at")
             and head.get("audit_ts") == audit.get("generated_at")):
@@ -453,11 +471,24 @@ def _git_text(runner: Callable[..., Any], args: Sequence[str]) -> Optional[str]:
 
 def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
     subject = _git_text(runner, ["log", "-1", "--format=%s"])
+    proof_raw = _git_text(
+        runner, ["log", "-1", "--format=%H%n%s", "--grep=^proof-recording:"])
     driver_raw = _git_text(runner, ["show", f"HEAD:{HEAD_DRIVER_REL}"])
     audit_raw = _git_text(runner, ["show", f"HEAD:{HEAD_AUDIT_REL}"])
     status = _git_text(runner, ["status", "--porcelain", "--", *HEAD_DIRTY_PATHS])
     if subject is None or driver_raw is None or audit_raw is None or status is None:
         return {"available": False}
+    proof_lines = proof_raw.splitlines() if proof_raw else []
+    proof_commit = proof_lines[0].strip() if proof_lines else ""
+    proof_subject = proof_lines[1].strip() if len(proof_lines) > 1 else ""
+    atop_files: List[str] = []
+    atop_ok = False
+    if proof_commit:
+        diff_raw = _git_text(
+            runner, ["diff", "--name-only", proof_commit, "HEAD"])
+        if diff_raw is not None:
+            atop_files = [ln.strip() for ln in diff_raw.splitlines() if ln.strip()]
+            atop_ok = all(p in ATOP_PROOF_ALLOWLIST for p in atop_files)
     try:
         driver_ts = json.loads(driver_raw).get("updated_at")
         audit_ts = json.loads(audit_raw).get("generated_at")
@@ -470,6 +501,10 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "driver_ts": driver_ts,
         "audit_ts": audit_ts,
         "dirty": bool(status.strip()),
+        "proof_commit": proof_commit or None,
+        "proof_subject": proof_subject or None,
+        "atop_proof_files": atop_files,
+        "atop_proof_only_allowlisted": atop_ok,
     }
 
 
@@ -664,7 +699,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                 "gate189 ok-to-stop verified this "
                                 "session; proceed to step 6 and stop",
                 "COMPLETED_AT_HEAD": "prior proof-recording commit at "
-                                     "HEAD already ran the full wrapper "
+                                     "HEAD (or a B45 handoff/EVAL-190-audit-"
+                                     "only auto-checkpoint atop it) already "
+                                     "ran the full wrapper "
                                      "on this exact tree; watcher189 "
                                      "alive-or-SEALED and gate189 "
                                      "ok-to-stop verified this session; "

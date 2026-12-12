@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:46:16Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T11:08:55Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -9,25 +9,26 @@ EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
-  (fast mode, B43+B44). A stop is legitimate ONLY on the SAME
+  (fast mode, B43+B44+B45). A stop is legitimate ONLY on the SAME
   fast output rc0 + `overall_ok:true` + `watcher_ok:true` +
   `gate189_ok_to_stop:true` — `session_state`
   `COMPLETED_AT_HEAD` alone is NOT a stop (B44: dead watcher /
   gate `DUE` / not-ok gate now force rc1 on a clean tree; follow
   that output's `next_action` in-session). rc0 = the prior
-  proof-recording commit at HEAD already ran the full wrapper on
-  this exact clean tree: do NOT rerun `--execute`; quote
-  `gate189.phase/rc` + `watcher189.heartbeat_ts/pid` + EVAL-190
-  standing, then stop, committing nothing. Any edit under
-  `scripts/` or to the proof JSONs flips it to `STALE_OR_DIRTY`
-  rc1 — then run ONCE: `python3 scripts/session_heavy_work.py
-  --execute --with-driver --with-runner
-  --restart-watcher-if-dead --bump-baselines` (bash
-  timeout=1800000), require rc0 + `overall_ok:true`, then commit
-  once (below). Never hand-chain steps 0-6, never re-run the
-  full wrapper once green in the same session.
+  proof-recording commit at HEAD (or, B45, a handoff/EVAL-190-
+  audit-only auto-checkpoint atop it) already ran the full
+  wrapper on this exact proven scripts/proofs tree: do NOT rerun
+  `--execute`; quote `gate189.phase/rc` +
+  `watcher189.heartbeat_ts/pid` + EVAL-190 standing, then stop,
+  committing nothing. Any edit under `scripts/` or to the proof
+  JSONs flips it to `STALE_OR_DIRTY` rc1 — then run ONCE:
+  `python3 scripts/session_heavy_work.py --execute --with-driver
+  --with-runner --restart-watcher-if-dead --bump-baselines`
+  (bash timeout=1800000), require rc0 + `overall_ok:true`, then
+  commit once (below). Never hand-chain steps 0-6, never re-run
+  the full wrapper once green in the same session.
 - If now < `2026-12-14T10:57:14Z`: step-6 deliverable IS
-  wrapper-green (or B44 fast rc0 as above) + watcher-alive +
+  wrapper-green (or B44/B45 fast rc0 as above) + watcher-alive +
   the EVAL-190 Stage-0 audit standing at HEAD (built
   `2026-12-12T10:36:18Z`, below). That is COMPLETE pre-window
   work — do not invent acquisitions/tuning/cleanup to look busy
@@ -39,6 +40,25 @@ TL;DR (read this first, detail below is binding):
   in the same commit (contingent campaign below).
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B45 (NEW this session, `2026-12-12T11:08:55Z`): bare
+  auto-checkpoint commits landing ONLY this handoff and/or the
+  rolling EVAL-190 audit (`research_state/EVAL_190_SEALED_COST_
+  AUDIT.json/.md`) atop the last `proof-recording:` commit no
+  longer force a redundant full wrapper rerun. Mechanism:
+  `head_proof_state()` finds the last proof-recording commit
+  (`git log --grep=^proof-recording:`) and diffs it to HEAD;
+  `classify_fast_state()` accepts `COMPLETED_AT_HEAD` when that
+  diff is allowlist-only (scripts/proofs identical to the proof
+  commit by construction). This removes the Dec-12 inefficiency
+  where two handoff-only checkpoints (`10:41:26Z`, `10:49:07Z`
+  atop proof commit `099a230f5`) flipped fast to
+  `STALE_OR_DIRTY` and forced a second identical ~10-min heavy
+  run. Any atop path outside the allowlist (scripts, proofs,
+  sealed artifacts, `src/`) STILL forces `STALE_OR_DIRTY` rc1 —
+  B45 cannot mask untested code. A session that itself edits
+  scripts/proofs still runs the full wrapper and lands the
+  proof-recording commit below; B45 only legitimizes a purely
+  prose/audit-only checkpoint left atop an already-proven tree.
 - B44 stop rule: rc0 additionally requires same-output
   `watcher_ok:true` (alive, or gate `SEALED`) +
   `gate189_ok_to_stop:true` (`WAIT_CAPTURE` rc10 pre-window or
@@ -51,7 +71,7 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
   early or invent a substitute.
 - Redundant identical full runs removed mechanically by B43 in
   `scripts/session_heavy_work.py`; editing any script/tests/
-  proof JSON flips the tree to `STALE_OR_DIRTY`, so B43+B44
+  proof JSON flips the tree to `STALE_OR_DIRTY`, so B43+B44+B45
   can never mask untested code.
 - Dead watcher: `--restart-watcher-if-dead` (wrapper) or one
   `persistent:true` restart is the only sanctioned revival,
@@ -64,25 +84,28 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
   so the watcher (not agent idle-waiting) owns that interval.
 
 HEAD is the proof-recording commit pushed to `origin/main`
-(HEAD == origin/main). A bare auto-checkpoint commit, if it
-appears, is cleared ONLY by finishing steps 1-6 and landing ONE
-new proof-recording commit pushed to `origin/main` (HEAD ==
-origin/main); a `COMPLETED_AT_HEAD` fast check at a
-proof-recording HEAD needs no commit at all (nothing changed)
-— but only when that same output is B44 rc0 (watcher/gate
-booleans true); a rc1 `COMPLETED_AT_HEAD` output needs the
-in-session remedy its `next_action` names, then a commit.
-Do not trust prose hashes — run the fast check and trust
-`git log -1` + on-disk JSON timestamps + the printed
-`session_state` + `watcher_ok` + `gate189_ok_to_stop`.
+(HEAD == origin/main), or (B45) such a commit with only an
+allowlisted handoff/EVAL-190-audit auto-checkpoint atop it. A
+bare auto-checkpoint touching anything else is cleared ONLY by
+finishing steps 1-6 and landing ONE new proof-recording commit
+pushed to `origin/main` (HEAD == origin/main); a
+`COMPLETED_AT_HEAD` fast check needs no commit at all (nothing
+changed) — but only when that same output is B44 rc0
+(watcher/gate booleans true); a rc1 `COMPLETED_AT_HEAD` output
+needs the in-session remedy its `next_action` names, then a
+commit. Do not trust prose hashes — run the fast check and
+trust `git log -1` + on-disk JSON timestamps + the printed
+`session_state` + `watcher_ok` + `gate189_ok_to_stop` + (B45)
+`head.proof_commit`/`atop_proof_only_allowlisted`.
 Steps 0-6 are ONE wrapper command (below);
 steps 0-5 alone are still the floor, never the ceiling: every
 session also lands the step-6 EVAL-189 deliverable until
 terminal seal. Regression-only, timestamp-bump-only,
 handoff-only, or wrapper-fast-mode-only is non-compliance —
-B43+B44 `COMPLETED_AT_HEAD` rc0 is not fast-mode-only
-avoidance: it is the prior session's full run committed at
-HEAD on the identical clean tree (any local edit voids it)
+B43+B44+B45 `COMPLETED_AT_HEAD` rc0 is not fast-mode-only
+avoidance: it is a prior session's full run committed at the
+proof commit on the identical proven scripts/proofs tree (any
+local edit voids it; any non-allowlisted atop path voids it)
 with watcher+gate re-verified mechanically THIS session.
 
 ### Proof baselines to EXCEED (emit all fresh, quote verbatim
@@ -106,7 +129,7 @@ with watcher+gate re-verified mechanically THIS session.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
   generated NEWER than `2026-12-12T10:46:16Z` (this session
-  `2026-12-12T10:46:16Z` — anchored to the PROOF timestamps,
+  `2026-12-12T11:08:00Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   108 passed (9 files, 19 in `test_session_heavy_work.py`,
@@ -115,15 +138,15 @@ with watcher+gate re-verified mechanically THIS session.
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-12T09:59:13Z` this session (pooled
+  generated `2026-12-12T11:05:18Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-12T09:59:00Z`
+  `baseline_bump.action:"bumped"` to `2026-12-12T11:05:05Z`
   for BOTH defaults; venv `present`; watcher pid 3468 alive
   (not restarted this session), heartbeat `sleeping`
-  `2026-12-12T10:41:28Z` at wrapper time.
+  `2026-12-12T11:06:28Z` at wrapper time.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
-  `generated_at:2026-12-12T10:36:18Z` (built this session), `ok:true`,
+  `generated_at:2026-12-12T10:36:18Z`, `ok:true`,
   `audit_status:PASS`,
   `largest_measured_loss_component:` +
   `residual_inventory_adverse_selection_pnl_e188`. Rerun only
@@ -132,18 +155,20 @@ with watcher+gate re-verified mechanically THIS session.
 ### Mandatory every session, in order (steps 0-6; steps 0-5 alone = FAIL)
 
 0. `git log -1 --format='%H %s'` — expect subject starting
-   `proof-recording:`. If bare (`chore(kilo): checkpoint...`
-   or similar auto-checkpoint), cleared ONLY by finishing steps
-   1-6 + a new proof-recording commit.
-   Stdlib-only fast check FIRST, every session (B43+B44):
+   `proof-recording:`, OR (B45) a bare `chore(kilo): checkpoint`
+   whose diff to the last proof-recording commit is
+   handoff/EVAL-190-audit-only. Anything else is cleared ONLY
+   by finishing steps 1-6 + a new proof-recording commit.
+   Stdlib-only fast check FIRST, every session (B43+B44+B45):
    `python3 scripts/session_heavy_work.py` (no flags) prints
-   proofs vs baselines + `head` + `session_state` +
-   `next_action` + watcher status + `gate189` +
-   `watcher_ok`/`gate189_ok_to_stop`. Stop ONLY on rc0 with
-   both booleans true: `COMPLETED_AT_HEAD` rc0 = nothing to
-   rerun (identical clean tree already proven at HEAD): go to
-   step 6 verification (quote gate/watcher from THIS output)
-   and stop, no commit. rc1 — `STALE_OR_DIRTY`, OR
+   proofs vs baselines + `head` (incl. B45 `proof_commit` +
+   `atop_proof_files`/`atop_proof_only_allowlisted`) +
+   `session_state` + `next_action` + watcher status +
+   `gate189` + `watcher_ok`/`gate189_ok_to_stop`. Stop ONLY on
+   rc0 with both booleans true: `COMPLETED_AT_HEAD` rc0 =
+   nothing to rerun (identical proven tree): go to step 6
+   verification (quote gate/watcher from THIS output) and stop,
+   no commit. rc1 — `STALE_OR_DIRTY`, OR
    `COMPLETED_AT_HEAD`/`FRESH_PROOFS` with a dead watcher or a
    `DUE`/not-ok gate (B44) — = follow `next_action` THIS
    session: full wrapper once (step 1, restarts a dead
@@ -197,7 +222,7 @@ with watcher+gate re-verified mechanically THIS session.
    wrapper; its payload `generated_at` is the proof timestamp.)
 6. EVAL-189 Stage-2 progression (THE deliverable until terminal seal):
    - Pre-window (now < `2026-12-14T10:57:14Z`): wrapper step 1
-     (or B44 fast rc0, which now mechanically re-verifies
+     (or B44/B45 fast rc0, which mechanically re-verifies
      watcher+gate this session) already carries the
      deliverable — gate189
      `WAIT_CAPTURE`(10), runner green `written:null`,
@@ -221,7 +246,7 @@ with watcher+gate re-verified mechanically THIS session.
      and revived by the wrapper `--restart-watcher-if-dead`:
      heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
      pid 3468; still alive at this session's wrapper run,
-     heartbeat `sleeping` `2026-12-12T10:41:28Z`, not restarted;
+     heartbeat `sleeping` `2026-12-12T11:06:28Z`, not restarted;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session — B44 fast rc1 now
      forces this mechanically on a clean tree too):
@@ -246,17 +271,20 @@ with watcher+gate re-verified mechanically THIS session.
      baseline bump still fires and a legitimate retry loop
      stays green — never treat that green as a seal.
 
-Then (only if this session changed files; a B44
+Then (only if this session changed files; a B44/B45
 `COMPLETED_AT_HEAD` rc0 no-change session commits nothing and
 stops after step-6 verification): commit driver JSON + audit
 JSON/MD + this handoff + the wrapper (incl. its auto-bumped
 `DEFAULT_*_NOT_BEFORE`) + wrapper tests + EVAL-190 audit
 script/tests/JSON/MD + any stage artifact as ONE
 `proof-recording:` commit (subject must carry the three fresh
-proof timestamps + step-6 result + B43/B44/EVAL-190 tags when
+proof timestamps + step-6 result + B43/B44/B45/EVAL-190 tags when
 present), push `origin/main`, verify HEAD == origin/main,
 then STOP. Never bare/diagnostics-only/handoff-only commits
-(do not repeat the handoff-only bump pattern). Never commit
+(do not repeat the handoff-only bump pattern; a B45-allowlisted
+auto-checkpoint left by the harness atop a proof commit is the
+only tolerated bare form, and only because its diff is proven
+allowlist-only). Never commit
 `.venv-deps/`, capture payloads (`data/raw/eval188cap*/`,
 `data/raw/eval189cap*/`, gitignored globs), or the watcher log.
 
@@ -290,7 +318,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-12T09:59:13Z`): pooled unconditional −26.984338 /
+`2026-12-12T11:05:18Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -365,7 +393,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
   `2026-12-12T08:06:28Z`, pid 3468; alive again this session
-  `2026-12-12T10:41:28Z` — re-verify every session, B44 rc1
+  `2026-12-12T11:06:28Z` — re-verify every session, B44 rc1
   if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-12T10:36:18Z`; largest measured component
@@ -374,8 +402,10 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - Session tooling: `scripts/session_heavy_work.py` is the
   sanctioned steps 0-6 runner in its full flag form when the
   fast check returns rc1 (B43 `STALE_OR_DIRTY`, or B44
-  dead-watcher/not-ok-gate; B43+B44 skip the identical rerun
-  only on a clean `COMPLETED_AT_HEAD` tree with same-output
+  dead-watcher/not-ok-gate; B43+B44+B45 skip the identical rerun
+  only on a clean `COMPLETED_AT_HEAD` tree — HEAD the proof
+  commit, or a B45 allowlisted handoff/EVAL-190-audit-only
+  checkpoint atop it — with same-output
   `watcher_ok:true` + `gate189_ok_to_stop:true`);
   `--bump-baselines` moves its `DEFAULT_*_NOT_BEFORE` each
   green proof session alongside this handoff.
@@ -412,16 +442,18 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - Wrapper truth per session: either full-flag `--execute`
   summary `overall_ok:true` rc0 (steps 0-6) with
   `baseline_bump` bumped + fresh driver/audit/preflight proofs
-  quoted verbatim, OR B43+B44 fast-mode `COMPLETED_AT_HEAD`
-  rc0 on an unchanged clean tree with same-output
+  quoted verbatim, OR B43+B44+B45 fast-mode
+  `COMPLETED_AT_HEAD` rc0 on an unchanged clean tree (HEAD the
+  proof commit, or a B45 allowlisted handoff/EVAL-190-audit-only
+  checkpoint atop it) with same-output
   `watcher_ok:true` + `gate189_ok_to_stop:true` (prior
-  session's green run committed at HEAD; step-6 watcher/gate
-  state re-verified mechanically this session). Fast rc1 in
-  any `session_state` = incomplete until its `next_action`
-  is cleared in-session.
+  session's green run committed at the proof commit; step-6
+  watcher/gate state re-verified mechanically this session).
+  Fast rc1 in any `session_state` = incomplete until its
+  `next_action` is cleared in-session.
 - EVAL-189 terminal: gate `--execute` exit `SEALED`(0) with
   `GO CONFIRMED` (only if every GO-bar check passes) or
   `NO-GO CONFIRMED (PASS)`. `BLOCKED_RECORDED`(1) = retry fresh dir.
   Terminal seal activates contingent EVAL-190 (above) same-commit.
 
-(End of file - total 425 lines)
+(End of file)

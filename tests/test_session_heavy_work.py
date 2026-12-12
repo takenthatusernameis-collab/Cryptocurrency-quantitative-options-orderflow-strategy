@@ -210,6 +210,15 @@ def test_classify_fast_state_matrix(tmp_path, monkeypatch):
     assert heavy.classify_fast_state(at_baseline, _head(dirty=True)) == ("STALE_OR_DIRTY", False)
     assert heavy.classify_fast_state(at_baseline, _head(driver_ts="2026-12-11T16:00:00Z")) == ("STALE_OR_DIRTY", False)
     assert heavy.classify_fast_state(at_baseline, _head(subject_proof_recording=False)) == ("STALE_OR_DIRTY", False)
+    # B45: a bare checkpoint atop the proof commit touching ONLY the
+    # handoff / rolling EVAL-190 audit still completes at head; any
+    # other atop path (incl. scripts) forces a fresh full run.
+    atop_ok = _head(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True)
+    assert heavy.classify_fast_state(at_baseline, atop_ok) == ("COMPLETED_AT_HEAD", True)
+    atop_bad = _head(subject_proof_recording=False, proof_commit="abc123",
+                     atop_proof_only_allowlisted=False)
+    assert heavy.classify_fast_state(at_baseline, atop_bad) == ("STALE_OR_DIRTY", False)
     assert heavy.classify_fast_state(at_baseline, {"available": False}) == ("STALE_OR_DIRTY", False)
     _write_proofs(tmp_path, monkeypatch, 2483, 27)
     bad = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
@@ -217,9 +226,13 @@ def test_classify_fast_state_matrix(tmp_path, monkeypatch):
 
 
 def test_head_proof_state_fake_git():
-    def make_runner(dirty, rc=0):
+    def make_runner(dirty, rc=0, atop_files=()):
         def runner(cmd, **kw):
-            if "log" in cmd:
+            if "diff" in cmd:
+                out = "".join(f"{p}\n" for p in atop_files)
+            elif any("--grep" in c for c in cmd):
+                out = "abc123\nproof-recording: driver x\n"
+            elif "log" in cmd:
                 out = "proof-recording: driver x\n"
             elif "status" in cmd:
                 out = " M scripts/session_heavy_work.py\n" if dirty else ""
@@ -237,6 +250,18 @@ def test_head_proof_state_fake_git():
     assert clean["subject_proof_recording"] is True
     assert clean["driver_ts"] == "2026-12-11T17:00:00Z"
     assert clean["audit_ts"] == "2026-12-11T17:01:00Z"
+    assert clean["proof_commit"] == "abc123"
+    assert clean["atop_proof_only_allowlisted"] is True
+    # B45: a handoff-only bare checkpoint atop the proof commit stays
+    # allowlisted; a scripts atop path does not.
+    atop = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=["research_state/durable_handoff.md"]))
+    assert atop["subject_proof_recording"] is False or atop["available"] is True
+    assert atop["atop_proof_only_allowlisted"] is True
+    assert atop["atop_proof_files"] == ["research_state/durable_handoff.md"]
+    atop_bad = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=["scripts/session_heavy_work.py"]))
+    assert atop_bad["atop_proof_only_allowlisted"] is False
     dirty = heavy.head_proof_state(runner=make_runner(dirty=True))
     assert dirty["dirty"] is True
     assert heavy.head_proof_state(runner=make_runner(dirty=False, rc=1)) == {"available": False}
