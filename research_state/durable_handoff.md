@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-11T21:13:14Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T08:08:19Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -22,8 +22,8 @@ TL;DR (read this first, detail below is binding):
   full wrapper once green in the same session.
 - If now < `2026-12-14T10:57:14Z`: step-6 deliverable IS
   wrapper-green (or B43 `COMPLETED_AT_HEAD`) + watcher-alive +
-  the EVAL-190 Stage-0 audit standing at HEAD (built this
-  session, below). That is COMPLETE pre-window work — do not
+  the EVAL-190 Stage-0 audit standing at HEAD (built
+  `2026-12-11T20:47:31Z`, below). That is COMPLETE pre-window work — do not
   invent acquisitions/tuning/cleanup to look busy (see step 6).
 - If now >= `2026-12-14T10:57:14Z`: block-wait the watcher,
   then gate `--execute` on `data/raw/eval189cap` (fresh
@@ -31,13 +31,27 @@ TL;DR (read this first, detail below is binding):
   in the same commit (contingent campaign below).
 
 Bottleneck removals (binding — do not reintroduce these waits):
+- Dec-12 session found (all removed this session, do not repeat
+  as excuses): HEAD was a bare `chore: capture completed
+  workflow run diagnostics` checkpoint (not `proof-recording:`)
+  with proofs at the old baseline `2026-12-11T21:01:37Z` =
+  B43 `STALE_OR_DIRTY` rc1 at `2026-12-12T07:55:25Z`;
+  `.venv-deps/` ABSENT on this fresh checkout; watcher189
+  DEAD (`alive:false`, no heartbeat). Cleared by ONE full
+  wrapper run (below): venv `rebuilt`, watcher restarted
+  pid 3468 heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
+  proofs bumped to `2026-12-12T08:03:32Z`, rc0
+  `overall_ok:true`. A future session finding any of these
+  three again runs that same ONE full wrapper command —
+  never hand-bootstrap, never hand-chain, never stop at
+  the fast check.
 - Missing `.venv-deps/` (fresh checkout): wrapper auto-rebuilds;
   never a manual-bootstrap excuse.
 - Absent `data/raw/eval185cap` / `eval189cap` pre-window: the
   wrapper already classifies step4/5 `BLOCKED` and gate189
   `WAIT_CAPTURE`(10) as ok — data-presence, never a blocker,
   never a reason to acquire early or invent a substitute.
-- Dec-11→14 idle gap: the persistent watcher sleeps to
+- Dec-12→14 idle gap: the persistent watcher sleeps to
   `2026-12-14T10:57:14Z` unattended; pre-window wrapper-green
   + watcher-alive IS completion (no manufactured busywork).
   If the watcher is found dead, `--restart-watcher-if-dead`
@@ -58,7 +72,7 @@ Bottleneck removals (binding — do not reintroduce these waits):
   it, never declare red/green by prose.
 - Pre-window idle gap now carries real progress, not busywork:
   the EVAL-190 Stage-0 sealed cost audit is BUILT and standing
-  at HEAD (below) — it consumed the Dec-11→14 gap analyzing
+  at HEAD (below) — it carries the Dec-12→14 gap on
   sealed evidence only. Its script/artifact exist; a session
   must not rebuild, re-seal, or re-run it unless its script or
   a source artifact changed (any such change is dirty-tree =
@@ -88,24 +102,24 @@ clean tree (any local edit voids it).
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-11T21:01:37Z`, exit 0,
+  `updated_at` NEWER than `2026-12-12T08:03:32Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-11T21:01:37Z`, exit 0,
+  `generated_at` NEWER than `2026-12-12T08:03:32Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-11T21:01:53Z`,
+  `generated_at` NEWER than `2026-12-12T08:03:44Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-11T21:13:57Z` (this session
-  `2026-12-11T21:13:57Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-12T08:06:31Z` (this session
+  `2026-12-12T08:06:31Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   105 passed (9 files, 16 in `test_session_heavy_work.py`,
@@ -114,13 +128,14 @@ clean tree (any local edit voids it).
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-11T21:01:54Z` this session (pooled
+  generated `2026-12-12T08:03:45Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-11T21:01:37Z`
-  for BOTH defaults.
+  `baseline_bump.action:"bumped"` to `2026-12-12T08:03:32Z`
+  for BOTH defaults; venv `rebuilt`; watcher restarted
+  pid 3468, heartbeat `2026-12-12T08:06:28Z`.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
-  `generated_at:2026-12-11T20:47:31Z` this session, `ok:true`,
+  `generated_at:2026-12-11T20:47:31Z` (built that session), `ok:true`,
   `audit_status:PASS`,
   `largest_measured_loss_component:` +
   `residual_inventory_adverse_selection_pnl_e188`. Rerun only
@@ -192,19 +207,21 @@ clean tree (any local edit voids it).
      `residual_inventory_adverse_selection_pnl_e188`).
      NO manual acquisition before Dec-14: the gate's printed
      `--end` is clamped to `acquisition_not_before`; an
-      early window seals BLOCKED by construction. NO tuning on
-      Stage-1/runner evidence either. Pre-window there is NO
-      other required work: wrapper-green + watcher-alive IS the
-      step-6 deliverable (bottleneck removed — do not manufacture
-      cleanup/tuning/acquisition work to fill the Dec-11→14 gap;
-      documented wrapper/test bugfixes stay sanctioned but are
-      OPTIONAL, never a substitute for the green wrapper run).
-      Never invented acquisitions, threshold tweaks, or
-      timestamp bumps.
+     early window seals BLOCKED by construction. NO tuning on
+     Stage-1/runner evidence either. Pre-window there is NO
+     other required work: wrapper-green + watcher-alive IS the
+     step-6 deliverable (bottleneck removed — do not manufacture
+     cleanup/tuning/acquisition work to fill the Dec-12→14 gap;
+     documented wrapper/test bugfixes stay sanctioned but are
+     OPTIONAL, never a substitute for the green wrapper run).
+     Never invented acquisitions, threshold tweaks, or
+     timestamp bumps.
    - Watcher restarted PRIMARY path if the wrapper reports it
-      dead (fresh-checkout absence is normal; this session it
-      was ALIVE from the prior session — heartbeat `sleeping`
-      `2026-12-11T21:03:41Z`, pid 3621, wrapper-verified;
+     dead (fresh-checkout absence is normal; this session it
+     was DEAD at the fast check — no heartbeat — and the
+     wrapper `--restart-watcher-if-dead` revived it:
+     heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
+     pid 3468, wrapper-verified alive;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session):
      `background_process start`, `persistent:true`, command
@@ -272,11 +289,11 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-11T21:01:54Z`): pooled unconditional −26.984338 /
+`2026-12-12T08:03:45Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
-### EVAL-190 Stage-0 BUILT + SEALED this session (non-verdict)
+### EVAL-190 Stage-0 BUILT + STANDING at HEAD (non-verdict)
 
 `scripts/eval190_cost_audit.py` (+ tests) over sealed artifacts
 ONLY (69/184/185/186/188 terminal; EVAL-189 excluded by
@@ -345,8 +362,8 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   never emits GO/NO-GO, never replaces EVAL-186.
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
-  watcher alive this session (heartbeat-verified `sleeping` at
-  `2026-12-11T21:03:41Z`, pid 3621 — re-verify every session).
+  watcher revived this session (`watcher_start`
+  `2026-12-12T08:06:28Z`, pid 3468 — re-verify every session).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-11T20:47:31Z`; largest measured component
   `residual_inventory_adverse_selection_pnl_e188`); Stage-1
