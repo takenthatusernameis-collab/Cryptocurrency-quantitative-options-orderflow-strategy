@@ -56,6 +56,27 @@ dirty code; ``AGENTS.md`` (non-executed prose, like the handoff)
 joins the B45 atop-proof allowlist so a prose-only checkpoint atop a
 proof commit does not force a redundant rerun, while an UNCOMMITTED
 ``AGENTS.md`` edit still forces one.
+B48 removes the recurring Dec-12 inefficiency where the harness
+auto-checkpoints a green session's wrapper output (fresh proofs +
+auto-bumped ``DEFAULT_*_NOT_BEFORE`` constants + handoff) as a bare
+``chore(kilo): checkpoint`` commit instead of the mandated
+``proof-recording:`` commit, and separately appends
+``research_state/workflow_run_diagnostics.jsonl`` atop the proof
+commit -- both voided B45 identity and forced a redundant identical
+~10-min full run in the next session (demonstrated live
+2026-12-12T23:28Z: atop = proofs+handoff+baseline-bump+diagnostics,
+fast rc1 despite at-baseline content-ok proofs <=24 h old).
+``head_proof_state`` now also recognises that checkpointed-run
+pattern mechanically: atop paths confined to the B45 allowlist +
+proof files + this script, the script diff since the proof commit
+touching ONLY the two ``DEFAULT_*_NOT_BEFORE`` assignment lines
+(every +/- line, verified), committed proof timestamps equal to
+on-disk proofs, proofs at the bumped baselines and <=24 h old --
+then the tree is the proven tree (executable code identical) and
+``COMPLETED_AT_HEAD`` rc0 is legitimate. Any real code line in the
+script diff, any test/src path atop, or a diagnostics-only change
+outside the allowlist stays ``STALE_OR_DIRTY``. The diagnostics
+jsonl (harness append-only, non-executed) joins the B45 allowlist.
 """
 
 from __future__ import annotations
@@ -79,8 +100,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T13:30:23Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T13:30:23Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T23:46:33Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T23:46:33Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -469,12 +490,40 @@ HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # (scripts, proofs, sealed artifacts, src) stays STALE_OR_DIRTY.
 # B47: AGENTS.md joins as non-executed prose (same class as the
 # handoff); an uncommitted AGENTS.md edit still counts as dirty code.
+# B48: the harness appends workflow_run_diagnostics.jsonl atop proof
+# commits on its own schedule (non-executed data, EVAL-190-audit
+# class); it must not void B45 identity every session.
 ATOP_PROOF_ALLOWLIST = {
     "research_state/durable_handoff.md",
     "AGENTS.md",
     "research_state/EVAL_190_SEALED_COST_AUDIT.json",
     "research_state/EVAL_190_SEALED_COST_AUDIT.md",
+    "research_state/workflow_run_diagnostics.jsonl",
 }
+# B48 checkpointed-run pattern: a bare auto-checkpoint may also carry
+# the fresh proof files and this script, PROVIDED the script diff
+# since the proof commit touches only the auto-bumped baseline
+# constants (see _baseline_only_script_diff). Executable code is
+# then identical to the proven tree by construction.
+WRAPPER_SCRIPT_REL = "scripts/session_heavy_work.py"
+ATOP_CHECKPOINT_ALLOWED = (
+    ATOP_PROOF_ALLOWLIST | set(HEAD_PROOF_PATHS) | {WRAPPER_SCRIPT_REL})
+BASELINE_ASSIGN_RE = re.compile(
+    r"^DEFAULT_(?:DRIVER|AUDIT)_NOT_BEFORE\s*=")
+
+
+def _baseline_only_script_diff(diff_text: str) -> bool:
+    # B48: True iff the diff changes at least one line and every
+    # +/- content line is a DEFAULT_*_NOT_BEFORE assignment.
+    matched = 0
+    for line in diff_text.splitlines():
+        if line.startswith(("+++", "---")):
+            continue
+        if line[:1] in "+-" and len(line) > 1:
+            if not BASELINE_ASSIGN_RE.match(line[1:].strip()):
+                return False
+            matched += 1
+    return matched > 0
 
 
 def _head_dirty_code(head: Dict[str, Any]) -> bool:
@@ -518,7 +567,8 @@ def classify_fast_state(proofs: Dict[str, Any],
     audit = proofs.get("audit") or {}
     at_proof_commit = bool(
         head.get("subject_proof_recording") is True
-        or (head.get("atop_proof_only_allowlisted") is True
+        or (((head.get("atop_proof_only_allowlisted") is True
+              or head.get("atop_proof_checkpointed_run") is True))
             and head.get("proof_commit")))
     if (proofs.get("content_ok") is True and proofs.get("at_baseline") is True
             and not too_stale
@@ -583,12 +633,25 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
     proof_subject = proof_lines[1].strip() if len(proof_lines) > 1 else ""
     atop_files: List[str] = []
     atop_ok = False
+    atop_checkpoint = False
     if proof_commit:
         diff_raw = _git_text(
             runner, ["diff", "--name-only", proof_commit, "HEAD"])
         if diff_raw is not None:
             atop_files = [ln.strip() for ln in diff_raw.splitlines() if ln.strip()]
             atop_ok = all(p in ATOP_PROOF_ALLOWLIST for p in atop_files)
+            # B48: bare auto-checkpoint of a green wrapper run (fresh
+            # proofs + baseline bump + handoff + diagnostics atop the
+            # last proof-recording commit) is the proven tree iff the
+            # wrapper diff touches ONLY the baseline constants.
+            if atop_files and WRAPPER_SCRIPT_REL in atop_files and all(
+                    p in ATOP_CHECKPOINT_ALLOWED for p in atop_files):
+                script_diff = _git_text(
+                    runner, ["diff", "-U0", proof_commit, "HEAD", "--",
+                             WRAPPER_SCRIPT_REL])
+                atop_checkpoint = bool(
+                    script_diff
+                    and _baseline_only_script_diff(script_diff))
     try:
         driver_ts = json.loads(driver_raw).get("updated_at")
         audit_ts = json.loads(audit_raw).get("generated_at")
@@ -609,6 +672,7 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "proof_subject": proof_subject or None,
         "atop_proof_files": atop_files,
         "atop_proof_only_allowlisted": atop_ok,
+        "atop_proof_checkpointed_run": atop_checkpoint,
     }
 
 

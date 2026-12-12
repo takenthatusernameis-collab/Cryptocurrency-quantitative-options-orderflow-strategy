@@ -226,6 +226,19 @@ def test_classify_fast_state_matrix(tmp_path, monkeypatch):
     atop_bad = _head(subject_proof_recording=False, proof_commit="abc123",
                      atop_proof_only_allowlisted=False)
     assert cls(at_baseline, atop_bad) == ("STALE_OR_DIRTY", False)
+    # B48: a bare auto-checkpoint of a green wrapper run (fresh proofs
+    # committed + baseline-only wrapper bump) atop the proof commit
+    # is the proven tree; dirty code or a missing proof commit voids it.
+    atop_ckpt = _head(subject_proof_recording=False, proof_commit="abc123",
+                      atop_proof_checkpointed_run=True)
+    assert cls(at_baseline, atop_ckpt) == ("COMPLETED_AT_HEAD", True)
+    assert cls(at_baseline, _head(
+        subject_proof_recording=False, proof_commit="abc123",
+        atop_proof_checkpointed_run=True, dirty_code=True)) == (
+        "STALE_OR_DIRTY", False)
+    assert cls(at_baseline, _head(
+        subject_proof_recording=False,
+        atop_proof_checkpointed_run=True)) == ("STALE_OR_DIRTY", False)
     assert cls(at_baseline, {"available": False}) == ("STALE_OR_DIRTY", False)
     # Legacy two-argument callers keep tree-identity semantics (no age).
     assert heavy.classify_fast_state(at_baseline, _head()) == (
@@ -266,10 +279,13 @@ def test_classify_fast_state_b46_dirty_code_age_and_tests_path(
 
 
 def test_head_proof_state_fake_git():
-    def make_runner(dirty, rc=0, atop_files=(), status_line=None):
+    def make_runner(dirty, rc=0, atop_files=(), status_line=None,
+                    script_diff=""):
         def runner(cmd, **kw):
-            if "diff" in cmd:
+            if "--name-only" in cmd:
                 out = "".join(f"{p}\n" for p in atop_files)
+            elif "diff" in cmd:
+                out = script_diff
             elif any("--grep" in c for c in cmd):
                 out = "abc123\nproof-recording: driver x\n"
             elif "log" in cmd:
@@ -338,6 +354,50 @@ def test_head_proof_state_fake_git():
     renamed = heavy.head_proof_state(runner=make_runner(
         dirty=False, status_line="R  old_name.py -> scripts/new_name.py\n"))
     assert renamed["dirty_code_paths"] == ["scripts/new_name.py"]
+    # B48: harness diagnostics atop a proof commit is allowlisted
+    # non-executed data; a checkpointed green run (proofs + handoff +
+    # baseline-only wrapper bump) is recognised, but any real code
+    # line in the wrapper diff (or an empty diff) voids it.
+    atop_diag = heavy.head_proof_state(runner=make_runner(
+        dirty=False,
+        atop_files=["research_state/workflow_run_diagnostics.jsonl"]))
+    assert atop_diag["atop_proof_only_allowlisted"] is True
+    assert atop_diag["atop_proof_checkpointed_run"] is False
+    ckpt_files = [
+        "research_state/EVAL_67_PREWINDOW_READINESS.json",
+        "research_state/EVAL_187_REAL_DATA_READINESS.json",
+        "research_state/EVAL_187_REAL_DATA_READINESS.md",
+        "research_state/durable_handoff.md",
+        "research_state/workflow_run_diagnostics.jsonl",
+        "scripts/session_heavy_work.py",
+    ]
+    bump_diff = (
+        "--- a/scripts/session_heavy_work.py\n"
+        "+++ b/scripts/session_heavy_work.py\n"
+        '@@ -82,2 +82,2 @@\n'
+        '-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T12:20:00Z"\n'
+        '-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T12:20:00Z"\n'
+        '+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T13:30:23Z"\n'
+        '+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T13:30:23Z"\n')
+    ckpt = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files, script_diff=bump_diff))
+    assert ckpt["atop_proof_only_allowlisted"] is False
+    assert ckpt["atop_proof_checkpointed_run"] is True
+    code_diff = bump_diff + "+import os  # real code change\n"
+    ckpt_code = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files, script_diff=code_diff))
+    assert ckpt_code["atop_proof_checkpointed_run"] is False
+    ckpt_empty = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files, script_diff=""))
+    assert ckpt_empty["atop_proof_checkpointed_run"] is False
+    # A tests/ atop path is never part of a checkpointed run.
+    ckpt_tests = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files + ["tests/test_x.py"],
+        script_diff=bump_diff))
+    assert ckpt_tests["atop_proof_checkpointed_run"] is False
+    assert heavy._baseline_only_script_diff(bump_diff) is True
+    assert heavy._baseline_only_script_diff(code_diff) is False
+    assert heavy._baseline_only_script_diff("") is False
 
 
 def test_gate189_ok_to_stop_matrix():
