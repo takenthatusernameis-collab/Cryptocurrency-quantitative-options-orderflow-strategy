@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:01:54Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:36:18Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -29,7 +29,7 @@ TL;DR (read this first, detail below is binding):
 - If now < `2026-12-14T10:57:14Z`: step-6 deliverable IS
   wrapper-green (or B44 fast rc0 as above) + watcher-alive +
   the EVAL-190 Stage-0 audit standing at HEAD (built
-  `2026-12-11T20:47:31Z`, below). That is COMPLETE pre-window
+  `2026-12-12T10:36:18Z`, below). That is COMPLETE pre-window
   work — do not invent acquisitions/tuning/cleanup to look busy
   (see step 6). A fast rc1 is NEVER complete: clear it same
   session (full wrapper once, or the post-window seal path).
@@ -105,8 +105,8 @@ with watcher+gate re-verified mechanically THIS session.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-12T10:01:54Z` (this session
-  `2026-12-12T10:01:54Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-12T10:36:18Z` (this session
+  `2026-12-12T10:36:18Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   108 passed (9 files, 19 in `test_session_heavy_work.py`,
@@ -120,10 +120,10 @@ with watcher+gate re-verified mechanically THIS session.
   `baseline_bump.action:"bumped"` to `2026-12-12T09:59:00Z`
   for BOTH defaults; venv `present`; watcher pid 3468 alive
   (not restarted this session), heartbeat `sleeping`
-  `2026-12-12T10:01:28Z` at wrapper time.
+  `2026-12-12T10:31:28Z` at wrapper time.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
-  `generated_at:2026-12-11T20:47:31Z` (built that session), `ok:true`,
+  `generated_at:2026-12-12T10:36:18Z` (built this session), `ok:true`,
   `audit_status:PASS`,
   `largest_measured_loss_component:` +
   `residual_inventory_adverse_selection_pnl_e188`. Rerun only
@@ -221,7 +221,7 @@ with watcher+gate re-verified mechanically THIS session.
      and revived by the wrapper `--restart-watcher-if-dead`:
      heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
      pid 3468; still alive at this session's wrapper run,
-     heartbeat `sleeping` `2026-12-12T10:01:28Z`, not restarted;
+     heartbeat `sleeping` `2026-12-12T10:31:28Z`, not restarted;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session — B44 fast rc1 now
      forces this mechanically on a clean tree too):
@@ -300,7 +300,7 @@ the frozen config goes to Stage-2 unchanged; do not tune on this.
 ONLY (69/184/185/186/188 terminal; EVAL-189 excluded by
 construction — built pre-Dec-14, never used to peek/tune it):
 rolling artifact `research_state/EVAL_190_SEALED_COST_AUDIT.json`
-(+ MD), `generated_at:2026-12-11T20:47:31Z`, `ok:true` /
+(+ MD), `generated_at:2026-12-12T10:36:18Z`, `ok:true` /
 `audit_status:PASS`, `is_verdict_rung:false`. Measured findings:
 (1) taker explicit costs are NOT binding alone — EVAL-185 grid
 n_pass=0 even at the 0.5x haircut (best pooled Sharpe 0.375719
@@ -365,10 +365,10 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
   `2026-12-12T08:06:28Z`, pid 3468; alive again this session
-  `2026-12-12T10:01:28Z` — re-verify every session, B44 rc1
+  `2026-12-12T10:31:28Z` — re-verify every session, B44 rc1
   if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
-  (`2026-12-11T20:47:31Z`; largest measured component
+  (`2026-12-12T10:36:18Z`; largest measured component
   `residual_inventory_adverse_selection_pnl_e188`); Stage-1
   build gated on the EVAL-189 terminal seal (above).
 - Session tooling: `scripts/session_heavy_work.py` is the
