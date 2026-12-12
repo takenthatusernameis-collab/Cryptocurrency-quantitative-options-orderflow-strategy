@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T08:59:31Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T10:01:54Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -38,91 +38,28 @@ TL;DR (read this first, detail below is binding):
   `eval189capN` per retry). Terminal seal activates EVAL-190
   in the same commit (contingent campaign below).
 
-Bottleneck removals (binding — do not reintroduce these waits):
-- 2026-12-12T08:51:38Z session verified the Dec-12T08:36
-  session's B44 fast-stop fix on a clean tree: fast check
-  rc0 `COMPLETED_AT_HEAD` with same-output
-  `watcher_ok:true` (watcher pid 3468 alive,
-  heartbeat `sleeping`) + `gate189_ok_to_stop:true`
-  (gate189 `WAIT_CAPTURE` rc10, ok-to-stop). Legitimate
-  B44 stop per the rules: do NOT rerun the full wrapper;
-  proceed to step 6 verification (gate189 `WAIT_CAPTURE`
-  rc10 + EVAL-190 Stage-0 audit standing) and stop. Do not
-  reintroduce the "session_state COMPLETED_AT_HEAD alone
-  is not a stop" hole (rc0 now also requires same-output
-  watcher+gate booleans).
-- Dec-12T08:36Z session removed the last B43 avoidance hole
-  (B44, this session): fast mode returned rc0
-  `COMPLETED_AT_HEAD` from proofs+HEAD alone, ignoring
-  watcher189 and gate189 — on a clean tree with a DEAD watcher
-  (the documented fresh-checkout loss) or a post-window `DUE`
-  gate it told the agent to stop, i.e. miss the Dec-14 seal.
-  Fixed mechanically in `scripts/session_heavy_work.py` (+3
-  tests, wrapper tests 16->19, bundled 105->108):
-  `gate189_ok_to_stop` / `classify_fast_stop` /
-  `fast_gate189_status` — rc0 now also requires same-output
+Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B44 stop rule: rc0 additionally requires same-output
   `watcher_ok:true` (alive, or gate `SEALED`) +
   `gate189_ok_to_stop:true` (`WAIT_CAPTURE` rc10 pre-window or
   `SEALED` rc0 only; `DUE`/`BLOCKED_RECORDED`/`WAIT_RUNNER`/
-  `FAILED` = rc1 + explicit `next_action`). Verified: the
-  script edit itself flipped fast mode to `STALE_OR_DIRTY` rc1
-  at `2026-12-12T08:25:18Z`, then ONE full wrapper run cleared
-  it rc0 `overall_ok:true` (proofs `2026-12-12T08:31:44Z`,
-  wrapper `2026-12-12T08:34:37Z`, watcher pid 3468 alive
-  throughout, heartbeat `sleeping` `2026-12-12T08:31:28Z`).
-  Never cite `session_state` without those two same-output
-  booleans again.
-- Dec-12T08:08Z session found (all removed that session, do not
-  repeat as excuses): HEAD was a bare `chore: capture completed
-  workflow run diagnostics` checkpoint (not `proof-recording:`)
-  with proofs at the old baseline `2026-12-11T21:01:37Z` =
-  B43 `STALE_OR_DIRTY` rc1 at `2026-12-12T07:55:25Z`;
-  `.venv-deps/` ABSENT on this fresh checkout; watcher189
-  DEAD (`alive:false`, no heartbeat). Cleared by ONE full
-  wrapper run: venv `rebuilt`, watcher restarted
-  pid 3468 heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
-  proofs bumped to `2026-12-12T08:03:32Z`, rc0
-  `overall_ok:true`. A future session finding any of these
-  three again runs that same ONE full wrapper command —
-  never hand-bootstrap, never hand-chain, never stop at
-  the fast check. B44 extends this: even a CLEAN tree with a
-  dead watcher is now fast rc1, same remedy.
-- Missing `.venv-deps/` (fresh checkout): wrapper auto-rebuilds;
-  never a manual-bootstrap excuse.
-- Absent `data/raw/eval185cap` / `eval189cap` pre-window: the
-  wrapper already classifies step4/5 `BLOCKED` and gate189
-  `WAIT_CAPTURE`(10) as ok — data-presence, never a blocker,
-  never a reason to acquire early or invent a substitute.
-- Dec-12→14 idle gap: the persistent watcher sleeps to
-  `2026-12-14T10:57:14Z` unattended; pre-window wrapper-green
-  + watcher-alive IS completion (no manufactured busywork).
-  If the watcher is found dead, `--restart-watcher-if-dead`
-  (wrapper) or one `persistent:true` restart revives it — the
-  only sanctioned revival, never a second live copy.
-- Redundant identical full runs (the Dec-11 loop: a ~8-min driver
-  re-run every session on an unchanged tree, producing only new
-  timestamps): removed mechanically by B43 in
-  `scripts/session_heavy_work.py`. Fast mode distinguishes
-  `FRESH_PROOFS` (newer than baselines), `COMPLETED_AT_HEAD`
-  (proofs exactly at the bumped baselines, committed at HEAD by
-  a `proof-recording:` commit, clean `scripts/`+proofs tree)
-  and `STALE_OR_DIRTY` (rc1, = run the full wrapper once);
-  B44 makes rc0 additionally require same-output
-  `watcher_ok:true` + `gate189_ok_to_stop:true` (one light
-  gate-status subprocess, never the driver — the ~8-min saving
-  is preserved). Editing any script/tests/proof
-  JSON itself flips the state to `STALE_OR_DIRTY`, so B43+B44 can
-  never mask untested code. A red full run = fix the documented
-  wrapper/test bug, then rerun ONCE; never hand-chain around
-  it, never declare red/green by prose.
-- Pre-window idle gap now carries real progress, not busywork:
+  `FAILED` = rc1 + explicit `next_action`).
+- Missing `.venv-deps/` (fresh checkout): the wrapper
+  `ensure_venv()` rebuilds it; never a manual-bootstrap excuse.
+- Absent `data/raw/eval185cap` / `eval189cap` pre-window:
+  data-presence, never a blocker, never a reason to acquire
+  early or invent a substitute.
+- Redundant identical full runs removed mechanically by B43 in
+  `scripts/session_heavy_work.py`; editing any script/tests/
+  proof JSON flips the tree to `STALE_OR_DIRTY`, so B43+B44
+  can never mask untested code.
+- Dead watcher: `--restart-watcher-if-dead` (wrapper) or one
+  `persistent:true` restart is the only sanctioned revival,
+  never a second live copy.
+- Pre-window idle gap carries real progress, not busywork:
   the EVAL-190 Stage-0 sealed cost audit is BUILT and standing
-  at HEAD (below) — it carries the Dec-12→14 gap on
-  sealed evidence only. Its script/artifact exist; a session
-  must not rebuild, re-seal, or re-run it unless its script or
-  a source artifact changed (any such change is dirty-tree =
-  full wrapper run anyway). The Dec-14 window remains the only
-  remaining wait and it is floor-mandated, not inefficiency:
+  at HEAD (below); the Dec-14 window remains the only remaining
+  wait and it is floor-mandated, not inefficiency:
   no session before `2026-12-14T10:57:14Z` can seal EVAL-189,
   so the watcher (not agent idle-waiting) owns that interval.
 
@@ -152,24 +89,24 @@ with watcher+gate re-verified mechanically THIS session.
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-12T08:31:44Z`, exit 0,
+  `updated_at` NEWER than `2026-12-12T09:59:00Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-12T08:31:44Z`, exit 0,
+  `generated_at` NEWER than `2026-12-12T09:59:00Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-12T08:31:56Z`,
+  `generated_at` NEWER than `2026-12-12T09:59:12Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-12T08:34:37Z` (this session
-  `2026-12-12T08:34:37Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-12T10:01:54Z` (this session
+  `2026-12-12T10:01:54Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   108 passed (9 files, 19 in `test_session_heavy_work.py`,
@@ -178,12 +115,12 @@ with watcher+gate re-verified mechanically THIS session.
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-12T08:31:57Z` this session (pooled
+  generated `2026-12-12T09:59:13Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-12T08:31:44Z`
+  `baseline_bump.action:"bumped"` to `2026-12-12T09:59:00Z`
   for BOTH defaults; venv `present`; watcher pid 3468 alive
   (not restarted this session), heartbeat `sleeping`
-  `2026-12-12T08:31:28Z` at wrapper time.
+  `2026-12-12T10:01:28Z` at wrapper time.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
   `generated_at:2026-12-11T20:47:31Z` (built that session), `ok:true`,
@@ -284,7 +221,7 @@ with watcher+gate re-verified mechanically THIS session.
      and revived by the wrapper `--restart-watcher-if-dead`:
      heartbeat `watcher_start` `2026-12-12T08:06:28Z`,
      pid 3468; still alive at this session's wrapper run,
-     heartbeat `sleeping` `2026-12-12T08:31:28Z`, not restarted;
+     heartbeat `sleeping` `2026-12-12T10:01:28Z`, not restarted;
      harness-persistent processes may not survive a checkout
      transfer, so re-verify every session — B44 fast rc1 now
      forces this mechanically on a clean tree too):
@@ -353,7 +290,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-12T08:31:57Z`): pooled unconditional −26.984338 /
+`2026-12-12T09:59:13Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -428,7 +365,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
   `2026-12-12T08:06:28Z`, pid 3468; alive again this session
-  `2026-12-12T08:31:28Z` — re-verify every session, B44 rc1
+  `2026-12-12T10:01:28Z` — re-verify every session, B44 rc1
   if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-11T20:47:31Z`; largest measured component
