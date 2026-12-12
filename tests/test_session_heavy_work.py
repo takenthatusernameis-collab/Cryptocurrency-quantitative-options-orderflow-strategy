@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46)."""
 
 from __future__ import annotations
 
@@ -196,33 +196,73 @@ def test_load_proofs_at_baseline_content_ok_but_not_newer(tmp_path, monkeypatch)
 
 def _head(**over):
     head = {"available": True, "subject_proof_recording": True, "dirty": False,
+            "dirty_code": False, "dirty_proofs": False,
             "driver_ts": "2026-12-11T17:00:00Z", "audit_ts": "2026-12-11T17:01:00Z"}
     head.update(over)
     return head
+
+
+# Fixed check time for B46 age assertions (1 h after the fixture proofs).
+_NOW_FIXTURE = datetime(2026, 12, 11, 18, 0, 0, tzinfo=timezone.utc)
 
 
 def test_classify_fast_state_matrix(tmp_path, monkeypatch):
     _write_proofs(tmp_path, monkeypatch, 2484, 27)
     at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
     fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
-    assert heavy.classify_fast_state(fresh, _head()) == ("FRESH_PROOFS", True)
-    assert heavy.classify_fast_state(at_baseline, _head()) == ("COMPLETED_AT_HEAD", True)
-    assert heavy.classify_fast_state(at_baseline, _head(dirty=True)) == ("STALE_OR_DIRTY", False)
-    assert heavy.classify_fast_state(at_baseline, _head(driver_ts="2026-12-11T16:00:00Z")) == ("STALE_OR_DIRTY", False)
-    assert heavy.classify_fast_state(at_baseline, _head(subject_proof_recording=False)) == ("STALE_OR_DIRTY", False)
+    cls = lambda proofs, head: heavy.classify_fast_state(
+        proofs, head, now=_NOW_FIXTURE)
+    assert cls(fresh, _head()) == ("FRESH_PROOFS", True)
+    assert cls(at_baseline, _head()) == ("COMPLETED_AT_HEAD", True)
+    assert cls(at_baseline, _head(dirty=True)) == ("STALE_OR_DIRTY", False)
+    assert cls(at_baseline, _head(driver_ts="2026-12-11T16:00:00Z")) == ("STALE_OR_DIRTY", False)
+    assert cls(at_baseline, _head(subject_proof_recording=False)) == ("STALE_OR_DIRTY", False)
     # B45: a bare checkpoint atop the proof commit touching ONLY the
     # handoff / rolling EVAL-190 audit still completes at head; any
     # other atop path (incl. scripts) forces a fresh full run.
     atop_ok = _head(subject_proof_recording=False, proof_commit="abc123",
                     atop_proof_only_allowlisted=True)
-    assert heavy.classify_fast_state(at_baseline, atop_ok) == ("COMPLETED_AT_HEAD", True)
+    assert cls(at_baseline, atop_ok) == ("COMPLETED_AT_HEAD", True)
     atop_bad = _head(subject_proof_recording=False, proof_commit="abc123",
                      atop_proof_only_allowlisted=False)
-    assert heavy.classify_fast_state(at_baseline, atop_bad) == ("STALE_OR_DIRTY", False)
-    assert heavy.classify_fast_state(at_baseline, {"available": False}) == ("STALE_OR_DIRTY", False)
+    assert cls(at_baseline, atop_bad) == ("STALE_OR_DIRTY", False)
+    assert cls(at_baseline, {"available": False}) == ("STALE_OR_DIRTY", False)
+    # Legacy two-argument callers keep tree-identity semantics (no age).
+    assert heavy.classify_fast_state(at_baseline, _head()) == (
+        "COMPLETED_AT_HEAD", True)
     _write_proofs(tmp_path, monkeypatch, 2483, 27)
     bad = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
-    assert heavy.classify_fast_state(bad, _head()) == ("STALE_OR_DIRTY", False)
+    assert cls(bad, _head()) == ("STALE_OR_DIRTY", False)
+
+
+def test_classify_fast_state_b46_dirty_code_age_and_tests_path(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B46: tests/ is a dirty path alongside scripts/.
+    assert "tests" in heavy.HEAD_DIRTY_PATHS
+    assert "tests" in heavy.HEAD_CODE_PATHS
+    # B46: FRESH_PROOFS no longer ignores dirty code.
+    assert heavy.classify_fast_state(
+        fresh, _head(dirty_code=True), now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    # Uncommitted proof JSONs alone do not void FRESH (post-run state).
+    assert heavy.classify_fast_state(
+        fresh, _head(dirty_proofs=True, dirty=True),
+        now=_NOW_FIXTURE) == ("FRESH_PROOFS", True)
+    # B46: proofs older than 24 h (or future-dated) expire both states.
+    later = _NOW_FIXTURE + timedelta(hours=25)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=later) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=later) == ("STALE_OR_DIRTY", False)
+    earlier = datetime(2026, 12, 11, 16, 0, 0, tzinfo=timezone.utc)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=earlier) == ("STALE_OR_DIRTY", False)
+    assert heavy.fast_proofs_too_stale(at_baseline, now=later) is True
+    assert heavy.fast_proofs_too_stale(at_baseline, now=_NOW_FIXTURE) is False
+    assert heavy.proofs_age_seconds(at_baseline, now=_NOW_FIXTURE) == 3600.0
 
 
 def test_head_proof_state_fake_git():
@@ -247,6 +287,7 @@ def test_head_proof_state_fake_git():
 
     clean = heavy.head_proof_state(runner=make_runner(dirty=False))
     assert clean["available"] is True and clean["dirty"] is False
+    assert clean["dirty_code"] is False and clean["dirty_proofs"] is False
     assert clean["subject_proof_recording"] is True
     assert clean["driver_ts"] == "2026-12-11T17:00:00Z"
     assert clean["audit_ts"] == "2026-12-11T17:01:00Z"
@@ -263,7 +304,7 @@ def test_head_proof_state_fake_git():
         dirty=False, atop_files=["scripts/session_heavy_work.py"]))
     assert atop_bad["atop_proof_only_allowlisted"] is False
     dirty = heavy.head_proof_state(runner=make_runner(dirty=True))
-    assert dirty["dirty"] is True
+    assert dirty["dirty"] is True and dirty["dirty_code"] is True
     assert heavy.head_proof_state(runner=make_runner(dirty=False, rc=1)) == {"available": False}
 
 

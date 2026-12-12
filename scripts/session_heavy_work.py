@@ -37,6 +37,15 @@ requires (B44) a live watcher189 (or a terminally SEALED gate189)
 and a gate189 phase that is ok to stop on (`WAIT_CAPTURE` or
 `SEALED`): a dead watcher, a `DUE` seal waiting post-window, or a
 not-green runner must never be masked by `COMPLETED_AT_HEAD`.
+B46 closes the remaining fast-stop loopholes: ``tests/`` joins
+``scripts/`` in the dirty paths (a bundled-test edit can no longer be
+masked by stale-at-baseline proofs), `FRESH_PROOFS` requires clean
+code (scripts+tests) instead of ignoring `dirty`, and fast-ok states
+expire after `COMPLETED_MAX_PROOF_AGE_SECONDS` (24 h) so a chain of
+handoff-only checkpoints can never skip the heavy run forever -- at
+least one full wrapper run per day is mechanical, not voluntary.
+``main()`` always passes ``now``; legacy two-argument
+``classify_fast_state`` callers keep the pure tree-identity semantics.
 """
 
 from __future__ import annotations
@@ -60,11 +69,15 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T11:05:05Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T11:05:05Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T11:43:39Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T11:43:39Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
+# B46: fast-ok proof states (FRESH_PROOFS / COMPLETED_AT_HEAD) expire
+# 24 h after the oldest proof timestamp. main() enforces this by
+# passing now=...; two-argument legacy callers skip the age check.
+COMPLETED_MAX_PROOF_AGE_SECONDS = 86400.0
 
 BUNDLED_TESTS = [
     "tests/test_eval187_real_data_readiness_audit.py",
@@ -427,7 +440,14 @@ def load_proofs(driver_not_before: str,
 HEAD_DRIVER_REL = "research_state/EVAL_67_PREWINDOW_READINESS.json"
 HEAD_AUDIT_REL = "research_state/EVAL_187_REAL_DATA_READINESS.json"
 HEAD_AUDIT_MD_REL = "research_state/EVAL_187_REAL_DATA_READINESS.md"
-HEAD_DIRTY_PATHS = ["scripts", HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
+# B46: tests/ is a dirty path -- before B46 a bundled-test edit was
+# invisible to head_proof_state and could ride stale COMPLETED_AT_HEAD
+# proofs. Code paths (scripts+tests) are tracked separately from proof
+# paths so FRESH_PROOFS can require clean code while allowing the
+# freshly generated proof JSONs themselves to be uncommitted.
+HEAD_CODE_PATHS = ["scripts", "tests"]
+HEAD_PROOF_PATHS = [HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
+HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # B45: paths an auto-checkpoint may change atop the last proof-recording
 # commit without forcing a redundant full wrapper rerun. Anything else
 # (scripts, proofs, sealed artifacts, src) stays STALE_OR_DIRTY.
@@ -438,9 +458,42 @@ ATOP_PROOF_ALLOWLIST = {
 }
 
 
+def _head_dirty_code(head: Dict[str, Any]) -> bool:
+    if "dirty_code" in head:
+        return head.get("dirty_code") is True
+    return head.get("dirty") is True
+
+
+def proofs_age_seconds(proofs: Dict[str, Any],
+                       now: Optional[datetime] = None) -> Optional[float]:
+    driver_ts = parse_iso((proofs.get("driver") or {}).get("updated_at"))
+    audit_ts = parse_iso((proofs.get("audit") or {}).get("generated_at"))
+    if driver_ts is None or audit_ts is None:
+        return None
+    checked_at = now or datetime.now(timezone.utc)
+    return (checked_at - min(driver_ts, audit_ts)).total_seconds()
+
+
+def fast_proofs_too_stale(proofs: Dict[str, Any],
+                          now: Optional[datetime] = None) -> bool:
+    # B46: unreadable, future-dated, or >24 h-old proofs can never be a
+    # fast-ok state when an age check is requested (now is not None).
+    if now is None:
+        return False
+    age = proofs_age_seconds(proofs, now=now)
+    return age is None or age < 0 or age > COMPLETED_MAX_PROOF_AGE_SECONDS
+
+
 def classify_fast_state(proofs: Dict[str, Any],
-                        head: Dict[str, Any]) -> Any:
-    if proofs.get("ok") is True:
+                        head: Dict[str, Any],
+                        now: Optional[datetime] = None) -> Any:
+    too_stale = fast_proofs_too_stale(proofs, now=now)
+    # B46: FRESH_PROOFS previously ignored `dirty` entirely, so an
+    # untested scripts/tests edit atop fresh proofs fast-stopped rc0.
+    # Fresh proofs only count when code is clean vs HEAD (the proof
+    # JSONs themselves may still be uncommitted) and proofs are fresh.
+    if proofs.get("ok") is True and not too_stale \
+            and not _head_dirty_code(head):
         return "FRESH_PROOFS", True
     driver = proofs.get("driver") or {}
     audit = proofs.get("audit") or {}
@@ -449,9 +502,11 @@ def classify_fast_state(proofs: Dict[str, Any],
         or (head.get("atop_proof_only_allowlisted") is True
             and head.get("proof_commit")))
     if (proofs.get("content_ok") is True and proofs.get("at_baseline") is True
+            and not too_stale
             and head.get("available") is True
             and at_proof_commit
             and head.get("dirty") is False
+            and not _head_dirty_code(head)
             and head.get("driver_ts") == driver.get("updated_at")
             and head.get("audit_ts") == audit.get("generated_at")):
         return "COMPLETED_AT_HEAD", True
@@ -475,8 +530,12 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         runner, ["log", "-1", "--format=%H%n%s", "--grep=^proof-recording:"])
     driver_raw = _git_text(runner, ["show", f"HEAD:{HEAD_DRIVER_REL}"])
     audit_raw = _git_text(runner, ["show", f"HEAD:{HEAD_AUDIT_REL}"])
-    status = _git_text(runner, ["status", "--porcelain", "--", *HEAD_DIRTY_PATHS])
-    if subject is None or driver_raw is None or audit_raw is None or status is None:
+    code_status = _git_text(
+        runner, ["status", "--porcelain", "--", *HEAD_CODE_PATHS])
+    proof_status = _git_text(
+        runner, ["status", "--porcelain", "--", *HEAD_PROOF_PATHS])
+    if subject is None or driver_raw is None or audit_raw is None \
+            or code_status is None or proof_status is None:
         return {"available": False}
     proof_lines = proof_raw.splitlines() if proof_raw else []
     proof_commit = proof_lines[0].strip() if proof_lines else ""
@@ -500,7 +559,9 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "subject": subject.strip(),
         "driver_ts": driver_ts,
         "audit_ts": audit_ts,
-        "dirty": bool(status.strip()),
+        "dirty": bool(code_status.strip() or proof_status.strip()),
+        "dirty_code": bool(code_status.strip()),
+        "dirty_proofs": bool(proof_status.strip()),
         "proof_commit": proof_commit or None,
         "proof_subject": proof_subject or None,
         "atop_proof_files": atop_files,
@@ -656,14 +717,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.execute:
         proofs = load_proofs(args.driver_not_before, args.audit_not_before)
         head = head_proof_state()
-        state, fast_ok = classify_fast_state(proofs, head)
+        checked_now = datetime.now(timezone.utc)
+        state, fast_ok = classify_fast_state(proofs, head, now=checked_now)
+        proof_age = proofs_age_seconds(proofs, now=checked_now)
+        proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         watcher = watcher_status()
         gate = fast_gate189_status()
         stop_ok = classify_fast_stop(
             fast_ok, bool(watcher.get("alive")),
             gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
             {"phase": gate.get("phase")})
-        if not fast_ok:
+        if not fast_ok and proofs_too_stale:
+            next_action = (
+                "proofs stale/unreadable/future-dated (age=%s > "
+                "COMPLETED_MAX_PROOF_AGE_SECONDS=%s, B46): run the "
+                "full wrapper once: python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000); a handoff-only checkpoint "
+                "chain can never skip the heavy run past 24 h"
+                % (proof_age, COMPLETED_MAX_PROOF_AGE_SECONDS))
+        elif not fast_ok:
             next_action = (
                 "run the full wrapper once: python3 "
                 "scripts/session_heavy_work.py --execute "
@@ -702,7 +777,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                      "HEAD (or a B45 handoff/EVAL-190-audit-"
                                      "only auto-checkpoint atop it) already "
                                      "ran the full wrapper "
-                                     "on this exact tree; watcher189 "
+                                     "on this exact tree within "
+                                     "COMPLETED_MAX_PROOF_AGE_SECONDS "
+                                     "(B46); watcher189 "
                                      "alive-or-SEALED and gate189 "
                                      "ok-to-stop verified this session; "
                                      "do NOT rerun --execute. Proceed "
@@ -713,6 +790,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "watcher189": watcher,
             "gate189": gate,
             "proofs": proofs,
+            "proof_age_seconds": None if proof_age is None else round(proof_age, 1),
+            "proof_max_age_seconds": COMPLETED_MAX_PROOF_AGE_SECONDS,
+            "proofs_too_stale": proofs_too_stale,
             "head": head,
             "session_state": state,
             "watcher_ok": bool(watcher.get("alive")
