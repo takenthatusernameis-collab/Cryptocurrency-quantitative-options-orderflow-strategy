@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T23:50:10Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T23:52:33Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -53,7 +53,7 @@ TL;DR (read this first, detail below is binding):
   in the same commit (contingent campaign below).
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
-- B48 (NEW this session, `2026-12-12T23:50:10Z`): the harness
+- B48 (NEW this session, `2026-12-12T23:52:33Z`): the harness
   auto-checkpoints a green session's output as a bare
   `chore(kilo): checkpoint` commit (fresh proofs + auto-bumped
   `DEFAULT_*_NOT_BEFORE` + handoff) instead of the mandated
