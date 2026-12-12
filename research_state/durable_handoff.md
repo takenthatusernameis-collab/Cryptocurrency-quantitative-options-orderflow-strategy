@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T08:36:17Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T08:59:31Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -39,6 +39,18 @@ TL;DR (read this first, detail below is binding):
   in the same commit (contingent campaign below).
 
 Bottleneck removals (binding — do not reintroduce these waits):
+- 2026-12-12T08:51:38Z session verified the Dec-12T08:36
+  session's B44 fast-stop fix on a clean tree: fast check
+  rc0 `COMPLETED_AT_HEAD` with same-output
+  `watcher_ok:true` (watcher pid 3468 alive,
+  heartbeat `sleeping`) + `gate189_ok_to_stop:true`
+  (gate189 `WAIT_CAPTURE` rc10, ok-to-stop). Legitimate
+  B44 stop per the rules: do NOT rerun the full wrapper;
+  proceed to step 6 verification (gate189 `WAIT_CAPTURE`
+  rc10 + EVAL-190 Stage-0 audit standing) and stop. Do not
+  reintroduce the "session_state COMPLETED_AT_HEAD alone
+  is not a stop" hole (rc0 now also requires same-output
+  watcher+gate booleans).
 - Dec-12T08:36Z session removed the last B43 avoidance hole
   (B44, this session): fast mode returned rc0
   `COMPLETED_AT_HEAD` from proofs+HEAD alone, ignoring
