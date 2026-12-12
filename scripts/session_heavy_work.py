@@ -26,7 +26,11 @@ commit, on a clean ``scripts/``+proofs tree, are
 ``COMPLETED_AT_HEAD`` (the prior session already ran the full wrapper
 on this identical tree) and exit 0; any dirty script/proof path or
 HEAD mismatch stays ``STALE_OR_DIRTY`` exit 1, so editing code always
-forces a fresh full run in-session.
+forces a fresh full run in-session. Fast-mode rc 0 additionally
+requires (B44) a live watcher189 (or a terminally SEALED gate189)
+and a gate189 phase that is ok to stop on (`WAIT_CAPTURE` or
+`SEALED`): a dead watcher, a `DUE` seal waiting post-window, or a
+not-green runner must never be masked by `COMPLETED_AT_HEAD`.
 """
 
 from __future__ import annotations
@@ -50,8 +54,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T08:03:32Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T08:03:32Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T08:31:44Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T08:31:44Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -163,6 +167,47 @@ def classify_step5(capture_present: bool, rc: int,
 def classify_gate189(rc: int, payload: Dict[str, Any]) -> bool:
     phase = payload.get("phase")
     return phase in GATE189_RC_BY_PHASE and GATE189_RC_BY_PHASE[phase] == rc
+
+
+def gate189_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
+    # B44: fast mode may only stop on a watcher-owned pre-window wait
+    # (WAIT_CAPTURE) or a terminal seal (SEALED). DUE means a seal is
+    # waiting now; BLOCKED_RECORDED needs a verified fresh-dir retry;
+    # WAIT_RUNNER/FAILED needs a fix. None of those is a stop state,
+    # even when proofs/head are COMPLETED_AT_HEAD.
+    phase = payload.get("phase")
+    if phase == "WAIT_CAPTURE":
+        return rc == 10
+    if phase == "SEALED":
+        return rc == 0
+    return False
+
+
+def classify_fast_stop(fast_ok: bool, watcher_alive: bool,
+                       gate_rc: int, gate_payload: Dict[str, Any]) -> bool:
+    if not fast_ok or not gate189_ok_to_stop(gate_rc, gate_payload):
+        return False
+    if gate_payload.get("phase") == "SEALED":
+        return True
+    return bool(watcher_alive)
+
+
+def fast_gate189_status(
+        runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    try:
+        proc = runner(
+            [sys.executable, "scripts/eval189_phaseb_gate.py"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+        rc = int(proc.returncode)
+        payload = json.loads(proc.stdout)
+        if not isinstance(payload, dict):
+            payload = {}
+    except Exception as exc:
+        return {"phase": None, "rc": None, "ok_to_stop": False,
+                "error": str(exc)}
+    return {"phase": payload.get("phase"), "rc": rc,
+            "classify_ok": classify_gate189(rc, payload),
+            "ok_to_stop": gate189_ok_to_stop(rc, payload)}
 
 
 def classify_driver_step(rc: int) -> bool:
@@ -577,28 +622,68 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         proofs = load_proofs(args.driver_not_before, args.audit_not_before)
         head = head_proof_state()
         state, fast_ok = classify_fast_state(proofs, head)
-        next_action = {
-            "FRESH_PROOFS": "proofs newer than baselines on this tree; "
-                            "session heavy work already satisfied",
-            "COMPLETED_AT_HEAD": "prior proof-recording commit at HEAD already ran "
-                                 "the full wrapper on this exact tree; do NOT rerun "
-                                 "--execute in-session. Proceed to step 6 "
-                                 "(watcher189/gate189) and stop.",
-            "STALE_OR_DIRTY": "run the full wrapper once: python3 "
-                              "scripts/session_heavy_work.py --execute "
-                              "--with-driver --with-runner "
-                              "--restart-watcher-if-dead --bump-baselines "
-                              "(bash timeout=1800000)",
-        }[state]
+        watcher = watcher_status()
+        gate = fast_gate189_status()
+        stop_ok = classify_fast_stop(
+            fast_ok, bool(watcher.get("alive")),
+            gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
+            {"phase": gate.get("phase")})
+        if not fast_ok:
+            next_action = (
+                "run the full wrapper once: python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000)")
+        elif gate.get("phase") == "DUE":
+            next_action = (
+                "EVAL-189 DUE post-window: block-wait watcher189 "
+                "in-session, then python3 scripts/eval189_phaseb_gate.py "
+                "--capture-dir data/raw/eval189capN --execute (fresh "
+                "eval189capN per retry); COMPLETED_AT_HEAD proofs do "
+                "not defer a due seal")
+        elif gate.get("phase") != "SEALED" and not watcher.get("alive"):
+            next_action = (
+                "watcher189 DEAD: COMPLETED_AT_HEAD/FRESH_PROOFS does "
+                "not cover a dead watcher -- run the full wrapper once "
+                "(--execute --with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines, bash "
+                "timeout=1800000) or one persistent watcher restart, "
+                "then re-verify gate189+watcher before stopping")
+        elif not gate.get("ok_to_stop"):
+            next_action = (
+                "gate189 phase=%s rc=%s is not ok-to-stop: run the "
+                "full wrapper once and fix a not-green runner; never "
+                "stop on WAIT_RUNNER/FAILED/BLOCKED_RECORDED without "
+                "a verified fresh-dir watcher retry"
+                % (gate.get("phase"), gate.get("rc")))
+        else:
+            next_action = {
+                "FRESH_PROOFS": "proofs newer than baselines on this "
+                                "tree; watcher189 alive-or-SEALED and "
+                                "gate189 ok-to-stop verified this "
+                                "session; proceed to step 6 and stop",
+                "COMPLETED_AT_HEAD": "prior proof-recording commit at "
+                                     "HEAD already ran the full wrapper "
+                                     "on this exact tree; watcher189 "
+                                     "alive-or-SEALED and gate189 "
+                                     "ok-to-stop verified this session; "
+                                     "do NOT rerun --execute. Proceed "
+                                     "to step 6 and stop.",
+            }[state]
         summary = {
             "generated_at": _utc_now_iso(),
-            "watcher189": watcher_status(),
+            "watcher189": watcher,
+            "gate189": gate,
             "proofs": proofs,
             "head": head,
             "session_state": state,
+            "watcher_ok": bool(watcher.get("alive")
+                               or gate.get("phase") == "SEALED"),
+            "gate189_ok_to_stop": bool(gate.get("ok_to_stop")),
             "next_action": next_action,
         }
-        summary["overall_ok"] = bool(fast_ok)
+        summary["overall_ok"] = bool(stop_ok)
         print(json.dumps(summary, indent=2, default=str))
         return 0 if summary["overall_ok"] else 1
 

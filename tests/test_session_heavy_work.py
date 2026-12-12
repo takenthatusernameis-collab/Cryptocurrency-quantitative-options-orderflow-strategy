@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44)."""
 
 from __future__ import annotations
 
@@ -240,3 +240,53 @@ def test_head_proof_state_fake_git():
     dirty = heavy.head_proof_state(runner=make_runner(dirty=True))
     assert dirty["dirty"] is True
     assert heavy.head_proof_state(runner=make_runner(dirty=False, rc=1)) == {"available": False}
+
+
+def test_gate189_ok_to_stop_matrix():
+    # B44: only a watcher-owned pre-window wait or a terminal seal
+    # may stop a fast session; a due seal / retry / broken runner may not.
+    assert heavy.gate189_ok_to_stop(10, {"phase": "WAIT_CAPTURE"}) is True
+    assert heavy.gate189_ok_to_stop(0, {"phase": "SEALED"}) is True
+    assert heavy.gate189_ok_to_stop(30, {"phase": "DUE"}) is False
+    assert heavy.gate189_ok_to_stop(1, {"phase": "BLOCKED_RECORDED"}) is False
+    assert heavy.gate189_ok_to_stop(20, {"phase": "WAIT_RUNNER"}) is False
+    assert heavy.gate189_ok_to_stop(1, {"phase": "FAILED"}) is False
+    assert heavy.gate189_ok_to_stop(0, {"phase": "WAIT_CAPTURE"}) is False
+
+
+def test_classify_fast_stop_requires_watcher_and_gate():
+    wait = {"phase": "WAIT_CAPTURE"}
+    sealed = {"phase": "SEALED"}
+    due = {"phase": "DUE"}
+    assert heavy.classify_fast_stop(True, True, 10, wait) is True
+    # A dead watcher voids COMPLETED_AT_HEAD (the fresh-checkout loss).
+    assert heavy.classify_fast_stop(True, False, 10, wait) is False
+    # Terminal SEALED needs no watcher.
+    assert heavy.classify_fast_stop(True, False, 0, sealed) is True
+    # A DUE seal is waiting now: never a stop, watcher or not.
+    assert heavy.classify_fast_stop(True, True, 30, due) is False
+    assert heavy.classify_fast_stop(False, True, 10, wait) is False
+
+
+def test_fast_gate189_status_parses_subprocess():
+    def fake_runner(payload, rc):
+        def runner(cmd, **kw):
+            assert cmd[-1].endswith("eval189_phaseb_gate.py")
+            return type("P", (), {"returncode": rc,
+                                  "stdout": json.dumps(payload)})()
+        return runner
+
+    wait = heavy.fast_gate189_status(
+        runner=fake_runner({"phase": "WAIT_CAPTURE"}, 10))
+    assert wait == {"phase": "WAIT_CAPTURE", "rc": 10,
+                    "classify_ok": True, "ok_to_stop": True}
+    due = heavy.fast_gate189_status(
+        runner=fake_runner({"phase": "DUE"}, 30))
+    assert due["phase"] == "DUE" and due["rc"] == 30
+    assert due["classify_ok"] is True and due["ok_to_stop"] is False
+
+    def boom_runner(cmd, **kw):
+        raise OSError("no gate")
+
+    broken = heavy.fast_gate189_status(runner=boom_runner)
+    assert broken["phase"] is None and broken["ok_to_stop"] is False
