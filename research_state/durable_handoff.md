@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T12:24:16Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-12T13:18:25Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -51,7 +51,7 @@ TL;DR (read this first, detail below is binding):
   in the same commit (contingent campaign below).
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
-- B47 (NEW this session, `2026-12-12T12:24:16Z`): the dirty scan in
+- B47 (NEW this session, `2026-12-12T13:18:25Z`): the dirty scan in
   `head_proof_state()` is now WHOLE-WORKTREE (one unrestricted
   `git status --porcelain`; every changed non-ignored path outside
   the three proof files is `dirty_code`, listed verbatim in
@@ -175,24 +175,24 @@ re-verified mechanically THIS session.
 ### in final message AND in your proof-recording commit subject)
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-12T12:20:00Z`, exit 0,
+  `updated_at` NEWER than `2026-12-12T13:30:23Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-12T12:20:00Z`, exit 0,
+  `generated_at` NEWER than `2026-12-12T13:30:23Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-12T12:20:12Z`,
+  `generated_at` NEWER than `2026-12-12T13:30:35Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-12T12:22:55Z` (this session
-  `2026-12-12T12:22:55Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-12T13:30:35Z` (this session
+  `2026-12-12T13:30:35Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
   109 passed (9 files, 20 in `test_session_heavy_work.py`,
@@ -201,12 +201,12 @@ re-verified mechanically THIS session.
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-12T12:20:13Z` this session (pooled
+  generated `2026-12-12T13:30:36Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-12T12:20:00Z`
+  `baseline_bump.action:"bumped"` to `2026-12-12T13:30:23Z`
   for BOTH defaults; venv `present`; watcher pid 3468 alive
   (not restarted this session), heartbeat `sleeping`
-  `2026-12-12T12:21:28Z` at wrapper time.
+  `2026-12-12T13:31:28Z` at wrapper time.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
   `generated_at:2026-12-12T10:36:18Z`, `ok:true`,
@@ -390,7 +390,7 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-12T12:20:13Z`): pooled unconditional −26.984338 /
+`2026-12-12T13:30:36Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
@@ -464,8 +464,8 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
-  `2026-12-12T08:06:28Z`, pid 3468; alive again this session
-  `2026-12-12T12:21:28Z` — re-verify every session, B44 rc1
+   `2026-12-12T08:06:28Z`, pid 3468; alive again this session
+   `2026-12-12T13:31:28Z` — re-verify every session, B44 rc1
   if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-12T10:36:18Z`; largest measured component
