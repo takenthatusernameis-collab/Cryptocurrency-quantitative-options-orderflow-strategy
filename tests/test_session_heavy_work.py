@@ -266,7 +266,7 @@ def test_classify_fast_state_b46_dirty_code_age_and_tests_path(
 
 
 def test_head_proof_state_fake_git():
-    def make_runner(dirty, rc=0, atop_files=()):
+    def make_runner(dirty, rc=0, atop_files=(), status_line=None):
         def runner(cmd, **kw):
             if "diff" in cmd:
                 out = "".join(f"{p}\n" for p in atop_files)
@@ -275,7 +275,10 @@ def test_head_proof_state_fake_git():
             elif "log" in cmd:
                 out = "proof-recording: driver x\n"
             elif "status" in cmd:
-                out = " M scripts/session_heavy_work.py\n" if dirty else ""
+                if status_line is not None:
+                    out = status_line
+                else:
+                    out = " M scripts/session_heavy_work.py\n" if dirty else ""
             elif any("EVAL_67" in c for c in cmd):
                 out = json.dumps({"updated_at": "2026-12-11T17:00:00Z"})
             elif any("EVAL_187" in c for c in cmd):
@@ -306,6 +309,35 @@ def test_head_proof_state_fake_git():
     dirty = heavy.head_proof_state(runner=make_runner(dirty=True))
     assert dirty["dirty"] is True and dirty["dirty_code"] is True
     assert heavy.head_proof_state(runner=make_runner(dirty=False, rc=1)) == {"available": False}
+    # B47: whole-worktree scan -- src/, requirements and untracked
+    # scratch are dirty code; proof-only changes are not.
+    src_dirty = heavy.head_proof_state(runner=make_runner(
+        dirty=False, status_line=" M src/alpha/orderflow_alpha.py\n"))
+    assert src_dirty["dirty_code"] is True and src_dirty["dirty"] is True
+    assert src_dirty["dirty_code_paths"] == ["src/alpha/orderflow_alpha.py"]
+    req_dirty = heavy.head_proof_state(runner=make_runner(
+        dirty=False, status_line=" M requirements.txt\n"))
+    assert req_dirty["dirty_code"] is True
+    untracked = heavy.head_proof_state(runner=make_runner(
+        dirty=False, status_line="?? scratch_notes.txt\n"))
+    assert untracked["dirty_code"] is True
+    proof_only = heavy.head_proof_state(runner=make_runner(
+        dirty=False,
+        status_line=" M research_state/EVAL_67_PREWINDOW_READINESS.json\n"))
+    assert proof_only["dirty_proofs"] is True
+    assert proof_only["dirty_code"] is False and proof_only["dirty"] is True
+    # B47: AGENTS.md atop a proof commit is allowlisted prose, but an
+    # uncommitted AGENTS.md edit still forces a rerun.
+    atop_agents = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=["AGENTS.md"]))
+    assert atop_agents["atop_proof_only_allowlisted"] is True
+    agents_dirty = heavy.head_proof_state(runner=make_runner(
+        dirty=False, status_line=" M AGENTS.md\n"))
+    assert agents_dirty["dirty_code"] is True
+    # Porcelain rename lines resolve to the target path.
+    renamed = heavy.head_proof_state(runner=make_runner(
+        dirty=False, status_line="R  old_name.py -> scripts/new_name.py\n"))
+    assert renamed["dirty_code_paths"] == ["scripts/new_name.py"]
 
 
 def test_gate189_ok_to_stop_matrix():

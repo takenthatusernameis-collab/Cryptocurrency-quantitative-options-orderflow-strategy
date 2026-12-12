@@ -46,6 +46,16 @@ handoff-only checkpoints can never skip the heavy run forever -- at
 least one full wrapper run per day is mechanical, not voluntary.
 ``main()`` always passes ``now``; legacy two-argument
 ``classify_fast_state`` callers keep the pure tree-identity semantics.
+B47 widens the dirty scan to the WHOLE worktree (one unrestricted
+``git status --porcelain``): before B47 only ``scripts``+``tests``+
+proof paths were queried, so an edit to ``src/`` (sealed code),
+``requirements.txt``, ``AGENTS.md`` or any other non-ignored path was
+invisible and rode stale proofs to rc0 (demonstrated pre-fix). Now
+every changed path except the three proof JSON/MD files counts as
+dirty code; ``AGENTS.md`` (non-executed prose, like the handoff)
+joins the B45 atop-proof allowlist so a prose-only checkpoint atop a
+proof commit does not force a redundant rerun, while an UNCOMMITTED
+``AGENTS.md`` edit still forces one.
 """
 
 from __future__ import annotations
@@ -69,8 +79,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T11:43:39Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T11:43:39Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T12:20:00Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-12T12:20:00Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -445,14 +455,23 @@ HEAD_AUDIT_MD_REL = "research_state/EVAL_187_REAL_DATA_READINESS.md"
 # proofs. Code paths (scripts+tests) are tracked separately from proof
 # paths so FRESH_PROOFS can require clean code while allowing the
 # freshly generated proof JSONs themselves to be uncommitted.
+# B47: the path lists below are kept for compatibility/back-compat
+# checks, but head_proof_state now scans the WHOLE worktree: every
+# changed non-ignored path outside HEAD_PROOF_PATHS is dirty code
+# (src/, requirements.txt, AGENTS.md, untracked scratch, ...). Before
+# B47 only these listed paths were queried, so e.g. an src/ edit rode
+# COMPLETED_AT_HEAD proofs to rc0 (demonstrated pre-fix).
 HEAD_CODE_PATHS = ["scripts", "tests"]
 HEAD_PROOF_PATHS = [HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
 HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # B45: paths an auto-checkpoint may change atop the last proof-recording
 # commit without forcing a redundant full wrapper rerun. Anything else
 # (scripts, proofs, sealed artifacts, src) stays STALE_OR_DIRTY.
+# B47: AGENTS.md joins as non-executed prose (same class as the
+# handoff); an uncommitted AGENTS.md edit still counts as dirty code.
 ATOP_PROOF_ALLOWLIST = {
     "research_state/durable_handoff.md",
+    "AGENTS.md",
     "research_state/EVAL_190_SEALED_COST_AUDIT.json",
     "research_state/EVAL_190_SEALED_COST_AUDIT.md",
 }
@@ -524,19 +543,41 @@ def _git_text(runner: Callable[..., Any], args: Sequence[str]) -> Optional[str]:
     return str(getattr(proc, "stdout", "") or "")
 
 
+def _porcelain_paths(status_text: str) -> List[str]:
+    # B47: parse unrestricted `git status --porcelain` output into
+    # paths (rename target wins; surrounding quotes stripped).
+    paths: List[str] = []
+    for line in status_text.splitlines():
+        if len(line) <= 3:
+            continue
+        path = line[3:].strip()
+        if " -> " in path:
+            path = path.rsplit(" -> ", 1)[-1].strip()
+        if len(path) >= 2 and path[0] == '"' and path[-1] == '"':
+            path = path[1:-1]
+        if path:
+            paths.append(path)
+    return paths
+
+
 def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
     subject = _git_text(runner, ["log", "-1", "--format=%s"])
     proof_raw = _git_text(
         runner, ["log", "-1", "--format=%H%n%s", "--grep=^proof-recording:"])
     driver_raw = _git_text(runner, ["show", f"HEAD:{HEAD_DRIVER_REL}"])
     audit_raw = _git_text(runner, ["show", f"HEAD:{HEAD_AUDIT_REL}"])
-    code_status = _git_text(
-        runner, ["status", "--porcelain", "--", *HEAD_CODE_PATHS])
-    proof_status = _git_text(
-        runner, ["status", "--porcelain", "--", *HEAD_PROOF_PATHS])
+    # B47: one unrestricted status scan (ignored paths -- .venv-deps,
+    # captures, watcher log -- never appear). Every changed path
+    # outside the proof files is dirty code; this subsumes the B46
+    # scripts+tests pathspec scan.
+    status_raw = _git_text(runner, ["status", "--porcelain"])
     if subject is None or driver_raw is None or audit_raw is None \
-            or code_status is None or proof_status is None:
+            or status_raw is None:
         return {"available": False}
+    changed_paths = _porcelain_paths(status_raw)
+    proof_path_set = set(HEAD_PROOF_PATHS)
+    dirty_code_paths = [p for p in changed_paths if p not in proof_path_set]
+    dirty_proof_paths = [p for p in changed_paths if p in proof_path_set]
     proof_lines = proof_raw.splitlines() if proof_raw else []
     proof_commit = proof_lines[0].strip() if proof_lines else ""
     proof_subject = proof_lines[1].strip() if len(proof_lines) > 1 else ""
@@ -559,9 +600,11 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "subject": subject.strip(),
         "driver_ts": driver_ts,
         "audit_ts": audit_ts,
-        "dirty": bool(code_status.strip() or proof_status.strip()),
-        "dirty_code": bool(code_status.strip()),
-        "dirty_proofs": bool(proof_status.strip()),
+        "dirty": bool(dirty_code_paths or dirty_proof_paths),
+        "dirty_code": bool(dirty_code_paths),
+        "dirty_proofs": bool(dirty_proof_paths),
+        "dirty_code_paths": dirty_code_paths,
+        "dirty_proof_paths": dirty_proof_paths,
         "proof_commit": proof_commit or None,
         "proof_subject": proof_subject or None,
         "atop_proof_files": atop_files,
