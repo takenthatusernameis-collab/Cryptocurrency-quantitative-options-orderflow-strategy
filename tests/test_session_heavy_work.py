@@ -296,6 +296,20 @@ def test_classify_fast_state_b46_dirty_code_age_and_tests_path(
     assert heavy.fast_proofs_too_stale(at_baseline, now=later) is True
     assert heavy.fast_proofs_too_stale(at_baseline, now=_NOW_FIXTURE) is False
     assert heavy.proofs_age_seconds(at_baseline, now=_NOW_FIXTURE) == 3600.0
+    # B55: an explicit dead venv can never fast-stop, on either
+    # branch; legacy callers passing nothing keep prior semantics.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, venv_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, venv_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, venv_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, venv_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
 
 
 def test_head_proof_state_fake_git():

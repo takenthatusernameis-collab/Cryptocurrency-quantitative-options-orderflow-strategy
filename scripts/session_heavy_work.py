@@ -122,8 +122,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T04:58:40Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T04:58:40Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T10:47:23Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T10:47:24Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -628,7 +628,16 @@ def fast_proofs_too_stale(proofs: Dict[str, Any],
 
 def classify_fast_state(proofs: Dict[str, Any],
                         head: Dict[str, Any],
-                        now: Optional[datetime] = None) -> Any:
+                        now: Optional[datetime] = None,
+                        venv_ok: Optional[bool] = None) -> Any:
+    # B55: proven proofs are worthless if the deps are gone -- a
+    # sleeping EVAL-189 watcher (PYTHONPATH=.venv-deps) whose venv
+    # vanished in a checkout transfer fast-rc0s here, then crashes
+    # on import when it wakes to acquire. An explicit venv_ok=False
+    # from the fast entry point can never fast-stop; legacy callers
+    # that pass nothing keep tree-identity semantics (like B46 now).
+    if venv_ok is False:
+        return "STALE_OR_DIRTY", False
     too_stale = fast_proofs_too_stale(proofs, now=now)
     # B46: FRESH_PROOFS previously ignored `dirty` entirely, so an
     # untested scripts/tests edit atop fresh proofs fast-stopped rc0.
@@ -905,7 +914,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         proofs = load_proofs(args.driver_not_before, args.audit_not_before)
         head = head_proof_state()
         checked_now = datetime.now(timezone.utc)
-        state, fast_ok = classify_fast_state(proofs, head, now=checked_now)
+        venv_ok = _venv_import_ok()
+        state, fast_ok = classify_fast_state(proofs, head, now=checked_now,
+                                             venv_ok=venv_ok)
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         watcher = watcher_status()
@@ -914,7 +925,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             fast_ok, bool(watcher.get("alive")),
             gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
             {"phase": gate.get("phase")})
-        if not fast_ok and proofs_too_stale:
+        if not fast_ok and not venv_ok:
+            next_action = (
+                "venv deps missing/unimportable (.venv-deps absent or "
+                "broken, B55): the EVAL-189 watcher would crash on "
+                "import at its Dec-14 acquisition -- run the full "
+                "wrapper once (its ensure_venv step rebuilds "
+                ".venv-deps): python3 scripts/session_heavy_work.py "
+                "--execute --with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000); never fast-stop rc0 on "
+                "proven proofs with a dead venv")
+        elif not fast_ok and proofs_too_stale:
             next_action = (
                 "proofs stale/unreadable/future-dated (age=%s > "
                 "COMPLETED_MAX_PROOF_AGE_SECONDS=%s, B46): run the "
@@ -980,6 +1002,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "proof_age_seconds": None if proof_age is None else round(proof_age, 1),
             "proof_max_age_seconds": COMPLETED_MAX_PROOF_AGE_SECONDS,
             "proofs_too_stale": proofs_too_stale,
+            "venv_ok": bool(venv_ok),
+            "venv_dir_present": VENV_DIR.is_dir(),
             "head": head,
             "session_state": state,
             "watcher_ok": bool(watcher.get("alive")
