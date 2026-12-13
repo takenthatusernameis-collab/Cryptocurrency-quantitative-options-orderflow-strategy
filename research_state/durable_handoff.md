@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T01:59:53Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T02:28:21Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -370,26 +370,26 @@ re-verified mechanically THIS session.
       survive a checkout transfer, so re-verify every session
       — B44 fast rc1 now forces this mechanically on a clean
       tree too):
-     `background_process start`, `persistent:true`, command
-     `PYTHONPATH=$PWD/.venv-deps python3 -u scripts/eval189_scheduled_stage2.py`,
-     ready pattern `watcher_start`. Never a second copy
-     while one is alive. The wrapper's
-     `--restart-watcher-if-dead` is the detached fallback.
-     Post-Dec-14 a restart acquires immediately (watcher
-     `sleep_until` returns 0 once eligible).
-   - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the
-     watcher in-session (same-session seal), then
-     `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`.
-     Terminal `SEALED`(0) ends the campaign AND activates the
-     contingent EVAL-190 below in the same commit;
-     `BLOCKED_RECORDED`(1) is non-terminal — retry next fresh
-     dir `eval189cap2`, `eval189cap3`, ... (watcher does ≤6
-     attempts). The wrapper classifies `BLOCKED_RECORDED`(1)
-     ok (phase+rc pairing keeps `FAILED`(1) not-ok;
-     `WAIT_RUNNER`(20) deliberately stays not-ok — a
-     not-green runner is a break, not a retry state), so
-     baseline bump still fires and a legitimate retry loop
-     stays green — never treat that green as a seal.
+      `background_process start`, `persistent:true`, command
+      `PYTHONPATH=$PWD/.venv-deps python3 -u scripts/eval189_scheduled_stage2.py`,
+      ready pattern `watcher_start`. Never a second copy
+      while one is alive. The wrapper's
+      `--restart-watcher-if-dead` is the detached fallback.
+      Post-Dec-14 a restart acquires immediately (watcher
+      `sleep_until` returns 0 once eligible).
+    - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the
+      watcher in-session (same-session seal), then
+      `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`.
+      Terminal `SEALED`(0) ends the campaign AND activates the
+      contingent EVAL-190 below in the same commit;
+      `BLOCKED_RECORDED`(1) is non-terminal — retry next fresh
+      dir `eval189cap2`, `eval189cap3`, ... (watcher does ≤6
+      attempts). The wrapper classifies `BLOCKED_RECORDED`(1)
+      ok (phase+rc pairing keeps `FAILED`(1) not-ok;
+      `WAIT_RUNNER`(20) deliberately stays not-ok — a
+      not-green runner is a break, not a retry state), so
+      baseline bump still fires and a legitimate retry loop
+      stays green — never treat that green as a seal.
 
 Then (only if this session changed files; a B44/B45/B46/B47
 `COMPLETED_AT_HEAD` rc0 no-change session commits nothing and
@@ -512,11 +512,11 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
   watcher revived Dec-12T08:08Z (`watcher_start`
-   `2026-12-12T08:06:28Z`, pid 3468), found DEAD again
-   Dec-12T23:28Z and revived persistent this session
-   (`watcher_start` `2026-12-12T23:37:19Z`, alive
-   `2026-12-13T01:42:19Z`, pid 2918 — re-verify every session,
-   B44 rc1 if dead).
+  `2026-12-12T08:06:28Z`, pid 3468), found DEAD again
+  Dec-12T23:28Z and revived persistent this session
+  (`watcher_start` `2026-12-12T23:37:19Z`, alive
+  `2026-12-13T01:42:19Z`, pid 2918 — re-verify every session,
+  B44 rc1 if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-12T10:36:18Z`; largest measured component
   `residual_inventory_adverse_selection_pnl_e188`); Stage-1
