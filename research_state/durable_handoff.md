@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T10:26:15Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T11:02:56Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,57 +8,55 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- This session (`2026-12-13T10:26:15Z` prompt): session-start fast
-  check `2026-12-13T10:30:15Z` rc0 `COMPLETED_AT_HEAD`,
+- This session (`2026-12-13T11:02:56Z` prompt): session-start
+  fast check `2026-12-13T11:09:07Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
-  `gate189_ok_to_stop:true`, `proofs_too_stale:false` (proofs at
-  baseline `2026-12-13T04:58:40Z`, age 19895.7 s, <=24 h [B46];
-  HEAD `42bee68a…` chore checkpoint atop `7b91a557…` last
-  proof-recording commit, clean whole tree [B47],
-  `atop_proof_only_allowlisted:true`,
-  `atop_proof_files:["research_state/durable_handoff.md",
-  "research_state/workflow_run_diagnostics.jsonl"]`), watcher
-  pid 2875 alive (heartbeat `sleeping` `2026-12-13T10:25:18Z`,
-  age 297.7 s, /proc argv `scripts/eval189_scheduled_stage2.py`),
+  `gate189_ok_to_stop:true`, `proofs_too_stale:false`,
+  `venv_ok:true` (B55; `venv_dir_present:true`), proofs at
+  baseline driver `2026-12-13T10:47:23Z` / audit
+  `2026-12-13T10:47:24Z`, age 1304.1 s <=24 h [B46]; HEAD
+  `080d6c4fe86b…` is itself the last proof-recording commit
+  (`subject_proof_recording:true`, `atop_proof_files:[]`, clean
+  whole tree [B47], `dirty_code_paths:[]`); watcher pid 2875
+  alive (heartbeat `sleeping` `2026-12-13T11:05:18Z`, age
+  229.4 s, /proc argv `scripts/eval189_scheduled_stage2.py`),
   gate189 `WAIT_CAPTURE` rc10 (pre-window; now <
   `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
   standing at HEAD (`2026-12-12T10:36:18Z`,
   `largest_measured_loss_component:`
   `residual_inventory_adverse_selection_pnl_e188`).
-- BUT this session found and mechanically fixed a real fast-stop
-  loophole (B55, below): that rc0 was blind to a MISSING
-  `.venv-deps` (absent on this checkout; system python:
-  `ModuleNotFoundError: numpy`). The live watcher pid 2875 runs
-  with `PYTHONPATH=$PWD/.venv-deps` pointing at a nonexistent
-  dir — at the Dec-14 wake it would crash on import and never
-  acquire. Pre-fix probe: fast rc0 above. Post-fix probe
-  `2026-12-13T10:37:55Z`: rc1 `STALE_OR_DIRTY`, `overall_ok:false`,
-  `venv_ok:false`, `venv_dir_present:false`. By B47 design the
-  code edit forced ONE full wrapper run, landed green same
-  session: generated `2026-12-13T10:50:18Z`, `overall_ok:true`
-  rc0, venv `rebuilt`, bundled pytest 114 passed (9 files; counts
-  unchanged — B55 asserts added inside the existing B46 test),
-  driver proof `2026-12-13T10:47:23Z` (2484/27, `SEALED`/0,
-  `PASS`), audit proof `2026-12-13T10:47:24Z` (8/8 OK), preflight
-  `2026-12-13T10:47:36Z` `BLOCKED_NO_CAPTURE` `floor_ok:false` rc1
-  (expected, `eval185cap` absent), runner `2026-12-13T10:47:37Z`
-  `written:null` (pooled unconditional −26.984338 / filtered
-  −14.705059, 8 captures), gate189 `WAIT_CAPTURE` rc10, watcher
-  pid 2875 alive at wrapper time (heartbeat `sleeping`
-  `2026-12-13T10:45:18Z`, age 300.7 s, NOT wrapper-restarted —
-  watcher code unchanged; its venv dir is now rebuilt under it),
-  baselines bumped to `2026-12-13T10:47:23Z` /
-  `2026-12-13T10:47:24Z`. Explicit directions are present (not
-  absent), so the next-focus campaign below (EVAL-189 Stage-2 ->
-  contingent EVAL-190) stands unchanged — do not invent a
-  substitute campaign.
+- This session changed NO executable code and weakened no rc1
+  trigger. Bottleneck audit probed two suspected traps and
+  dissolved both with evidence: (1) watcher/gate import before
+  `.venv-deps` joins `sys.path` — gate top-level imports are
+  stdlib-only, replay loads lazily (`env -u PYTHONPATH` import
+  of both modules ok this session), subprocesses use
+  `_child_env()`; (2) watcher heartbeat dirtying the B47
+  whole-tree scan — `EVAL_189_WATCHER_LOG.jsonl` is gitignored
+  (`.gitignore:76`), tree stayed clean across the `11:10:18Z`
+  heartbeat. Real bottleneck found = B56 (prose, below):
+  `AGENTS.md` (injected into every session) had drifted stale
+  vs this handoff — ladder stopped at B50, stop-conditions
+  omitted B55 `venv_ok:true`, the HEAD rule omitted B45/B48
+  atop exceptions, and a manual venv-rebuild instruction
+  contradicted the wrapper auto-rebuild — taxing every session
+  that reads it first. Fixed prose-only in both files
+  (B45-allowlisted paths atop proof `080d6c4f…`; executable
+  tree identical to the proven tree). Explicit directions ARE
+  present (EVAL-189 Stage-2 -> contingent EVAL-190, below), so
+  no substitute campaign invented.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
-  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55).
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56).
   Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
   `gate189_ok_to_stop:true` + `proofs_too_stale:false` +
   `venv_ok:true`: then verify step 6 (watcher/gate/EVAL-190
   standing at HEAD, quote verbatim from THIS output) and stop,
-  committing nothing. rc1 (`STALE_OR_DIRTY`, dead watcher,
+  committing nothing. (If this session's B56 prose edits still
+  sit uncommitted, the check reads `STALE_OR_DIRTY` by B47
+  design until the harness B45 checkpoint lands them atop
+  `080d6c4f…` — that is uncommitted-prose state, not broken
+  proofs; after the checkpoint the identical check rc0s.)
+  rc1 (`STALE_OR_DIRTY`, dead watcher,
   `DUE`/not-ok gate [B44], proofs >24 h / dirty code anywhere
   outside proof JSONs [B46/B47], dead venv [B55]) — follow
   `next_action` this session: full wrapper ONCE
@@ -77,6 +75,10 @@ TL;DR (read this first, detail below is binding):
   `SEALED`(0) activates contingent EVAL-190 same commit;
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (landed history; full text in git):
+  `2026-12-13T10:26:15Z` (B55 session: venv-blind fast rc0 fixed
+  mechanically, full run `2026-12-13T10:50:18Z` rebuilt the venv
+  under live pid 2875, proofs `2026-12-13T10:47:23Z` /
+  `2026-12-13T10:47:24Z` committed at HEAD `080d6c4f…`),
   `2026-12-13T10:23:46Z` (no-change fast rc0, watcher pid 13240
   values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
   `2026-12-13T04:37:30Z` (B54 session), `2026-12-13T04:30:02Z`,
@@ -88,6 +90,29 @@ TL;DR (read this first, detail below is binding):
 ---
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B56 (NEW this session, `2026-12-13T11:02:56Z` prompt,
+  prose-only): `AGENTS.md` — the file injected into EVERY
+  session before the handoff is read — had drifted stale vs
+  this handoff: its ladder stopped at B50, its `COMPLETED_AT_HEAD`
+  stop-conditions omitted B55's `venv_ok:true`, its HEAD rule
+  demanded the proof-recording commit with no B45/B48 atop
+  exception, and its step-0 text still prescribed a manual
+  pip rebuild of `.venv-deps` that the wrapper auto-rebuilds
+  (B1/B55). A next agent following the injected file alone
+  could stop on a quote missing the venv field, misread a
+  legitimate B45/B48 atop checkpoint as wrong-HEAD and rerun
+  redundant heavy work, or hand-bootstrap a venv the wrapper
+  rebuilds mechanically. Fix, prose-only (no code change, no
+  rc1 trigger weakened): all four spots synced to the handoff
+  ladder B43..B55+B56 with `venv_ok:true` in the stop list;
+  both files are B45-allowlisted atop proof `080d6c4f…`, so
+  executable code remains identical to the proven tree. Two
+  suspected code traps probed and dissolved this session (no
+  fix needed): gate/watcher top-level imports are stdlib-only
+  with lazy replay loads, so launching without `PYTHONPATH`
+  does not crash them (`env -u PYTHONPATH` import ok;
+  subprocesses use `_child_env()`); the watcher heartbeat log
+  is gitignored, so `working` beats never dirty the B47 scan.
 - B55 (NEW this session, `2026-12-13T10:26:15Z` prompt,
   demonstrated live): fast mode never probed the venv, so a
   no-change session fast-rc0'd (`2026-12-13T10:30:15Z`,
@@ -808,4 +833,9 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   pid 2875 (heartbeat `sleeping` `2026-12-13T10:45:18Z`, age
   300.7 s, not restarted) — Dec-14 acquisition imports now
   resolve; B55 makes a dead venv a hard rc1 in every future
-  session's fast check.**
+  session's fast check.**; re-verified alive again this
+  session fast rc0 `2026-12-13T11:09:07Z` (heartbeat
+  `sleeping` `2026-12-13T11:05:18Z`, age 229.4 s, pid 2875,
+  `venv_ok:true`, HEAD itself the proof-recording commit
+  `080d6c4f…`); B56 `AGENTS.md` sync landed prose-only this
+  session — no executable code changed.
