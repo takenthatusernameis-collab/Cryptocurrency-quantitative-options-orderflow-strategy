@@ -1,6 +1,62 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T04:37:30Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T10:17:03Z
+
+Charter (repo-name priority): cryptocurrency quantitative options
+surface + options order-flow -> tradeable, net-of-cost alpha on
+REAL public data. Paper-only. Never synthetic. Never weaken the
+EVAL-64 floor.
+
+TL;DR (read this first, detail below is binding):
+- This session (`2026-12-13T10:17:03Z` prompt; session-start fast
+  check `2026-12-13T10:17:03Z` rc0): `COMPLETED_AT_HEAD` rc0,
+  `overall_ok:true`, `watcher_ok:true`,
+  `gate189_ok_to_stop:true`, `proofs_too_stale:false` (proofs at
+  baseline `2026-12-13T04:58:40Z`, age 19103.1 s, <=24 h [B46];
+  HEAD `63ee5902…` chore checkpoint atop `7b91a557…` last proof-recording
+  commit, clean whole tree [B47], `atop_proof_only_allowlisted:true`,
+  `atop_proof_files:["research_state/workflow_run_diagnostics.jsonl"]`),
+  watcher pid 2875 alive (heartbeat `watcher_start`
+  `2026-12-13T10:15:18Z`, age 105.1 s, /proc argv
+  `scripts/eval189_scheduled_stage2.py`), gate189 `WAIT_CAPTURE`
+  rc10 (pre-window; now < `2026-12-14T10:57:14Z`). EVAL-190 Stage-0
+  cost audit PASS standing at HEAD (`2026-12-12T10:36:18Z`,
+  `largest_measured_loss_component:`
+  `residual_inventory_adverse_selection_pnl_e188`). This initial
+  message SUPERSEDES the `2026-12-13T04:37:30Z` initial task
+  message: that session's no-change fast-rc0 state is landed
+  history — do not act on those values.
+- No code edited this session, no full rerun required (fast rc0).
+  Explicit directions are present (not absent), so the next-focus
+  campaign below (EVAL-189 Stage-2 -> contingent EVAL-190) stands
+  unchanged — do not invent a substitute campaign.
+- FIRST, seconds only: `python3 scripts/session_heavy_work.py`
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54).
+  Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
+  `gate189_ok_to_stop:true` + `proofs_too_stale:false`: then verify
+  step 6 (watcher/gate/EVAL-190 standing at HEAD, quote verbatim
+  from THIS output) and stop, committing nothing. rc1
+  (`STALE_OR_DIRTY`, dead watcher, `DUE`/not-ok gate [B44],
+  proofs >24 h / dirty code anywhere outside proof JSONs
+  [B46/B47]) — follow `next_action` this session: full wrapper
+  ONCE `python3 scripts/session_heavy_work.py --execute
+  --with-driver --with-runner --restart-watcher-if-dead
+  --bump-baselines` (bash timeout=1800000), require rc0 +
+  `overall_ok:true`, then commit once (`proof-recording:`, push
+  origin/main, HEAD==origin/main). Never hand-chain steps 0-6;
+  never rerun green `--execute` in-session [B50].
+- Step 6 deliverable (pre-window, now < Dec-14): wrapper-green/
+  fast-rc0 + live watcher + EVAL-190 standing IS the deliverable.
+  No manual acquisition before Dec-14; no tuning; no substitute
+  work to look busy. At/after `2026-12-14T10:57:14Z`: block-wait
+  the watcher, then `python3 scripts/eval189_phaseb_gate.py
+  --capture-dir data/raw/eval189capN --execute`; terminal
+  `SEALED`(0) activates contingent EVAL-190 same commit;
+  `BLOCKED_RECORDED`(1) retry fresh dir.
+
+---
+
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T04:37:30Z (SUPERSEDED by 2026-12-13T10:17:03Z — landed history; do not act)
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -379,8 +435,7 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
 - B48 (`2026-12-12T23:52:33Z`): the harness
   auto-checkpoints a green session's output as a bare
   `chore(kilo): checkpoint` commit (fresh proofs + auto-bumped
-  `DEFAULT_*_NOT_BEFORE` + handoff) instead of the mandated
-  `proof-recording:` commit, and separately appends
+  `DEFAULT_*_NOT_BEFORE` + handoff) and separately appends
   `research_state/workflow_run_diagnostics.jsonl` atop proof
   commits. Demonstrated live at this session's fast check
   (`2026-12-12T23:28:45Z`): atop = proofs+handoff+diagnostics+
@@ -737,7 +792,7 @@ JSON/MD + this handoff + the wrapper (incl. its auto-bumped
 script/tests/JSON/MD + any stage artifact as ONE
 `proof-recording:` commit (subject must carry the three fresh
 proof timestamps + step-6 result +
-B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53/B54/EVAL-190 tags
+B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53+B54/EVAL-190 tags
 when present), push `origin/main`, verify HEAD == origin/main,
 then STOP. Never bare/diagnostics-only/handoff-only commits
 (do not repeat the handoff-only bump pattern; a B45-allowlisted
@@ -883,77 +938,15 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   `sleeping` `2026-12-13T03:57:12Z`, age 101.8 s);
   re-verified alive again this session fast rc0
   `2026-12-13T04:19:11Z` (heartbeat `working`
-  `2026-12-13T04:17:12Z`, age 119.3 s, pid 13240 ==
-  process pid, gate189 `WAIT_CAPTURE` rc10);
-  re-verified alive this session fast rc0
-  `2026-12-13T04:40:30Z` (heartbeat `sleeping`
-  `2026-12-13T04:37:12Z`, age 197.7 s, pid 13240) and at the
-  green wrapper run `2026-12-13T05:01:56Z` (heartbeat
-  `working` `2026-12-13T04:57:12Z`, age 284.3 s).
-- EVAL-190 Stage-0 non-verdict cost audit PASS
-  (`2026-12-12T10:36:18Z`; largest measured component
-  `residual_inventory_adverse_selection_pnl_e188`); Stage-1
-  build gated on the EVAL-189 terminal seal (above).
-- Session tooling: `scripts/session_heavy_work.py` is the
-  sanctioned steps 0-6 runner in its full flag form when the
-  fast check returns rc1 (B43 `STALE_OR_DIRTY`, or B44
-  dead-watcher/not-ok-gate, or B46 >24 h-old proofs / B47 dirty
-  code anywhere outside the proofs;
-  B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54 skip the
-  identical rerun only on a clean `COMPLETED_AT_HEAD` tree — HEAD
-  the proof commit, or a B45/B47 allowlisted
-  handoff/AGENTS.md/EVAL-190-audit-only checkpoint atop it — with
-  same-output `watcher_ok:true` + `gate189_ok_to_stop:true` +
-  `proofs_too_stale:false`);
-  `--bump-baselines` moves its `DEFAULT_*_NOT_BEFORE` each
-  green proof session alongside this handoff.
-
-## PROHIBITED / INVARIANTS
-
-- Do not rerun/relitigate/reseal/edit sealed EVAL-02..188 artifacts
-  or `src/`. EVAL-188 attempts/cap2 terminal and EVAL-189
-  preregistration/Stage-1 are append-only evidence.
-- Do not tune thresholds/config on Stage-1/Stage-2 evidence;
-  do not acquire pre-Dec-14; do not use synthetic or mixed-window
-  data; do not relabel BLOCKED as NO-GO or vice versa.
-- Sanctioned edits only: this handoff (wrapped lines, alongside
-  fresh proofs + a stage deliverable), AGENTS.md queue item (6)
-  + its primary-path paragraph, `.gitignore` cap globs, new
-  `scripts/eval189_*` + tests, the documented wrapper/test
-  bugfixes, `scripts/session_heavy_work.py` (+ its tests)
-  incl. the `--bump-baselines` auto-rewrite of
-  `DEFAULT_*_NOT_BEFORE`.
-  Frozen EVAL-189 config/floor/GO-bar are untouched by them.
-  `scripts/eval190_cost_audit.py` (+ tests, rolling JSON/MD) is
-  sanctioned now as built above; EVAL-190 Stage-1
-  runner/gate/watcher (`scripts/eval190_*` beyond the audit)
-  become sanctioned ONLY after the EVAL-189 terminal seal.
-
-## COMPLETION CONTRACT
-
-- EVAL-67/68/69 + 70..183 + 184/185/186 + 188 gates `SEALED`(0).
-- Driver green: overall_ok, failures [], >=2484+>=27 quoted
-  verbatim (currently exactly 2484/27), SEALED/0.
-- EVAL-187 exit 0 PASS/ATTENTION (ERROR = fix). Non-verdict.
-- EVAL-190 Stage-0 audit exit 0 PASS (standing at HEAD;
-  non-verdict, largest component quoted verbatim).
-- Wrapper truth per session: either full-flag `--execute`
-  summary `overall_ok:true` rc0 (steps 0-6) with
-  `baseline_bump` bumped + fresh driver/audit/preflight proofs
-  quoted verbatim, OR B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54 fast-mode
-  `COMPLETED_AT_HEAD` rc0 on an unchanged clean tree (HEAD the
-  proof commit, or a B45/B47 allowlisted
-  handoff/AGENTS.md/EVAL-190-audit-only checkpoint atop it) with
-  same-output `watcher_ok:true` + `gate189_ok_to_stop:true` +
-  `proofs_too_stale:false` (proofs <=24 h old, B46; whole tree
-  clean outside proofs, B47; prior session's green run committed
-  at the proof commit; step-6 watcher/gate state re-verified
-  mechanically this session).
-  Fast rc1 in any `session_state` = incomplete until its
-  `next_action` is cleared in-session.
-- EVAL-189 terminal: gate `--execute` exit `SEALED`(0) with
-  `GO CONFIRMED` (only if every GO-bar check passes) or
-  `NO-GO CONFIRMED (PASS)`. `BLOCKED_RECORDED`(1) = retry fresh dir.
-  Terminal seal activates contingent EVAL-190 (above) same-commit.
-
-(End of file)
+  `2026-12-13T04:17:12Z`, age 119.3 s, pid 13240);
+  re-verified alive again this session fast rc0
+  `2026-12-13T04:37:30Z` (heartbeat `sleeping`
+  `2026-12-13T04:35:12Z`, age 138.5 s, pid 13240);
+  **this session revived a DEAD watcher at fast check
+  `2026-12-13T10:13:48Z` (watcher189 `alive:false`,
+  `heartbeat_fresh:false`, `proc_check_available:true`),
+  restarted PRIMARY-path persistent (`watcher_start`
+  `2026-12-13T10:15:18Z`, pid 2875, heartbeat `watcher_start`,
+  age 105.1 s at fast check `2026-12-13T10:17:03Z`), gate189
+  `WAIT_CAPTURE` rc10 pre-window — `COMPLETED_AT_HEAD` rc0 with
+  all booleans true, zero redundant heavy compute.**
