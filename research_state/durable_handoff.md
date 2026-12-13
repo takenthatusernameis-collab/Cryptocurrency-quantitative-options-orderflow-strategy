@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T11:52:45Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T12:32:56Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -9,35 +9,29 @@ EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
 - This session: session-start fast check
-  `2026-12-13T11:47:28Z` rc0 `COMPLETED_AT_HEAD`,
+  `2026-12-13T12:32:56Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
   `gate189_ok_to_stop:true`, `proofs_too_stale:false`,
   `venv_ok:true` (B55; `venv_dir_present:true`), proofs at
   baseline driver `2026-12-13T10:47:23Z` / audit
-  `2026-12-13T10:47:24Z`, age 3604.6 s <=24 h [B46]; HEAD
-  `0583ec513` is a B45-allowlisted checkpoint atop proof
+  `2026-12-13T10:47:24Z`, age 6634.7 s (~1.84 h) <=24 h [B46];
+  HEAD `405a014a` is a B45-allowlisted checkpoint atop proof
   `080d6c4fe86b…` (`atop_proof_files:["AGENTS.md",
   "research_state/durable_handoff.md"]`,
-  `atop_proof_only_allowlisted:true`); watcher pid 2875
-  alive (heartbeat `working` `2026-12-13T11:45:18Z`, age
-  129.9 s, /proc argv `scripts/eval189_scheduled_stage2.py`);
-  gate189 `WAIT_CAPTURE` rc10 (pre-window; now <
-  `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
-  standing at HEAD (`2026-12-12T10:36:18Z`,
+  `atop_proof_only_allowlisted:true`); watcher pid 2875 alive
+  (PRIMARY-path `scripts/eval189_scheduled_stage2.py`,
+  started `2026-12-13T10:15`); gate189 `WAIT_CAPTURE` rc10
+  (pre-window; now < `2026-12-14T10:57:14Z`). EVAL-190 Stage-0
+  cost audit PASS standing at HEAD (`2026-12-12T10:36:18Z`,
   `largest_measured_loss_component:
   residual_inventory_adverse_selection_pnl_e188`).
 - This session changed NO executable code and weakened no
-  rc1 trigger. Bottleneck audit removed two more waits:
-  (1) `AGENTS.md` still carried a manual venv-rebuild
-  instruction in its step-0 venv text (contradicting the
-  wrapper auto-rebuild, B1/B55) — fixed prose-only;
-  (2) the top initial task message had grown into a
-  ~270-line stack of stacked TL;DRs (B55
-  bottleneck #2) — replaced by this concise message;
-  superseded messages now archive one line each (full
-  text in git). Explicit directions ARE present (EVAL-189
-  Stage-2 -> contingent EVAL-190, below), so no substitute
-  campaign invented.
+  rc1 trigger. Bottleneck audit: the top initial task message
+  referenced stale HEAD `0583ec513` and an old watcher heartbeat
+  — replaced by this concise current message; superseded
+  messages now archive one line each (full text in git).
+  Explicit directions ARE present (EVAL-189 Stage-2 -> contingent
+  EVAL-190, below), so no substitute campaign invented.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56).
   Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
@@ -46,9 +40,9 @@ TL;DR (read this first, detail below is binding):
   standing at HEAD, quote verbatim from THIS output) and stop,
   committing nothing. (If this session's B56 prose edits still
   sit uncommitted, the check reads `STALE_OR_DIRTY` by B47
-  design until the harness B45 checkpoint lands them atop
-  `080d6c4f…` — that is uncommitted-prose state, not broken
-  proofs; after the checkpoint the identical check rc0s.)
+  whole-tree design until the harness B45 checkpoint lands them
+  atop `080d6c4f…` — that is uncommitted-prose state, not
+  broken proofs; after the checkpoint the identical check rc0s.)
   rc1 (`STALE_OR_DIRTY`, dead watcher,
   `DUE`/not-ok gate [B44], proofs >24 h / dirty code anywhere
   outside proof JSONs [B46/B47], dead venv [B55]) — follow
@@ -69,16 +63,15 @@ TL;DR (read this first, detail below is binding):
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-13T11:02:56Z` (replaced this pass by this
-  concise message; full text in git),
-  `2026-12-13T10:26:15Z` (B55 session: venv-blind fast
-  rc0 fixed mechanically, full run `2026-12-13T10:50:18Z`
-  rebuilt the venv under live pid 2875, proofs
-  `2026-12-13T10:47:23Z` / `2026-12-13T10:47:24Z`
-  committed at HEAD `080d6c4f…`),
-  `2026-12-13T10:23:46Z` (no-change fast rc0, watcher pid
+  `2026-12-13T11:52:45Z` (replaced this pass by this concise
+  message; full text in git),
+  `2026-12-13T11:02:56Z` (B56 session: venv-blind fast rc0 fixed
+  mechanically, full run `2026-12-13T10:50:18Z` rebuilt the
+  venv under live pid 2875, proofs `2026-12-13T10:47:23Z` /
+  `2026-12-13T10:47:24Z` committed at HEAD `080d6c4f…`),
+  `2026-12-13T10:26:15Z` (no-change fast rc0, watcher pid
   13240 values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
-  `2026-12-13T04:37:30Z` (B54 session),
+  `2026-12-13T10:13:48Z`, `2026-12-13T04:37:30Z` (B54 session),
   `2026-12-13T04:30:02Z`, `2026-12-13T04:23:55Z`. One
   archive line per superseded session from now on.
 
