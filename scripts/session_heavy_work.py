@@ -99,6 +99,32 @@ code into the proven tree under a B48 checkpointed-run fast-ok; and the
 own text starts with ``++``/``--``. The check now requires a FULL-line
 quoted-timestamp assignment (the exact form ``bump_baselines`` writes)
 and only skips real ``--- a/`` / ``+++ b/`` diff headers.
+B58 (2026-12-13): fast mode never mechanically verified the EVAL-190
+Stage-0 audit, although the pre-window step-6 deliverable REQUIRES it
+standing PASS at HEAD (probed pre-fix: ``classify_fast_state`` had no
+eval190 input and fast ``main()`` never opened the audit JSON, so a
+corrupted/absent audit committed under the B45 allowlist rode
+``COMPLETED_AT_HEAD`` rc0). ``main()`` now probes the rolling audit
+(``ok``, ``audit_status:PASS``, ``is_verdict_rung:false``, parseable
+``generated_at``, non-empty ``largest_measured_loss_component``) and
+passes ``eval190_ok`` exactly like B55's ``venv_ok``: explicit False
+can never fast-stop; legacy callers passing nothing keep tree-identity
+semantics. Remedy named in ``next_action``: regenerate with
+``eval190_cost_audit.py --execute``, then the one full wrapper.
+B59 (2026-12-13): a LIVE watcher pid running OLD code was invisible --
+``watcher_status`` reported only heartbeat/argv, so if
+``eval189_scheduled_stage2.py`` changed after the watcher started, the
+sleeping process would enter the Dec-14 acquisition on stale code while
+fast mode stopped rc0 and even the full wrapper green-lit it (probed
+pre-fix: ``should_restart_watcher`` ignored a ``code_stale`` flag and
+``classify_fast_stop`` returned True). ``watcher_status`` now also
+reports ``code_stale`` (process start epoch from ``/proc/<pid>/stat``
+btime+starttime vs the script's last git commit epoch; ``None`` when
+either is unknown, preserving legacy/test semantics). A known-stale
+watcher can never fast-stop, and the full wrapper replaces it --
+SIGTERM to the argv-verified pid only, never while its heartbeat is
+stale (busy acquiring; B50 no-duplicate rule still wins), then exactly
+one fresh watcher on current code.
 """
 
 from __future__ import annotations
@@ -107,6 +133,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -121,9 +148,11 @@ WATCHER_SCRIPT = "eval189_scheduled_stage2.py"
 WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
+EVAL190_JSON = ROOT / "research_state" / "EVAL_190_SEALED_COST_AUDIT.json"
+WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T10:47:23Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T10:47:24Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T13:43:03Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T13:43:03Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -256,11 +285,16 @@ def gate189_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
 
 
 def classify_fast_stop(fast_ok: bool, watcher_alive: bool,
-                       gate_rc: int, gate_payload: Dict[str, Any]) -> bool:
+                       gate_rc: int, gate_payload: Dict[str, Any],
+                       watcher_code_stale: Optional[bool] = None) -> bool:
     if not fast_ok or not gate189_ok_to_stop(gate_rc, gate_payload):
         return False
     if gate_payload.get("phase") == "SEALED":
         return True
+    # B59: a live watcher on stale code (script committed after the
+    # process started) must never be the watcher that owns the window.
+    if watcher_code_stale is True:
+        return False
     return bool(watcher_alive)
 
 
@@ -335,7 +369,16 @@ def should_restart_watcher(status: Dict[str, Any], gate_phase: Any) -> bool:
     # wedged", not "absent" -- report not-ok for a human/next session
     # instead of duplicating the acquisition. A missing process (or no
     # /proc at all, where pid is always None) keeps the old restart.
-    if gate_phase == "SEALED" or status.get("alive"):
+    if gate_phase == "SEALED":
+        return False
+    # B59: a stale-code watcher with a FRESH heartbeat is idle
+    # (sleeping/working beats) -- safe to replace with current code.
+    # A stale heartbeat means busy acquiring: never kill it mid-flight
+    # (B50 no-duplicate/no-kill rule wins; the step reports not-ok).
+    if status.get("code_stale") is True and status.get("heartbeat_fresh") \
+            and status.get("process_pid") is not None:
+        return True
+    if status.get("alive"):
         return False
     return status.get("process_pid") is None
 
@@ -357,6 +400,80 @@ def canonical_execute_missing(with_driver: bool, with_runner: bool,
     return [flag for flag in CANONICAL_EXECUTE_FLAGS if not given[flag]]
 
 
+def _clock_ticks_per_second() -> int:
+    try:
+        return int(os.sysconf("SC_CLK_TCK")) or 100
+    except (ValueError, OSError, AttributeError):
+        return 100
+
+
+def _process_start_epoch(pid: int, proc_root: Path) -> Optional[float]:
+    # B59: epoch seconds when <pid> started, from /proc btime + the
+    # starttime field (22nd overall; 20th token after the comm field).
+    try:
+        stat_text = (proc_root / str(pid) / "stat").read_text(
+            encoding="utf-8", errors="replace")
+        ticks = int(stat_text.rsplit(")", 1)[1].split()[19])
+        btime = None
+        for line in (proc_root / "stat").read_text(
+                encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("btime "):
+                btime = int(line.split()[1])
+                break
+    except (OSError, ValueError, IndexError):
+        return None
+    if btime is None:
+        return None
+    return btime + ticks / _clock_ticks_per_second()
+
+
+def _watcher_script_commit_epoch(
+        runner: Callable[..., Any] = subprocess.run) -> Optional[int]:
+    # B59: committer epoch of the last commit touching the watcher
+    # script (committed code only; uncommitted edits are already
+    # dirty-code rc1 under B47). None when git is unavailable.
+    try:
+        proc = runner(
+            ["git", "log", "-1", "--format=%ct", "--", WATCHER_SCRIPT_REL],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+    except Exception:
+        return None
+    if int(getattr(proc, "returncode", 1)) != 0:
+        return None
+    try:
+        return int(str(getattr(proc, "stdout", "") or "").strip())
+    except ValueError:
+        return None
+
+
+def _eval190_audit_status(
+        path: Optional[Path] = None) -> Dict[str, Any]:
+    # B58: the standing EVAL-190 Stage-0 audit the pre-window step-6
+    # deliverable rests on. ok requires the exact PASS shape the
+    # audit script writes; anything unreadable/short is not standing.
+    target = Path(path) if path is not None else EVAL190_JSON
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"ok": False, "error": "unreadable"}
+    if not isinstance(payload, dict):
+        return {"ok": False, "error": "not_an_object"}
+    largest = payload.get("largest_measured_loss_component")
+    ok = bool(payload.get("ok") is True
+              and payload.get("audit_status") == "PASS"
+              and payload.get("is_verdict_rung") is False
+              and parse_iso(payload.get("generated_at")) is not None
+              and isinstance(largest, str) and bool(largest))
+    return {"ok": ok,
+            "generated_at": payload.get("generated_at"),
+            "audit_status": payload.get("audit_status"),
+            "largest_measured_loss_component": largest}
+
+
+def _eval190_audit_ok(path: Optional[Path] = None) -> bool:
+    return bool(_eval190_audit_status(path)["ok"])
+
+
 def watcher_status(*, log_path: Path = WATCHER_LOG,
                    now: Optional[datetime] = None,
                    proc_root: Path = Path("/proc")) -> Dict[str, Any]:
@@ -372,6 +489,18 @@ def watcher_status(*, log_path: Path = WATCHER_LOG,
     pid = find_watcher_process(proc_root)
     proc_available = proc_root.is_dir()
     alive = bool(fresh and (pid is not None or not proc_available))
+    # B59: stale code = watcher script committed after this process
+    # started. Unknown (no pid / no /proc stat / no git) stays None --
+    # legacy callers and fake-/proc tests keep heartbeat semantics.
+    code_stale: Optional[bool] = None
+    process_start: Optional[float] = None
+    script_commit: Optional[int] = None
+    if pid is not None:
+        process_start = _process_start_epoch(pid, proc_root)
+        if process_start is not None:
+            script_commit = _watcher_script_commit_epoch()
+            if script_commit is not None:
+                code_stale = bool(script_commit > process_start)
     return {
         "alive": alive,
         "heartbeat_fresh": fresh,
@@ -380,6 +509,10 @@ def watcher_status(*, log_path: Path = WATCHER_LOG,
         "heartbeat_ts": None if heartbeat is None else heartbeat.get("ts"),
         "process_pid": pid,
         "proc_check_available": proc_available,
+        "code_stale": code_stale,
+        "process_start_epoch": (None if process_start is None
+                                else round(process_start, 1)),
+        "script_commit_epoch": script_commit,
     }
 
 
@@ -415,12 +548,32 @@ def ensure_venv(runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
     return {"ok": False, "action": "rebuilt_failed_import"}
 
 
-def restart_watcher(popen: Callable[..., Any] = subprocess.Popen) -> Dict[str, Any]:
+def restart_watcher(popen: Callable[..., Any] = subprocess.Popen,
+                    stop_pid: Optional[int] = None,
+                    killer: Optional[Callable[..., Any]] = None,
+                    sleeper: Callable[[float], Any] = time.sleep,
+                    proc_root: Path = Path("/proc")) -> Dict[str, Any]:
+    # B59: replacing a stale-code watcher -- SIGTERM the argv-verified
+    # pid first and wait for it to leave /proc, so exactly one watcher
+    # (on current code) survives. stop_pid is only ever the pid
+    # find_watcher_process matched by exact argv.
+    stopped_pid: Optional[int] = None
+    if stop_pid is not None:
+        stopped_pid = int(stop_pid)
+        try:
+            (killer or os.kill)(stopped_pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        for _ in range(50):
+            if find_watcher_process(proc_root) != stopped_pid:
+                break
+            sleeper(0.1)
     proc = popen(
         [sys.executable, "-u", str(ROOT / "scripts" / WATCHER_SCRIPT)],
         cwd=str(ROOT), env=_child_env(), stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL, start_new_session=True)
-    return {"ok": True, "action": "restarted", "pid": int(proc.pid)}
+    return {"ok": True, "action": "restarted", "pid": int(proc.pid),
+            "stopped_pid": stopped_pid}
 
 
 def _run_step(name: str, cmd: Sequence[str], timeout: int,
@@ -629,13 +782,21 @@ def fast_proofs_too_stale(proofs: Dict[str, Any],
 def classify_fast_state(proofs: Dict[str, Any],
                         head: Dict[str, Any],
                         now: Optional[datetime] = None,
-                        venv_ok: Optional[bool] = None) -> Any:
+                        venv_ok: Optional[bool] = None,
+                        eval190_ok: Optional[bool] = None) -> Any:
+    # B58: proven proofs are worthless as a step-6 deliverable if the
+    # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
+    # or no longer PASS -- an explicit eval190_ok=False from the fast
+    # entry point can never fast-stop; legacy callers that pass
+    # nothing keep tree-identity semantics (like B55 venv_ok).
     # B55: proven proofs are worthless if the deps are gone -- a
     # sleeping EVAL-189 watcher (PYTHONPATH=.venv-deps) whose venv
     # vanished in a checkout transfer fast-rc0s here, then crashes
     # on import when it wakes to acquire. An explicit venv_ok=False
     # from the fast entry point can never fast-stop; legacy callers
     # that pass nothing keep tree-identity semantics (like B46 now).
+    if eval190_ok is False:
+        return "STALE_OR_DIRTY", False
     if venv_ok is False:
         return "STALE_OR_DIRTY", False
     too_stale = fast_proofs_too_stale(proofs, now=now)
@@ -856,10 +1017,16 @@ def run_heavy_session(*, with_runner: bool,
     watcher_step: Dict[str, Any] = {"name": "watcher189", **status}
     gate_phase = gate189["payload"].get("phase")
     if restart_if_dead and should_restart_watcher(status, gate_phase):
-        watcher_step["restart"] = restart_watcher()
+        # B59: only a code-stale replacement stops the old pid first;
+        # a dead-watcher revival has no pid to stop.
+        stop_pid = status.get("process_pid") \
+            if status.get("code_stale") is True else None
+        watcher_step["restart"] = restart_watcher(stop_pid=stop_pid)
         time.sleep(3.0)
         watcher_step["after_restart"] = watcher_status()
-        watcher_step["ok"] = bool(watcher_step["after_restart"]["alive"])
+        watcher_step["ok"] = bool(
+            watcher_step["after_restart"]["alive"]
+            and watcher_step["after_restart"].get("code_stale") is not True)
     else:
         if (restart_if_dead and not status["alive"]
                 and status.get("process_pid") is not None
@@ -867,8 +1034,10 @@ def run_heavy_session(*, with_runner: bool,
             # B50: live watcher, stale heartbeat -- never duplicate it.
             watcher_step["restart_skipped"] = (
                 "process_present_heartbeat_stale")
-        watcher_step["ok"] = bool(status["alive"]
-                                  or gate_phase == "SEALED")
+        watcher_step["ok"] = bool(
+            (status["alive"] or gate_phase == "SEALED")
+            and not (gate_phase != "SEALED"
+                     and status.get("code_stale") is True))
     steps.append(watcher_step)
     oks.append(watcher_step["ok"])
 
@@ -915,8 +1084,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         head = head_proof_state()
         checked_now = datetime.now(timezone.utc)
         venv_ok = _venv_import_ok()
-        state, fast_ok = classify_fast_state(proofs, head, now=checked_now,
-                                             venv_ok=venv_ok)
+        eval190 = _eval190_audit_status()
+        state, fast_ok = classify_fast_state(
+            proofs, head, now=checked_now, venv_ok=venv_ok,
+            eval190_ok=bool(eval190["ok"]))
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         watcher = watcher_status()
@@ -924,7 +1095,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         stop_ok = classify_fast_stop(
             fast_ok, bool(watcher.get("alive")),
             gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
-            {"phase": gate.get("phase")})
+            {"phase": gate.get("phase")},
+            watcher_code_stale=watcher.get("code_stale"))
         if not fast_ok and not venv_ok:
             next_action = (
                 "venv deps missing/unimportable (.venv-deps absent or "
@@ -936,6 +1108,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "--restart-watcher-if-dead --bump-baselines "
                 "(bash timeout=1800000); never fast-stop rc0 on "
                 "proven proofs with a dead venv")
+        elif not fast_ok and not eval190["ok"]:
+            next_action = (
+                "EVAL-190 Stage-0 audit not standing PASS (B58): "
+                "the pre-window step-6 deliverable rests on "
+                "research_state/EVAL_190_SEALED_COST_AUDIT.json "
+                "(ok:true, audit_status:PASS, is_verdict_rung:false) "
+                "-- regenerate it (stdlib-only, sealed artifacts "
+                "only): python3 scripts/eval190_cost_audit.py "
+                "--execute, then run the full wrapper once: "
+                "python3 scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000); never fast-stop rc0 on "
+                "proven proofs with a dead EVAL-190 audit")
         elif not fast_ok and proofs_too_stale:
             next_action = (
                 "proofs stale/unreadable/future-dated (age=%s > "
@@ -961,6 +1147,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "--capture-dir data/raw/eval189capN --execute (fresh "
                 "eval189capN per retry); COMPLETED_AT_HEAD proofs do "
                 "not defer a due seal")
+        elif watcher.get("code_stale") is True \
+                and gate.get("phase") != "SEALED":
+            next_action = (
+                "watcher189 running STALE CODE (B59): pid=%s started "
+                "epoch=%s before scripts/%s last commit epoch=%s -- "
+                "it would enter the Dec-14 acquisition on old code; "
+                "run the full wrapper once (it SIGTERMs the "
+                "argv-verified stale pid and spawns exactly one "
+                "replacement on current code): python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), or one persistent watcher "
+                "restart after stopping the stale pid; never a "
+                "second copy alongside it, never kill it while its "
+                "heartbeat is stale (busy acquiring)"
+                % (watcher.get("process_pid"),
+                   watcher.get("process_start_epoch"), WATCHER_SCRIPT,
+                   watcher.get("script_commit_epoch")))
         elif gate.get("phase") != "SEALED" and not watcher.get("alive"):
             next_action = (
                 "watcher189 DEAD: COMPLETED_AT_HEAD/FRESH_PROOFS does "
@@ -1004,10 +1209,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "proofs_too_stale": proofs_too_stale,
             "venv_ok": bool(venv_ok),
             "venv_dir_present": VENV_DIR.is_dir(),
+            "eval190_ok": bool(eval190["ok"]),
+            "eval190": eval190,
             "head": head,
             "session_state": state,
-            "watcher_ok": bool(watcher.get("alive")
-                               or gate.get("phase") == "SEALED"),
+            "watcher_ok": bool(
+                (watcher.get("alive") or gate.get("phase") == "SEALED")
+                and not (gate.get("phase") != "SEALED"
+                         and watcher.get("code_stale") is True)),
             "gate189_ok_to_stop": bool(gate.get("ok_to_stop")),
             "next_action": next_action,
         }

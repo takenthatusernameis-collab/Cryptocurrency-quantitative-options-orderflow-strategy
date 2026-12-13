@@ -1,8 +1,9 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59)."""
 
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 
 import scripts.session_heavy_work as heavy
@@ -549,3 +550,141 @@ def test_main_partial_execute_refused_before_running(capsys, monkeypatch):
                      "--restart-watcher-if-dead", "--bump-baselines"])
     assert rc == 0
     assert len(calls) == 1
+
+
+def test_classify_fast_state_b58_eval190_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B58: an explicit dead EVAL-190 audit voids BOTH fast-ok branches
+    # (pre-fix the classifier had no eval190 input at all, so a lost
+    # audit rode COMPLETED_AT_HEAD rc0); True preserves both, and
+    # legacy callers passing nothing keep tree-identity semantics.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_eval190_audit_ok_probe(tmp_path):
+    good = tmp_path / "EVAL_190_SEALED_COST_AUDIT.json"
+    payload = {"ok": True, "audit_status": "PASS",
+               "is_verdict_rung": False,
+               "generated_at": "2026-12-12T10:36:18Z",
+               "largest_measured_loss_component": "residual_x"}
+    good.write_text(json.dumps(payload))
+    assert heavy._eval190_audit_ok(good) is True
+    assert heavy._eval190_audit_status(good)[
+        "largest_measured_loss_component"] == "residual_x"
+    for broken in (
+            {**payload, "ok": False},
+            {**payload, "audit_status": "FAIL"},
+            {**payload, "is_verdict_rung": True},
+            {**payload, "generated_at": "nope"},
+            {**payload, "largest_measured_loss_component": ""},
+            {**payload, "largest_measured_loss_component": None}):
+        good.write_text(json.dumps(broken))
+        assert heavy._eval190_audit_ok(good) is False
+    assert heavy._eval190_audit_ok(tmp_path / "absent.json") is False
+
+
+def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
+    proc = tmp_path / "proc"
+    entry = proc / str(pid)
+    entry.mkdir(parents=True)
+    (entry / "cmdline").write_bytes(
+        b"python3\0-u\0scripts/eval189_scheduled_stage2.py\0")
+    clk = os.sysconf("SC_CLK_TCK")
+    ticks = int((start_epoch - btime) * clk)
+    # /proc/<pid>/stat: tokens after the comm parens start at field 3,
+    # so starttime (field 22) is index 19 of that tail.
+    tail = ["S"] + ["0"] * 18 + [str(ticks), "0"]
+    (entry / "stat").write_text(f"{pid} (python3) " + " ".join(tail) + "\n")
+    (proc / "stat").write_text(f"cpu 0\nbtime {btime}\n")
+    return proc
+
+
+def test_watcher_status_b59_code_stale(tmp_path, monkeypatch):
+    log_path = tmp_path / "WATCHER_LOG.jsonl"
+    now = datetime(2026, 12, 11, 16, 0, 0, tzinfo=timezone.utc)
+    fresh_ts = (now - timedelta(seconds=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    log_path.write_text(json.dumps(
+        {"ts": fresh_ts, "event": "sleeping"}) + "\n")
+    proc = _fake_proc(tmp_path)
+    # Script committed BEFORE the process start: current code.
+    monkeypatch.setattr(
+        heavy, "_watcher_script_commit_epoch", lambda runner=None: 1700000000)
+    status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["alive"] is True
+    assert status["code_stale"] is False
+    assert status["process_start_epoch"] == 1700003600.0
+    # Script committed AFTER the process start: stale code.
+    monkeypatch.setattr(
+        heavy, "_watcher_script_commit_epoch", lambda runner=None: 1700007200)
+    status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["code_stale"] is True
+    # No /proc stat (legacy fake-proc shape): unknown, never stale.
+    (proc / "777" / "stat").unlink()
+    status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["code_stale"] is None
+    assert status["alive"] is True
+
+
+def test_b59_stale_watcher_never_fast_stops_or_greenlights():
+    wait = {"phase": "WAIT_CAPTURE"}
+    sealed = {"phase": "SEALED"}
+    # Fast stop: known-stale voids WAIT_CAPTURE; None keeps legacy
+    # semantics; terminal SEALED never needs the watcher.
+    assert heavy.classify_fast_stop(
+        True, True, 10, wait, watcher_code_stale=True) is False
+    assert heavy.classify_fast_stop(
+        True, True, 10, wait, watcher_code_stale=False) is True
+    assert heavy.classify_fast_stop(
+        True, True, 10, wait) is True
+    assert heavy.classify_fast_stop(
+        True, False, 0, sealed, watcher_code_stale=True) is True
+    # Restart: stale + fresh heartbeat -> replace; stale + busy
+    # (heartbeat stale, acquiring) -> never kill mid-flight (B50);
+    # sealed -> never restart.
+    stale_fresh = {"alive": True, "process_pid": 2875,
+                   "heartbeat_fresh": True, "code_stale": True}
+    assert heavy.should_restart_watcher(stale_fresh, "WAIT_CAPTURE") is True
+    stale_busy = {**stale_fresh, "alive": False, "heartbeat_fresh": False}
+    assert heavy.should_restart_watcher(stale_busy, "DUE") is False
+    assert heavy.should_restart_watcher(stale_fresh, "SEALED") is False
+    # Legacy status dicts without code_stale keep B50 semantics.
+    alive = {"alive": True, "process_pid": 2875, "heartbeat_fresh": True}
+    assert heavy.should_restart_watcher(alive, "WAIT_CAPTURE") is False
+
+
+def test_restart_watcher_b59_stops_stale_pid_before_spawn(tmp_path):
+    order = []
+
+    def fake_killer(pid, sig):
+        order.append(("kill", pid, sig))
+
+    def fake_popen(cmd, **kw):
+        order.append(("spawn", cmd[-1]))
+        return type("P", (), {"pid": 9999})()
+
+    result = heavy.restart_watcher(
+        popen=fake_popen, stop_pid=2875, killer=fake_killer,
+        proc_root=tmp_path)
+    assert order[0][0] == "kill" and order[0][1] == 2875
+    assert order[1][0] == "spawn"
+    assert result == {"ok": True, "action": "restarted", "pid": 9999,
+                      "stopped_pid": 2875}
+    # Plain revival (no stale pid): spawn only, stopped_pid None.
+    order.clear()
+    result = heavy.restart_watcher(popen=fake_popen, proc_root=tmp_path)
+    assert [step[0] for step in order] == ["spawn"]
+    assert result["stopped_pid"] is None

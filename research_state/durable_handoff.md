@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T13:03:22Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T13:48:18Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -9,77 +9,102 @@ EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
 - This session: session-start fast check
-  `2026-12-13T13:07:01Z` rc0 `COMPLETED_AT_HEAD`,
+  `2026-12-13T13:17:22Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
   `gate189_ok_to_stop:true`, `proofs_too_stale:false`
-  (proof age 8377.7 s / 86400 s), `venv_ok:true`,
+  (proof age 8999.3 s / 86400 s), `venv_ok:true`,
   `venv_dir_present:true` (B55), proofs at baseline driver
   `2026-12-13T10:47:23Z` / audit `2026-12-13T10:47:24Z`;
-  HEAD `95e758d02fff…` is a B45-allowlisted checkpoint
-  (`chore(kilo): checkpoint agent session`, pushed,
-  HEAD == origin/main) atop proof-recording `080d6c4fe86b…`
+  HEAD then `2b91c77d4481…` was a B45-allowlisted checkpoint
+  atop proof-recording `080d6c4fe86b…`
   (`atop_proof_only_allowlisted:true`,
   `atop_proof_files:[AGENTS.md, research_state/durable_handoff.md]`);
   watcher pid 2875 alive (PRIMARY-path
   `scripts/eval189_scheduled_stage2.py`, started
   `2026-12-13T10:15:18Z`, heartbeat `working`
-  `2026-12-13T13:05:18Z` age ~103 s, `sleeping` -> wake
+  `2026-12-13T13:15:18Z` age 124.6 s, `sleeping` -> wake
   `2026-12-14T10:57:14Z`);
   gate189 `WAIT_CAPTURE` rc10 (pre-window, now <
   `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
   standing at HEAD (`2026-12-12T10:36:18Z`,
   `largest_measured_loss_component:
   residual_inventory_adverse_selection_pnl_e188`).
-- This session changed NO executable code and weakened no
-  rc1 trigger. Bottlenecks removed (B57, prose-only): (1) the
-  WHERE-section watcher-history paragraph (~45 lines,
-  re-appended every session, duplicating the B44-B56 bullets
-  above) is pruned to current state only — full history stays
-  in the B-history bullets + git; (2) the proof-expiry /
-  window collision is now ordered explicitly (see step-6
-  bullet): proofs go `proofs_too_stale:true` at
-  `2026-12-14T10:47:23Z`, 10 min BEFORE the
-  `2026-12-14T10:57:14Z` window — a session landing in that
-  gap full-runs the wrapper first (watcher unaffected, still
-  sleeping to 10:57:14), a session landing at/after 10:57:14
-  with gate `DUE` block-waits the watcher instead (below).
-  Explicit directions ARE present (EVAL-189 Stage-2 ->
-  contingent EVAL-190, below), so no substitute campaign
-  invented.
+  This session then landed B58+B59 (below) and ran the ONE
+  full wrapper green: summary `2026-12-13T13:45:58Z`
+  `overall_ok:true` rc0, proofs driver/audit
+  `2026-12-13T13:43:03Z` (both, baselines bumped to match),
+  preflight `2026-12-13T13:43:15Z`, runner
+  `2026-12-13T13:43:16Z` pooled unconditional −26.984338 /
+  filtered −14.705059 (8 captures, `written:null`), bundled
+  pytest 119 passed, venv `present`, watcher pid 2875 alive
+  `code_stale:false` NOT restarted. This commit is that
+  session's proof-recording commit (HEAD == origin/main at
+  landing); any later HEAD hash quoted anywhere is transient
+  (B59 note) — trust this session's fast output
+  `head.proof_commit` + on-disk timestamps, never a quoted
+  HEAD hash.
+- This session changed executable code (wrapper + tests
+  only; no frozen config, floor, or verdict touched) and
+  weakened no rc1 trigger — both fixes only remove false
+  rc0/green: (B58) fast mode now mechanically probes the
+  EVAL-190 Stage-0 audit (`eval190_ok`) that the pre-window
+  step-6 deliverable rests on — pre-fix it never opened the
+  file; (B59) a live watcher on stale code (watcher script
+  committed after pid 2875 started) now reports
+  `code_stale:true`, can never fast-stop, and the full
+  wrapper replaces it (SIGTERM argv-verified pid, fresh
+  heartbeat only, exactly one spawn) — pre-fix it was
+  invisible. HEAD-hash churn (prose, in B59 bullet): five
+  allowlisted checkpoints advanced HEAD past the hash quoted
+  in the previous TL;DR before this session even started —
+  quoting transient HEAD hashes is banned from now on; the
+  stable anchor is `head.proof_commit` from THIS session's
+  fast output. Explicit directions ARE present (EVAL-189
+  Stage-2 -> contingent EVAL-190, below), so no substitute
+  campaign invented.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
-  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56+B57).
-  Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56+B57+B58+B59).
+  Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true`
+  (implies not `code_stale`) +
   `gate189_ok_to_stop:true` + `proofs_too_stale:false` +
-  `venv_ok:true`: then verify step 6 (watcher/gate/EVAL-190
-  standing at HEAD, quote verbatim from THIS output) and stop,
-  committing nothing. rc1 (`STALE_OR_DIRTY`, dead watcher,
-  `DUE`/not-ok gate [B44], proofs >24 h / dirty code anywhere
-  outside proof JSONs [B46/B47], dead venv [B55]) — follow
-  `next_action` this session: full wrapper ONCE
+  `venv_ok:true` + `eval190_ok:true`: then verify step 6
+  (watcher/gate/EVAL-190 standing at HEAD, quote verbatim
+  from THIS output) and stop, committing nothing — including
+  NOT rewriting this TL;DR merely because a harness
+  checkpoint advanced HEAD atop the proof commit. rc1
+  (`STALE_OR_DIRTY`, dead watcher, `DUE`/not-ok gate [B44],
+  proofs >24 h / dirty code anywhere outside proof JSONs
+  [B46/B47], dead venv [B55], dead EVAL-190 audit [B58],
+  stale-code watcher [B59]) — follow `next_action` this
+  session: full wrapper ONCE
   `python3 scripts/session_heavy_work.py --execute
   --with-driver --with-runner --restart-watcher-if-dead
   --bump-baselines` (bash timeout=1800000), require rc0 +
-  `overall_ok:true`, then commit once (`proof-recording:`, push
-  origin/main, HEAD==origin/main). Never hand-chain steps 0-6;
-  never rerun green `--execute` in-session [B50].
+  `overall_ok:true`, then commit once (`proof-recording:`,
+  push origin/main, HEAD==origin/main). Never hand-chain
+  steps 0-6; never rerun green `--execute` in-session [B50].
 - Step 6 deliverable (pre-window, now < Dec-14): wrapper-green/
   fast-rc0 + live watcher + EVAL-190 standing IS the deliverable.
   No manual acquisition before Dec-14; no tuning; no substitute
-  work to look busy. Expiry-gap ordering (B57): between
-  `2026-12-14T10:47:23Z` (proofs stale) and
-  `2026-12-14T10:57:14Z` (window opens) the fast check goes
-  rc1 `STALE_OR_DIRTY` with gate still `WAIT_CAPTURE` — run
-  the ONE full wrapper then (it does not clear a `DUE` gate;
-  the watcher is still sleeping and unaffected). At/after
-  `2026-12-14T10:57:14Z`: block-wait the watcher, then
+  work to look busy. Expiry ordering (B59 update): proofs
+  `2026-12-13T13:43:03Z` go `proofs_too_stale:true` at
+  `2026-12-14T13:43:03Z` — AFTER the `2026-12-14T10:57:14Z`
+  window opens, so the B57 10-minute gap no longer exists: a
+  session landing before 10:57:14 still fast-stops rc0
+  (gate `WAIT_CAPTURE`); at/after 10:57:14 gate `DUE` rc1s
+  the fast check regardless of proof age — block-wait the
+  watcher, then
   `python3 scripts/eval189_phaseb_gate.py
   --capture-dir data/raw/eval189capN --execute`; terminal
   `SEALED`(0) activates contingent EVAL-190 same commit;
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-13T13:03:22Z` (this message; fast rc0, watcher pid
-  2875; replaces 12:55:31Z; full text in git),
+  `2026-12-13T13:48:18Z` (this message; B58+B59 landed, full
+  wrapper green `2026-12-13T13:45:58Z`, watcher pid 2875
+  `code_stale:false`; replaces 13:03:22Z),
+  `2026-12-13T13:03:22Z` (SUPERSEDED by the 13:48:18Z message;
+  full text in git),
   `2026-12-13T12:55:31Z` (SUPERSEDED by the 13:03:22Z message;
   full text in git),
   `2026-12-13T12:43:00Z` (fast rc0, watcher pid 2875;
@@ -100,7 +125,74 @@ TL;DR (read this first, detail below is binding):
 ---
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
-- B57 (NEW this session, `2026-12-13T12:49:42Z` prompt,
+- B59 (NEW this session, `2026-12-13T13:14:19Z` prompt,
+  mechanical + prose, demonstrated live against pre-fix
+  code): a LIVE watcher pid running OLD code was invisible.
+  `watcher_status` reported only heartbeat freshness + argv,
+  `should_restart_watcher` ignored any stale-code flag (probed
+  pre-fix: `code_stale:True` alive status -> restart False),
+  and `classify_fast_stop` returned True regardless — so if
+  `scripts/eval189_scheduled_stage2.py` were committed after
+  the watcher started, the sleeping process would enter the
+  Dec-14 acquisition on stale code while every session
+  fast-stopped rc0 and even the full wrapper green-lit it
+  (the B50 session had to kill/replace pid 2918 by hand).
+  Fix, mechanical: `watcher_status` adds `code_stale`
+  (process start epoch from `/proc/<pid>/stat` btime +
+  starttime vs the script's last git commit epoch; `None`
+  when either is unknown — legacy/fake-/proc semantics
+  preserved). Known-stale can never fast-stop
+  (`classify_fast_stop(..., watcher_code_stale=True)`) and
+  `watcher_ok` is False; the full wrapper replaces it via
+  `restart_watcher(stop_pid=...)` — SIGTERM to the
+  argv-verified pid only, waits for it to leave /proc, then
+  exactly one spawn — and ONLY with a fresh heartbeat
+  (idle); a stale heartbeat (busy acquiring) is never
+  killed (B50 wins) and the step reports not-ok. Live proof
+  this session: pid 2875 `process_start_epoch:1797156918.5`
+  > `script_commit_epoch:1797132350` -> `code_stale:false`,
+  not restarted by the green `13:45:58Z` run. Regression
+  coverage: `test_watcher_status_b59_code_stale`,
+  `test_b59_stale_watcher_never_fast_stops_or_greenlights`,
+  `test_restart_watcher_b59_stops_stale_pid_before_spawn`;
+  wrapper tests 23 -> 28, bundled 114 -> 119 (all green in
+  the full run). B59 weakens no rc1 trigger: it removes a
+  false rc0 AND a false full-run green. Prose half (HEAD
+  churn): five B45 checkpoints (`9583ec5`…`2b91c77`) advanced
+  HEAD past the previous TL;DR's quoted hash before this
+  session started, forcing hash-reconciliation scans every
+  session (B53's quote-HEAD rule caused it). From now on NO
+  TL;DR quotes a transient HEAD hash as authority — quote
+  `head.proof_commit` + `atop_proof_files` from THIS
+  session's fast output; a no-change fast-rc0 session
+  commits nothing even if HEAD advanced atop the proof
+  commit. (B53's verbatim-quote rule otherwise stands.)
+- B58 (NEW this session, `2026-12-13T13:14:19Z` prompt,
+  mechanical, demonstrated against pre-fix code): fast mode
+  never verified the EVAL-190 Stage-0 audit, although the
+  pre-window step-6 deliverable is defined to rest on it
+  standing PASS at HEAD. Probed pre-fix: `classify_fast_state`
+  had no eval190 input and fast `main()` never opened
+  `EVAL_190_SEALED_COST_AUDIT.json` (its only mentions in the
+  wrapper were the B45 allowlist) — an audit corrupted or
+  deleted under an allowlisted atop checkpoint would ride
+  `COMPLETED_AT_HEAD` rc0 while sessions quoted "EVAL-190
+  standing" from prose. Fix, mirroring B55 exactly:
+  `_eval190_audit_status()` requires `ok:true`,
+  `audit_status:PASS`, `is_verdict_rung:false`, parseable
+  `generated_at`, non-empty
+  `largest_measured_loss_component`; fast `main()` passes
+  `eval190_ok` (explicit False -> `STALE_OR_DIRTY` on both
+  branches; legacy callers unchanged) and prints
+  `eval190_ok`/`eval190`. `next_action` names the remedy:
+  `python3 scripts/eval190_cost_audit.py --execute`
+  (stdlib-only, sealed artifacts only) then the one full
+  wrapper. Live this session: `eval190_ok:true`
+  (`2026-12-12T10:36:18Z`, `residual_inventory_…_e188`).
+  Regression coverage:
+  `test_classify_fast_state_b58_eval190_never_fast_stops` +
+  `test_eval190_audit_ok_probe`. B58 weakens no rc1 trigger.
+- B57 (`2026-12-13T12:49:42Z` prompt,
   prose-only): two scan/ordering bottlenecks removed, no code
   change, no rc1 trigger weakened. (1) Handoff bloat regrowth:
   B55 pruned the duplicated TL;DR stack at the top, but the
@@ -449,7 +541,7 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
   `scripts/session_heavy_work.py`; editing anything outside the
   proof JSONs anywhere in the tree (B47 whole-tree scan) or any
   proof JSON flips the tree to `STALE_OR_DIRTY`, so
-  B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54 can never mask untested code, and B46's
+  B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B58+B59 can never mask untested code, and B46's
   24 h expiry bounds any fast-ok skip to a single day. B48 adds:
   a bare auto-checkpoint of a green run (proofs + baseline-only
   wrapper diff + handoff, `head.atop_proof_checkpointed_run:true`)
@@ -477,14 +569,16 @@ bare auto-checkpoint touching anything else is cleared ONLY by
 finishing steps 1-6 and landing ONE new proof-recording commit
 pushed to `origin/main` (HEAD == origin/main); a
 `COMPLETED_AT_HEAD` fast check needs no commit at all (nothing
-changed) — but only when that same output is B44/B46/B47 rc0
-(watcher/gate booleans true, `proofs_too_stale:false`, and no
+changed) — but only when that same output is B44/B46/B47/B58/B59 rc0
+(watcher/gate booleans true, `proofs_too_stale:false`,
+`eval190_ok:true`, watcher `code_stale` not true, and no
 dirty path anywhere outside the proof JSONs); a rc1
 `COMPLETED_AT_HEAD` output needs the in-session remedy its
 `next_action` names, then a commit. Do not trust prose hashes —
 run the fast check and trust `git log -1` + on-disk JSON
 timestamps + the printed `session_state` + `watcher_ok` +
-`gate189_ok_to_stop` + `proof_age_seconds` + (B45)
+`gate189_ok_to_stop` + `proof_age_seconds` + `eval190_ok` +
+watcher `code_stale` + (B45)
 `head.proof_commit`/`atop_proof_only_allowlisted` + (B47)
 `head.dirty_code_paths` (empty on a proven tree).
 Steps 0-6 are ONE wrapper command (below);
@@ -492,7 +586,7 @@ steps 0-5 alone are still the floor, never the ceiling: every
 session also lands the step-6 EVAL-189 deliverable until
 terminal seal. Regression-only, timestamp-bump-only,
 handoff-only, or wrapper-fast-mode-only is non-compliance —
-B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54 `COMPLETED_AT_HEAD` rc0 is
+B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B58+B59 `COMPLETED_AT_HEAD` rc0 is
 not fast-mode-only
 avoidance: it is a prior session's full run committed at the
 proof commit on the identical proven scripts/proofs tree (any
@@ -505,46 +599,46 @@ re-verified mechanically THIS session.
 ### verbatim in final message AND proof-recording commit subject
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-13T10:47:23Z`, exit 0,
+  `updated_at` NEWER than `2026-12-13T13:43:03Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-13T10:47:24Z`, exit 0,
+  `generated_at` NEWER than `2026-12-13T13:43:03Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-13T10:47:36Z`,
+  `generated_at` NEWER than `2026-12-13T13:43:15Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-13T10:50:18Z` (this session
-  `2026-12-13T10:50:18Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-13T13:45:58Z` (this session
+  `2026-12-13T13:45:58Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
-  114 passed (9 files, 23 in `test_session_heavy_work.py`,
+  119 passed (9 files, 28 in `test_session_heavy_work.py`,
   10 in `test_eval189_scheduled_stage2.py`,
   6 in `test_eval190_cost_audit.py` — recount verbatim from
   `wrapper` step if the list changes);
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-13T10:47:37Z` this session (pooled
+  generated `2026-12-13T13:43:16Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-13T10:47:23Z` /
-  `2026-12-13T10:47:24Z`
-  for BOTH defaults; venv `rebuilt` (absent at session start —
-  B55); watcher pid 2875 alive at
-  wrapper time (heartbeat `sleeping`
-  `2026-12-13T10:45:18Z`, age 300.7 s, NOT wrapper-restarted
-  during the run — watcher code unchanged this session, only
-  the wrapper changed (B55), so no restart onto new code was
-  needed, unlike the B50 session) — the live watcher at HEAD
-  remains pid 2875 with its venv dir rebuilt under it;
-  re-verify every session (B44+B55).
+  `baseline_bump.action:"bumped"` to `2026-12-13T13:43:03Z` /
+  `2026-12-13T13:43:03Z`
+  for BOTH defaults; venv `present` (already rebuilt — B55);
+  watcher pid 2875 alive at
+  wrapper time (heartbeat `working`
+  `2026-12-13T13:45:18Z`, `code_stale:false`, NOT
+  wrapper-restarted during the run — process start epoch
+  1797156918.5 > watcher-script commit epoch 1797132350,
+  B59) — the live watcher at HEAD
+  remains pid 2875 on current code;
+  re-verify every session (B44+B55+B58+B59).
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
   `generated_at:2026-12-12T10:36:18Z`, `ok:true`,
@@ -561,8 +655,9 @@ re-verified mechanically THIS session.
    handoff/AGENTS.md/EVAL-190-audit-only. Anything else is cleared ONLY
    by finishing steps 1-6 + a new proof-recording commit.
    Stdlib-only fast check FIRST, every session
-   (B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55;
-   B55 also prints `venv_ok`/`venv_dir_present`):
+   (B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59;
+   B55 also prints `venv_ok`/`venv_dir_present`, B58 also prints
+   `eval190_ok`/`eval190`, B59 also prints watcher `code_stale`):
    `python3 scripts/session_heavy_work.py` (no flags) prints
    proofs vs baselines + `head` (incl. B45 `proof_commit` +
    `atop_proof_files`/`atop_proof_only_allowlisted`, B46
@@ -570,14 +665,16 @@ re-verified mechanically THIS session.
    `session_state` + `next_action`
    + watcher status + `gate189` + `watcher_ok`/
    `gate189_ok_to_stop` + B46 `proof_age_seconds`/
-   `proofs_too_stale`. Stop ONLY on rc0 with both booleans true
-   and `proofs_too_stale:false`: `COMPLETED_AT_HEAD` rc0 =
+   `proofs_too_stale` + B58 `eval190_ok`. Stop ONLY on rc0 with both booleans true
+   and `proofs_too_stale:false` and `eval190_ok:true` and
+   watcher `code_stale` not true: `COMPLETED_AT_HEAD` rc0 =
    nothing to rerun (identical proven tree, proofs <=24 h old):
    go to step 6 verification (quote gate/watcher from THIS
    output) and stop, no commit. rc1 — `STALE_OR_DIRTY`, OR
    `COMPLETED_AT_HEAD`/`FRESH_PROOFS` with a dead watcher, a
-   `DUE`/not-ok gate (B44), or proofs >24 h old / dirty code
-   anywhere outside the proof JSONs (B47) — = follow `next_action` THIS session:
+   `DUE`/not-ok gate (B44), proofs >24 h old / dirty code
+   anywhere outside the proof JSONs (B47), a dead EVAL-190
+   audit (B58), or a stale-code watcher (B59) — = follow `next_action` THIS session:
    full wrapper once (step 1, restarts a dead watcher) or the
    post-window seal path; never stop on rc1.
    `FRESH_PROOFS` rc0 = this tree's proofs already newer than
@@ -635,8 +732,8 @@ re-verified mechanically THIS session.
    wrapper; its payload `generated_at` is the proof timestamp.)
 6. EVAL-189 Stage-2 progression (THE deliverable until terminal seal):
    - Pre-window (now < `2026-12-14T10:57:14Z`): wrapper step 1
-     (or B44/B45/B46/B47/B48/B49/B50+B51+B52+B53 fast rc0, which mechanically re-verifies
-     watcher+gate+proof-age+whole-tree-clean this session) already carries the
+    (or B44/B45/B46/B47/B48/B49/B50+B51+B52+B53+B58+B59 fast rc0, which mechanically re-verifies
+    watcher+gate+proof-age+whole-tree-clean+EVAL-190+watcher-code this session) already carries the
      deliverable — gate189
      `WAIT_CAPTURE`(10), runner green `written:null`,
      watcher189 `alive:true`, EVAL-190 Stage-0 audit standing
@@ -707,7 +804,7 @@ JSON/MD + this handoff + the wrapper (incl. its auto-bumped
 script/tests/JSON/MD + any stage artifact as ONE
 `proof-recording:` commit (subject must carry the three fresh
 proof timestamps + step-6 result +
-B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53+B54/EVAL-190 tags
+B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53+B54+B58+B59/EVAL-190 tags
 when present), push `origin/main`, verify HEAD == origin/main,
 then STOP. Never bare/diagnostics-only/handoff-only commits
 (do not repeat the handoff-only bump pattern; a B45-allowlisted
@@ -747,13 +844,13 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-13T10:47:37Z`): pooled unconditional −26.984338 /
+`2026-12-13T13:43:16Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
 Binding anti-avoidance for this campaign (explicit directions
 ARE present, so no substitute campaign may be invented):
-pre-Dec-14, wrapper-green or B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55
+pre-Dec-14, wrapper-green or B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59
 fast rc0 plus a live watcher IS the step-6 deliverable and a
 fast rc1 must be cleared in-session; at/after
 `2026-12-14T10:57:14Z` the watcher/gate forced path (block-wait,
@@ -835,16 +932,20 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`.
   Current watcher state ONLY (B57 prune; per-session history
-  in the B44-B56 bullets above + git): ONE PRIMARY-path
+  in the B44-B59 bullets above + git): ONE PRIMARY-path
   persistent watcher pid 2875, `watcher_start`
   `2026-12-13T10:15:18Z` (revived PRIMARY-path after a DEAD
   fast check `2026-12-13T10:13:48Z`; `.venv-deps` rebuilt
   under it by the green `2026-12-13T10:50:18Z` run, B55 — not
   restarted).
-  Verified alive this session fast rc0
-  `2026-12-13T13:07:01Z`: heartbeat `working`
-  `2026-12-13T13:05:18Z` age ~103 s, `sleeping`
-  `seconds_remaining` -> wake `2026-12-14T10:57:14Z`,
-  gate189 `WAIT_CAPTURE` rc10, `venv_ok:true`. Re-verify every
+  Verified alive this session (fast `2026-12-13T13:17:22Z` +
+  green wrapper `2026-12-13T13:45:58Z`): heartbeat `working`
+  `2026-12-13T13:45:18Z`, `code_stale:false`
+  (process_start_epoch 1797156918.5 > script_commit_epoch
+  1797132350, B59), `sleeping` -> wake
+  `2026-12-14T10:57:14Z`,
+  gate189 `WAIT_CAPTURE` rc10, `venv_ok:true`,
+  `eval190_ok:true` (B58). Re-verify every
   session: B44 rc1 if dead (revive PRIMARY-path persistent,
-  never a second copy), B50 never-duplicate if busy.
+  never a second copy), B50 never-duplicate if busy, B59
+  rc1 if `code_stale:true` (full wrapper replaces it).
