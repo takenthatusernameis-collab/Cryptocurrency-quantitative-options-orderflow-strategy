@@ -1,11 +1,59 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T04:23:55Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T04:30:02Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
 REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
+
+TL;DR (read this first, detail below is binding):
+- This session (`2026-12-13T04:30:02Z` prompt; fast check rc0):
+  `COMPLETED_AT_HEAD` rc0, `overall_ok:true`, `watcher_ok:true`,
+  `gate189_ok_to_stop:true`, `proofs_too_stale:false` (proofs at
+  baseline `2026-12-13T03:55:37Z`, age ~2.2 ks at check, <=24 h [B46];
+  HEAD `05070093…` B45 handoff-only auto-checkpoint == origin/main,
+  clean whole tree [B47], atop allowlist-only
+  `research_state/durable_handoff.md` atop last proof-recording commit
+  `99777415…` (`subject_proof_recording:false`, B45 allowlist-only;
+  nothing executable changed this session), watcher pid 13240 alive
+  (heartbeat `sleeping` `2026-12-13T04:32:12Z`, single /proc argv
+  match, B50 no-duplicate guard), gate189 `WAIT_CAPTURE` rc10
+  (pre-window; now < `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost
+  audit PASS standing at HEAD (`2026-12-12T10:36:18Z`). This initial
+  message SUPERSEDES the `2026-12-13T04:23:55Z` initial task message
+  (`2026-12-13T04:15:22Z` prompt / `2026-12-13T04:19:11Z` fast check):
+  that session's intermediate state is now landed history — do not act
+  on those values. No code edited this session, no full rerun required
+  (fast rc0). Explicit directions are present (not absent), so the
+  next-focus campaign below (EVAL-189 Stage-2 -> contingent EVAL-190)
+  stands unchanged — do not invent a substitute campaign.
+- FIRST, seconds only: `python3 scripts/session_heavy_work.py`
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53). Stop ONLY
+  on rc0 + `overall_ok:true` + `watcher_ok:true` +
+  `gate189_ok_to_stop:true` + `proofs_too_stale:false`: then verify
+  step 6 (watcher/gate/EVAL-190 standing at HEAD, quote verbatim from
+  THIS output) and stop, committing nothing. rc1 (`STALE_OR_DIRTY`,
+  dead watcher, `DUE`/not-ok gate [B44], proofs >24 h / dirty code
+  anywhere outside proof JSONs [B46/B47]) — follow `next_action` this
+  session: full wrapper ONCE
+  `python3 scripts/session_heavy_work.py --execute --with-driver
+  --with-runner --restart-watcher-if-dead --bump-baselines`
+  (bash timeout=1800000), require rc0 + `overall_ok:true`, then commit
+  once (`proof-recording:`, push origin/main, HEAD==origin/main). Never
+  hand-chain steps 0-6; never rerun green `--execute` in-session [B50].
+- Step 6 deliverable (pre-window, now < Dec-14): wrapper-green/fast-rc0
+  + live watcher + EVAL-190 standing IS the deliverable. No manual
+  acquisition before Dec-14; no tuning; no substitute work to look busy.
+  At/after `2026-12-14T10:57:14Z`: block-wait the watcher, then
+  `python3 scripts/eval189_phaseb_gate.py --capture-dir
+  data/raw/eval189capN --execute`; terminal `SEALED`(0) activates
+  contingent EVAL-190 same commit; `BLOCKED_RECORDED`(1) retry fresh
+  dir.
+
+---
+
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T04:23:55Z (SUPERSEDED by 2026-12-13T04:30:02Z — landed history; do not act)
 
 TL;DR (read this first, detail below is binding):
 - This session (`2026-12-13T04:15:22Z` prompt; fast check
