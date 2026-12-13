@@ -122,8 +122,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T03:55:37Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T03:55:37Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T04:58:40Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T04:58:40Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -588,6 +588,24 @@ def _head_dirty_code(head: Dict[str, Any]) -> bool:
     return head.get("dirty") is True
 
 
+def _head_known_clean(head: Dict[str, Any]) -> bool:
+    # B54: an unavailable/unknown head is NOT clean code. The
+    # FRESH_PROOFS branch previously passed `not _head_dirty_code(head)`
+    # for {"available": False} / {} (no dirty keys at all), i.e. unknown
+    # dirty state fast-stopped rc0 -- unlike COMPLETED_AT_HEAD, which
+    # already required available is True. Clean must be KNOWN: head
+    # available and dirty_code explicitly False (legacy heads without
+    # dirty_code: available plus dirty is False). Uncommitted proof
+    # JSONs alone (dirty_code False, dirty True) still count clean.
+    if head.get("available") is not True:
+        return False
+    if head.get("dirty_code") is True:
+        return False
+    if head.get("dirty_code") is False:
+        return True
+    return head.get("dirty") is False
+
+
 def proofs_age_seconds(proofs: Dict[str, Any],
                        now: Optional[datetime] = None) -> Optional[float]:
     driver_ts = parse_iso((proofs.get("driver") or {}).get("updated_at"))
@@ -617,7 +635,7 @@ def classify_fast_state(proofs: Dict[str, Any],
     # Fresh proofs only count when code is clean vs HEAD (the proof
     # JSONs themselves may still be uncommitted) and proofs are fresh.
     if proofs.get("ok") is True and not too_stale \
-            and not _head_dirty_code(head):
+            and _head_known_clean(head):
         return "FRESH_PROOFS", True
     driver = proofs.get("driver") or {}
     audit = proofs.get("audit") or {}

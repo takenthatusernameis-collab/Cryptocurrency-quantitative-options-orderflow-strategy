@@ -264,6 +264,26 @@ def test_classify_fast_state_b46_dirty_code_age_and_tests_path(
     assert heavy.classify_fast_state(
         fresh, _head(dirty_proofs=True, dirty=True),
         now=_NOW_FIXTURE) == ("FRESH_PROOFS", True)
+    # B54: unknown head is not clean -- an unavailable/empty head or
+    # one with no dirty keys must never FRESH-stop (pre-fix probed
+    # FRESH_PROOFS True for {"available": False} and {}).
+    assert heavy.classify_fast_state(
+        fresh, {"available": False}, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, {}, now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, {"available": True}, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, {"available": True, "dirty_code": True},
+        now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
+    # Legacy head shape (dirty only, no dirty_code) stays clean-known.
+    assert heavy.classify_fast_state(
+        fresh, {"available": True, "dirty": False},
+        now=_NOW_FIXTURE) == ("FRESH_PROOFS", True)
+    assert heavy._head_known_clean(_head()) is True
+    assert heavy._head_known_clean({"available": False}) is False
     # B46: proofs older than 24 h (or future-dated) expire both states.
     later = _NOW_FIXTURE + timedelta(hours=25)
     assert heavy.classify_fast_state(
