@@ -89,6 +89,16 @@ while any watcher argv matches in /proc (``should_restart_watcher``);
 green, silently skipping the step-6 runner / baseline bump / watcher
 restart -- ``main()`` now refuses any ``--execute`` missing a canonical
 flag (``NONCANONICAL_EXECUTE`` rc1, nothing runs).
+B52 closes a demonstrated bypass in the B48 baseline-only diff check:
+``BASELINE_ASSIGN_RE`` was a prefix match, so a +/- line such as
+``DEFAULT_DRIVER_NOT_BEFORE = __import__("os").system(...)`` (arbitrary
+RHS expression, evaluated at import) or ``... = "2026-...Z"; <code>``
+(semicolon suffix) passed as "baseline-only" and smuggled executable
+code into the proven tree under a B48 checkpointed-run fast-ok; and the
+``+++``/``---`` header skip also swallowed added content lines whose
+own text starts with ``++``/``--``. The check now requires a FULL-line
+quoted-timestamp assignment (the exact form ``bump_baselines`` writes)
+and only skips real ``--- a/`` / ``+++ b/`` diff headers.
 """
 
 from __future__ import annotations
@@ -112,8 +122,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T03:13:20Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T03:13:20Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T03:55:37Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T03:55:37Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -549,15 +559,21 @@ WRAPPER_SCRIPT_REL = "scripts/session_heavy_work.py"
 ATOP_CHECKPOINT_ALLOWED = (
     ATOP_PROOF_ALLOWLIST | set(HEAD_PROOF_PATHS) | {WRAPPER_SCRIPT_REL})
 BASELINE_ASSIGN_RE = re.compile(
-    r"^DEFAULT_(?:DRIVER|AUDIT)_NOT_BEFORE\s*=")
+    r'^DEFAULT_(?:DRIVER|AUDIT)_NOT_BEFORE\s*=\s*'
+    r'"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"\s*$')
+DIFF_HEADER_RE = re.compile(r"^(?:---|\+\+\+) (?:a/|b/|/dev/null)")
 
 
 def _baseline_only_script_diff(diff_text: str) -> bool:
-    # B48: True iff the diff changes at least one line and every
-    # +/- content line is a DEFAULT_*_NOT_BEFORE assignment.
+    # B48/B52: True iff the diff changes at least one line and every
+    # +/- content line is EXACTLY a quoted-timestamp
+    # DEFAULT_*_NOT_BEFORE assignment (full-line match: an arbitrary
+    # RHS expression or a `; <code>` suffix must never pass, and only
+    # real --- a/ / +++ b/ headers are skipped, never added content
+    # lines that themselves start with ++/--).
     matched = 0
     for line in diff_text.splitlines():
-        if line.startswith(("+++", "---")):
+        if DIFF_HEADER_RE.match(line):
             continue
         if line[:1] in "+-" and len(line) > 1:
             if not BASELINE_ASSIGN_RE.match(line[1:].strip()):

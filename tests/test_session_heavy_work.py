@@ -398,6 +398,24 @@ def test_head_proof_state_fake_git():
     assert heavy._baseline_only_script_diff(bump_diff) is True
     assert heavy._baseline_only_script_diff(code_diff) is False
     assert heavy._baseline_only_script_diff("") is False
+    # B52: prefix-only matches must never pass as baseline-only -- an
+    # arbitrary RHS expression (evaluated at import), a `; <code>`
+    # suffix, or added content starting with ++ (diff line +++/header
+    # lookalike) all smuggle executable code into the proven tree.
+    rhs_diff = bump_diff + \
+        '+DEFAULT_DRIVER_NOT_BEFORE = __import__("os").system("x")\n'
+    assert heavy._baseline_only_script_diff(rhs_diff) is False
+    semi_diff = bump_diff + \
+        '+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-12T13:30:23Z"; import os\n'
+    assert heavy._baseline_only_script_diff(semi_diff) is False
+    smuggled_diff = bump_diff + '+++__import__("os").system("x")\n'
+    assert heavy._baseline_only_script_diff(smuggled_diff) is False
+    ckpt_rhs = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files, script_diff=rhs_diff))
+    assert ckpt_rhs["atop_proof_checkpointed_run"] is False
+    ckpt_smuggled = heavy.head_proof_state(runner=make_runner(
+        dirty=False, atop_files=ckpt_files, script_diff=smuggled_diff))
+    assert ckpt_smuggled["atop_proof_checkpointed_run"] is False
 
 
 def test_gate189_ok_to_stop_matrix():
