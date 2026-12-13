@@ -125,6 +125,23 @@ watcher can never fast-stop, and the full wrapper replaces it --
 SIGTERM to the argv-verified pid only, never while its heartbeat is
 stale (busy acquiring; B50 no-duplicate rule still wins), then exactly
 one fresh watcher on current code.
+B62 (2026-12-13): a terminal SEALED gate189 was itself a fast-stop
+with no successor probe -- ``classify_fast_stop(True, False, 0,
+{"phase": "SEALED"})`` probed True pre-fix and no EVAL-190 Stage-1
+check existed at all, while the watcher seals UNATTENDED at the
+Dec-14 wake. The first post-seal session would therefore
+``COMPLETED_AT_HEAD`` rc0-stop on SEALED although the contingent
+EVAL-190 Stage-1 (build ONLY after the seal; handoff) had no
+artifact and no mechanical trigger -- and every later session
+could repeat the same stop, stalling the campaign after its
+verdict. Fix, mirroring B55/B58 exactly: ``_eval190_stage1_status``
+requires a parseable ``research_state/
+EVAL_190_STAGE1_PREREGISTRATION_*.json`` iff gate189 is SEALED
+(pre-seal it is not required -- building it early is prohibited);
+fast ``main()`` passes ``eval190_stage1_ok``, explicit False voids
+both fast-ok branches, and ``next_action`` names the Stage-1 build
+(branch on the sealed EVAL-189 verdict per the handoff) plus the
+one full wrapper. Legacy classifier callers unchanged.
 """
 
 from __future__ import annotations
@@ -149,6 +166,10 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL190_JSON = ROOT / "research_state" / "EVAL_190_SEALED_COST_AUDIT.json"
+# B62: contingent EVAL-190 Stage-1 preregistration, buildable only
+# after the EVAL-189 terminal seal (handoff); required before any
+# post-SEAL fast stop.
+EVAL190_STAGE1_GLOB = "EVAL_190_STAGE1_PREREGISTRATION_*.json"
 WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 # B60: the watcher imports scripts.eval189_phaseb_gate in-process at
 # startup (acquisition_command / detect_seal / capture_inventory /
@@ -156,8 +177,8 @@ WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 # module), so its commit epoch is part of the watcher's code too.
 GATE189_SCRIPT_REL = "scripts/eval189_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T14:24:31Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T14:24:31Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T15:42:53Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T15:42:53Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -483,6 +504,39 @@ def _eval190_audit_ok(path: Optional[Path] = None) -> bool:
     return bool(_eval190_audit_status(path)["ok"])
 
 
+def _eval190_stage1_status(
+        gate_phase: Any,
+        state_dir: Optional[Path] = None) -> Dict[str, Any]:
+    # B62: once EVAL-189 terminally SEALED, the contingent EVAL-190
+    # Stage-1 preregistration is the step-6 deliverable -- a SEALED
+    # gate alone can never fast-stop (the watcher seals unattended,
+    # so without this probe the next session stops rc0 and the
+    # successor campaign never triggers). Pre-seal the artifact is
+    # NOT required (building Stage-1 before the seal is prohibited
+    # peeking/building). ok requires >=1 parseable JSON object
+    # matching the preregistration glob; schema beyond that belongs
+    # to the Stage-1 builder, unknown here by construction.
+    target_dir = Path(state_dir) if state_dir is not None \
+        else ROOT / "research_state"
+    if gate_phase != "SEALED":
+        return {"ok": True, "required": False, "artifacts": [],
+                "gate_phase": gate_phase}
+    artifacts: List[str] = []
+    try:
+        candidates = sorted(target_dir.glob(EVAL190_STAGE1_GLOB))
+    except OSError:
+        candidates = []
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(payload, dict):
+            artifacts.append(candidate.name)
+    return {"ok": bool(artifacts), "required": True,
+            "artifacts": artifacts, "gate_phase": gate_phase}
+
+
 def watcher_status(*, log_path: Path = WATCHER_LOG,
                    now: Optional[datetime] = None,
                    proc_root: Path = Path("/proc")) -> Dict[str, Any]:
@@ -801,7 +855,8 @@ def classify_fast_state(proofs: Dict[str, Any],
                         head: Dict[str, Any],
                         now: Optional[datetime] = None,
                         venv_ok: Optional[bool] = None,
-                        eval190_ok: Optional[bool] = None) -> Any:
+                        eval190_ok: Optional[bool] = None,
+                        eval190_stage1_ok: Optional[bool] = None) -> Any:
     # B58: proven proofs are worthless as a step-6 deliverable if the
     # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
     # or no longer PASS -- an explicit eval190_ok=False from the fast
@@ -813,6 +868,12 @@ def classify_fast_state(proofs: Dict[str, Any],
     # on import when it wakes to acquire. An explicit venv_ok=False
     # from the fast entry point can never fast-stop; legacy callers
     # that pass nothing keep tree-identity semantics (like B46 now).
+    # B62: a SEALED gate189 without the contingent EVAL-190 Stage-1
+    # preregistration is not a stop state -- explicit False from the
+    # fast entry point voids both branches; legacy callers that pass
+    # nothing keep tree-identity semantics (like B55/B58).
+    if eval190_stage1_ok is False:
+        return "STALE_OR_DIRTY", False
     if eval190_ok is False:
         return "STALE_OR_DIRTY", False
     if venv_ok is False:
@@ -1103,13 +1164,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         checked_now = datetime.now(timezone.utc)
         venv_ok = _venv_import_ok()
         eval190 = _eval190_audit_status()
-        state, fast_ok = classify_fast_state(
-            proofs, head, now=checked_now, venv_ok=venv_ok,
-            eval190_ok=bool(eval190["ok"]))
-        proof_age = proofs_age_seconds(proofs, now=checked_now)
-        proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
+        # B62: watcher/gate first -- the Stage-1 requirement depends
+        # on the gate phase (required iff SEALED, prohibited before).
         watcher = watcher_status()
         gate = fast_gate189_status()
+        stage1 = _eval190_stage1_status(gate.get("phase"))
+        state, fast_ok = classify_fast_state(
+            proofs, head, now=checked_now, venv_ok=venv_ok,
+            eval190_ok=bool(eval190["ok"]),
+            eval190_stage1_ok=bool(stage1["ok"]))
+        proof_age = proofs_age_seconds(proofs, now=checked_now)
+        proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         stop_ok = classify_fast_stop(
             fast_ok, bool(watcher.get("alive")),
             gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
@@ -1151,6 +1216,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(bash timeout=1800000); a handoff-only checkpoint "
                 "chain can never skip the heavy run past 24 h"
                 % (proof_age, COMPLETED_MAX_PROOF_AGE_SECONDS))
+        elif not fast_ok and not stage1["ok"]:
+            next_action = (
+                "EVAL-189 terminally SEALED but the contingent "
+                "EVAL-190 Stage-1 preregistration is missing (B62): "
+                "SEALED alone can never fast-stop -- build EVAL-190 "
+                "Stage-1 NOW per research_state/durable_handoff.md "
+                "(branch on the sealed EVAL-189 verdict in its "
+                "COMBINED artifact: GO -> fresh-window replication "
+                "preregistration of the frozen EVAL-189 config; "
+                "NO-GO -> exactly one cost-structure form targeting "
+                "the largest measured loss component in the EVAL-189 "
+                "seal + standing EVAL-190 Stage-0 audit), write "
+                "research_state/EVAL_190_STAGE1_PREREGISTRATION_"
+                "<UTC>.json, then run the full wrapper once: "
+                "python3 scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), and land it in the "
+                "proof-recording commit; never stop on SEALED + "
+                "proven proofs with no Stage-1 artifact")
         elif not fast_ok:
             next_action = (
                 "run the full wrapper once: python3 "
@@ -1229,6 +1314,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "venv_dir_present": VENV_DIR.is_dir(),
             "eval190_ok": bool(eval190["ok"]),
             "eval190": eval190,
+            "eval190_stage1_ok": bool(stage1["ok"]),
+            "eval190_stage1": stage1,
             "head": head,
             "session_state": state,
             "watcher_ok": bool(

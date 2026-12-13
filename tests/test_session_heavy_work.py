@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59/B62)."""
 
 from __future__ import annotations
 
@@ -595,6 +595,57 @@ def test_eval190_audit_ok_probe(tmp_path):
         good.write_text(json.dumps(broken))
         assert heavy._eval190_audit_ok(good) is False
     assert heavy._eval190_audit_ok(tmp_path / "absent.json") is False
+
+
+def test_classify_fast_state_b62_sealed_without_stage1_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B62: gate SEALED with no EVAL-190 Stage-1 preregistration yet
+    # (explicit eval190_stage1_ok=False, as fast main() passes it
+    # post-SEAL) voids BOTH fast-ok branches -- pre-fix a SEALED
+    # gate fast-stopped with no successor probe at all, so the
+    # unattended watcher seal would stop every later session rc0.
+    # True preserves both; legacy callers passing nothing keep
+    # tree-identity semantics.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_stage1_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_stage1_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_stage1_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_stage1_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_eval190_stage1_probe_b62(tmp_path):
+    # Pre-seal: not required (building Stage-1 early is prohibited).
+    assert heavy._eval190_stage1_status("WAIT_CAPTURE", tmp_path) == {
+        "ok": True, "required": False, "artifacts": [],
+        "gate_phase": "WAIT_CAPTURE"}
+    assert heavy._eval190_stage1_status(None, tmp_path)["ok"] is True
+    # SEALED with no preregistration: not ok to stop.
+    sealed = heavy._eval190_stage1_status("SEALED", tmp_path)
+    assert sealed["ok"] is False and sealed["required"] is True
+    # Corrupt / non-object preregistration files do not count.
+    bad = tmp_path / "EVAL_190_STAGE1_PREREGISTRATION_20261214T000000Z.json"
+    bad.write_text("not json")
+    assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
+    bad.write_text(json.dumps(["not", "an", "object"]))
+    assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
+    # A parseable preregistration object satisfies the probe.
+    bad.write_text(json.dumps({"generated_at": "2026-12-14T12:00:00Z"}))
+    sealed = heavy._eval190_stage1_status("SEALED", tmp_path)
+    assert sealed["ok"] is True
+    assert sealed["artifacts"] == [bad.name]
 
 
 def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
