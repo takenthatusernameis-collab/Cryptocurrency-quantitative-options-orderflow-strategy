@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T00:32:16Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T01:14:20Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -515,7 +515,7 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
    `2026-12-12T08:06:28Z`, pid 3468), found DEAD again
    Dec-12T23:28Z and revived persistent this session
    (`watcher_start` `2026-12-12T23:37:19Z`, alive
-   `2026-12-13T00:17:19Z`, pid 2918 — re-verify every session,
+   `2026-12-13T01:12:19Z`, pid 2918 — re-verify every session,
    B44 rc1 if dead).
 - EVAL-190 Stage-0 non-verdict cost audit PASS
   (`2026-12-12T10:36:18Z`; largest measured component
