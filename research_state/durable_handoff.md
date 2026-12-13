@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T11:02:56Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T11:52:45Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,43 +8,36 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- This session (`2026-12-13T11:02:56Z` prompt): session-start
-  fast check `2026-12-13T11:09:07Z` rc0 `COMPLETED_AT_HEAD`,
+- This session: session-start fast check
+  `2026-12-13T11:47:28Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
   `gate189_ok_to_stop:true`, `proofs_too_stale:false`,
   `venv_ok:true` (B55; `venv_dir_present:true`), proofs at
   baseline driver `2026-12-13T10:47:23Z` / audit
-  `2026-12-13T10:47:24Z`, age 1304.1 s <=24 h [B46]; HEAD
-  `080d6c4fe86b…` is itself the last proof-recording commit
-  (`subject_proof_recording:true`, `atop_proof_files:[]`, clean
-  whole tree [B47], `dirty_code_paths:[]`); watcher pid 2875
-  alive (heartbeat `sleeping` `2026-12-13T11:05:18Z`, age
-  229.4 s, /proc argv `scripts/eval189_scheduled_stage2.py`),
+  `2026-12-13T10:47:24Z`, age 3604.6 s <=24 h [B46]; HEAD
+  `0583ec513` is a B45-allowlisted checkpoint atop proof
+  `080d6c4fe86b…` (`atop_proof_files:["AGENTS.md",
+  "research_state/durable_handoff.md"]`,
+  `atop_proof_only_allowlisted:true`); watcher pid 2875
+  alive (heartbeat `working` `2026-12-13T11:45:18Z`, age
+  129.9 s, /proc argv `scripts/eval189_scheduled_stage2.py`);
   gate189 `WAIT_CAPTURE` rc10 (pre-window; now <
   `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
   standing at HEAD (`2026-12-12T10:36:18Z`,
-  `largest_measured_loss_component:`
-  `residual_inventory_adverse_selection_pnl_e188`).
-- This session changed NO executable code and weakened no rc1
-  trigger. Bottleneck audit probed two suspected traps and
-  dissolved both with evidence: (1) watcher/gate import before
-  `.venv-deps` joins `sys.path` — gate top-level imports are
-  stdlib-only, replay loads lazily (`env -u PYTHONPATH` import
-  of both modules ok this session), subprocesses use
-  `_child_env()`; (2) watcher heartbeat dirtying the B47
-  whole-tree scan — `EVAL_189_WATCHER_LOG.jsonl` is gitignored
-  (`.gitignore:76`), tree stayed clean across the `11:10:18Z`
-  heartbeat. Real bottleneck found = B56 (prose, below):
-  `AGENTS.md` (injected into every session) had drifted stale
-  vs this handoff — ladder stopped at B50, stop-conditions
-  omitted B55 `venv_ok:true`, the HEAD rule omitted B45/B48
-  atop exceptions, and a manual venv-rebuild instruction
-  contradicted the wrapper auto-rebuild — taxing every session
-  that reads it first. Fixed prose-only in both files
-  (B45-allowlisted paths atop proof `080d6c4f…`; executable
-  tree identical to the proven tree). Explicit directions ARE
-  present (EVAL-189 Stage-2 -> contingent EVAL-190, below), so
-  no substitute campaign invented.
+  `largest_measured_loss_component:
+  residual_inventory_adverse_selection_pnl_e188`).
+- This session changed NO executable code and weakened no
+  rc1 trigger. Bottleneck audit removed two more waits:
+  (1) `AGENTS.md` still carried a manual venv-rebuild
+  instruction in its step-0 venv text (contradicting the
+  wrapper auto-rebuild, B1/B55) — fixed prose-only;
+  (2) the top initial task message had grown into a
+  ~270-line stack of stacked TL;DRs (B55
+  bottleneck #2) — replaced by this concise message;
+  superseded messages now archive one line each (full
+  text in git). Explicit directions ARE present (EVAL-189
+  Stage-2 -> contingent EVAL-190, below), so no substitute
+  campaign invented.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56).
   Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
@@ -74,18 +67,20 @@ TL;DR (read this first, detail below is binding):
   --capture-dir data/raw/eval189capN --execute`; terminal
   `SEALED`(0) activates contingent EVAL-190 same commit;
   `BLOCKED_RECORDED`(1) retry fresh dir.
-- Superseded initial messages (landed history; full text in git):
-  `2026-12-13T10:26:15Z` (B55 session: venv-blind fast rc0 fixed
-  mechanically, full run `2026-12-13T10:50:18Z` rebuilt the venv
-  under live pid 2875, proofs `2026-12-13T10:47:23Z` /
-  `2026-12-13T10:47:24Z` committed at HEAD `080d6c4f…`),
-  `2026-12-13T10:23:46Z` (no-change fast rc0, watcher pid 13240
-  values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
-  `2026-12-13T04:37:30Z` (B54 session), `2026-12-13T04:30:02Z`,
-  `2026-12-13T04:23:55Z`. This block replaces their verbatim
-  repeats (B55 bottleneck #2: handoff bloat — identical TL;DRs
-  stacked ~270 lines deep made the current values unscannable;
-  one archive line per superseded session from now on).
+- Superseded initial messages (one archive line per
+  session; full text in git):
+  `2026-12-13T11:02:56Z` (replaced this pass by this
+  concise message; full text in git),
+  `2026-12-13T10:26:15Z` (B55 session: venv-blind fast
+  rc0 fixed mechanically, full run `2026-12-13T10:50:18Z`
+  rebuilt the venv under live pid 2875, proofs
+  `2026-12-13T10:47:23Z` / `2026-12-13T10:47:24Z`
+  committed at HEAD `080d6c4f…`),
+  `2026-12-13T10:23:46Z` (no-change fast rc0, watcher pid
+  13240 values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
+  `2026-12-13T04:37:30Z` (B54 session),
+  `2026-12-13T04:30:02Z`, `2026-12-13T04:23:55Z`. One
+  archive line per superseded session from now on.
 
 ---
 
@@ -96,14 +91,16 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
   this handoff: its ladder stopped at B50, its `COMPLETED_AT_HEAD`
   stop-conditions omitted B55's `venv_ok:true`, its HEAD rule
   demanded the proof-recording commit with no B45/B48 atop
-  exception, and its step-0 text still prescribed a manual
-  pip rebuild of `.venv-deps` that the wrapper auto-rebuilds
-  (B1/B55). A next agent following the injected file alone
+  exception, and its step-0 venv text still prescribed a
+  manual pip rebuild of `.venv-deps` (the trailing
+  `rebuild it (step 0) before step 1 if absent` sentence)
+  that the wrapper auto-rebuilds (B1/B55). A next agent
+  following the injected file alone
   could stop on a quote missing the venv field, misread a
   legitimate B45/B48 atop checkpoint as wrong-HEAD and rerun
   redundant heavy work, or hand-bootstrap a venv the wrapper
   rebuilds mechanically. Fix, prose-only (no code change, no
-  rc1 trigger weakened): all four spots synced to the handoff
+  rc1 trigger weakened): all five spots synced to the handoff
   ladder B43..B55+B56 with `venv_ok:true` in the stop list;
   both files are B45-allowlisted atop proof `080d6c4f…`, so
   executable code remains identical to the proven tree. Two
