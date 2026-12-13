@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import scripts.eval189_phaseb_gate as gate
@@ -143,3 +145,50 @@ def test_run_watcher_attempts_exhausted(tmp_path, monkeypatch):
     # watcher walks attempts 1..2 then returns 1 instead of hanging.
     assert watcher.run_watcher(max_attempts=2, no_wait=True,
                                log_path=tmp_path / "log.jsonl") == 1
+
+
+def test_heartbeat_loop_emits_working_until_stopped(tmp_path):
+    # B50: the daemon thread beats `working` while the main thread is
+    # blocked, and stops promptly when the event is set.
+    log_path = tmp_path / "log.jsonl"
+    stop = threading.Event()
+    beat = threading.Thread(target=watcher._heartbeat_loop,
+                            args=(stop, 0.02, log_path), daemon=True)
+    beat.start()
+    time.sleep(0.09)
+    stop.set()
+    beat.join(timeout=2)
+    assert not beat.is_alive()
+    events = [json.loads(line)["event"]
+              for line in log_path.read_text().splitlines() if line.strip()]
+    assert events and all(event == "working" for event in events)
+
+
+def test_run_watcher_heartbeats_during_slow_acquisition(tmp_path, monkeypatch):
+    # B50 regression: a slow acquisition subprocess must not let the
+    # heartbeat go stale (the wrapper's 600 s freshness check read a
+    # live watcher as dead and spawned a duplicate).
+    state = {"present": False, "sealed": False}
+    monkeypatch.setattr(watcher.gate, "detect_seal",
+                        lambda **kw: _seal_state(sealed=state["sealed"]))
+    monkeypatch.setattr(watcher.gate, "capture_inventory",
+                        lambda d: {"present": state["present"], "btc": [], "eth": []})
+    monkeypatch.setattr(watcher, "dir_started", lambda d: False)
+
+    def fake_run(cmd):
+        joined = " ".join(str(c) for c in cmd)
+        if "eval60_acquire_three_way" in joined:
+            time.sleep(0.25)
+            state["present"] = True
+            return 0
+        state["sealed"] = True
+        return 0
+
+    monkeypatch.setattr(watcher, "_run_cmd", fake_run)
+    log_path = tmp_path / "log.jsonl"
+    assert watcher.run_watcher(no_wait=True, log_path=log_path,
+                               heartbeat_interval_seconds=0.05) == 0
+    events = [json.loads(line)["event"]
+              for line in log_path.read_text().splitlines() if line.strip()]
+    assert "working" in events
+    assert events.index("acquire_start") < events.index("working")

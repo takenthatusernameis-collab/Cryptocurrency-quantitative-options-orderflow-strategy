@@ -15,6 +15,12 @@ watcher removes both traps mechanically:
 4. terminal GO/NO-GO -> exit 0; BLOCKED_RECORDED -> next fresh dir
    (``eval189cap2``, ``eval189cap3``, ...); gate FAILED with no new
    artifact -> retry the same dir twice, then move on.
+5. (B50) a daemon heartbeat thread logs ``working`` every
+   SLEEP_CHUNK_SECONDS for the whole run, so heartbeat freshness never
+   expires during the ~50-min acquisition / gate subprocesses (before
+   B50 the watcher logged ``acquire_start`` then blocked silently,
+   looked dead to the wrapper's 600 s freshness check, and the wrapper
+   spawned a DUPLICATE watcher racing the same capture).
 Idempotent: an already-terminal seal exits 0 immediately; a dir that
 already holds a complete BTC+ETH capture skips acquisition; a partial
 dir (interrupted/manual acquisition) is never overwritten -- the next
@@ -34,6 +40,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -118,16 +125,45 @@ def _with_unbuffered(cmd: Sequence[str]) -> List[str]:
     return parts
 
 
+def _heartbeat_loop(stop_event: threading.Event, interval_seconds: float,
+                    log_path: Path) -> None:
+    # B50: keep heartbeat freshness alive while the main thread blocks
+    # in an acquisition/gate subprocess (no timeout there by design).
+    while not stop_event.wait(interval_seconds):
+        log_event(log_path, {"event": "working"})
+
+
 def run_watcher(
     *,
     max_attempts: int = MAX_ATTEMPTS_DEFAULT,
     no_wait: bool = False,
     log_path: Path = LOG_PATH,
+    heartbeat_interval_seconds: float = SLEEP_CHUNK_SECONDS,
 ) -> int:
     sealed = gate.detect_seal()
     if sealed["sealed"]:
         log_event(log_path, {"event": "already_sealed", "artifacts": sealed["artifacts"]})
         return 0
+    stop_event = threading.Event()
+    beat = threading.Thread(
+        target=_heartbeat_loop,
+        args=(stop_event, heartbeat_interval_seconds, log_path),
+        daemon=True)
+    beat.start()
+    try:
+        return _run_watcher_loop(max_attempts=max_attempts, no_wait=no_wait,
+                                 log_path=log_path)
+    finally:
+        stop_event.set()
+        beat.join()
+
+
+def _run_watcher_loop(
+    *,
+    max_attempts: int = MAX_ATTEMPTS_DEFAULT,
+    no_wait: bool = False,
+    log_path: Path = LOG_PATH,
+) -> int:
     earliest = gate.earliest_trailing_window_end()
     log_event(log_path, {"event": "watcher_start", "earliest_trailing_window_end": earliest,
                          "max_attempts": max_attempts, "no_wait": no_wait})

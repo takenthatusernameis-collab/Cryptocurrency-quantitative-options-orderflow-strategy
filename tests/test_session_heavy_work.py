@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50)."""
 
 from __future__ import annotations
 
@@ -448,3 +448,52 @@ def test_fast_gate189_status_parses_subprocess():
 
     broken = heavy.fast_gate189_status(runner=boom_runner)
     assert broken["phase"] is None and broken["ok_to_stop"] is False
+
+
+def test_should_restart_watcher_never_duplicates_live_pid():
+    # B50: a live /proc argv match with a stale heartbeat (watcher busy
+    # in the ~50-min acquisition) must NOT spawn a duplicate watcher.
+    busy = {"alive": False, "process_pid": 2918,
+            "proc_check_available": True}
+    assert heavy.should_restart_watcher(busy, "DUE") is False
+    dead = {"alive": False, "process_pid": None,
+            "proc_check_available": True}
+    assert heavy.should_restart_watcher(dead, "WAIT_CAPTURE") is True
+    # No /proc at all: pid is always None, old restart behaviour kept.
+    no_proc = {"alive": False, "process_pid": None,
+               "proc_check_available": False}
+    assert heavy.should_restart_watcher(no_proc, "DUE") is True
+    alive = {"alive": True, "process_pid": 2918,
+             "proc_check_available": True}
+    assert heavy.should_restart_watcher(alive, "DUE") is False
+    assert heavy.should_restart_watcher(dead, "SEALED") is False
+
+
+def test_canonical_execute_missing_matrix():
+    # B50: only the full canonical flag form may run --execute green.
+    assert heavy.canonical_execute_missing(True, True, True, True) == []
+    assert heavy.canonical_execute_missing(True, False, False, False) == [
+        "--with-runner", "--restart-watcher-if-dead", "--bump-baselines"]
+    assert heavy.canonical_execute_missing(False, False, False, False) == [
+        "--with-driver", "--with-runner", "--restart-watcher-if-dead",
+        "--bump-baselines"]
+
+
+def test_main_partial_execute_refused_before_running(capsys, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        heavy, "run_heavy_session",
+        lambda **kw: calls.append(kw) or {"overall_ok": True})
+    rc = heavy.main(["--execute", "--with-driver"])
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert out["session_state"] == "NONCANONICAL_EXECUTE"
+    assert out["overall_ok"] is False
+    assert out["missing_flags"] == [
+        "--with-runner", "--restart-watcher-if-dead", "--bump-baselines"]
+    assert calls == []
+    # The canonical full form passes through to the heavy session.
+    rc = heavy.main(["--execute", "--with-driver", "--with-runner",
+                     "--restart-watcher-if-dead", "--bump-baselines"])
+    assert rc == 0
+    assert len(calls) == 1

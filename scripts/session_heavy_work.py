@@ -77,6 +77,18 @@ then the tree is the proven tree (executable code identical) and
 script diff, any test/src path atop, or a diagnostics-only change
 outside the allowlist stays ``STALE_OR_DIRTY``. The diagnostics
 jsonl (harness append-only, non-executed) joins the B45 allowlist.
+B50 removes two demonstrated loopholes/bottlenecks: (1) the EVAL-189
+watcher logged ``acquire_start`` then blocked ~50 min in the acquisition
+subprocess with NO heartbeat, so the 600 s freshness check read a LIVE
+watcher pid as dead (:func:`watcher_status` ``alive=False`` with
+``process_pid`` present, probed 2026-12-13) and ``--execute`` spawned a
+duplicate watcher racing the same capture -- the watcher now beats
+``working`` from a daemon thread (B50a) and the wrapper NEVER restarts
+while any watcher argv matches in /proc (``should_restart_watcher``);
+(2) a partial ``--execute`` (e.g. only ``--with-driver``) could exit 0
+green, silently skipping the step-6 runner / baseline bump / watcher
+restart -- ``main()`` now refuses any ``--execute`` missing a canonical
+flag (``NONCANONICAL_EXECUTE`` rc1, nothing runs).
 """
 
 from __future__ import annotations
@@ -100,8 +112,8 @@ WATCHER_LOG = ROOT / "research_state" / "EVAL_189_WATCHER_LOG.jsonl"
 DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T01:40:23Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T01:40:23Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T03:13:20Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T03:13:20Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -305,6 +317,34 @@ def bump_baselines(driver_ts: Any, audit_ts: Any,
         "driver_not_before": updates["DEFAULT_DRIVER_NOT_BEFORE"],
         "audit_not_before": updates["DEFAULT_AUDIT_NOT_BEFORE"],
     }
+
+
+def should_restart_watcher(status: Dict[str, Any], gate_phase: Any) -> bool:
+    # B50: never spawn a second watcher while one is already running.
+    # A stale heartbeat with a live /proc argv match means "busy or
+    # wedged", not "absent" -- report not-ok for a human/next session
+    # instead of duplicating the acquisition. A missing process (or no
+    # /proc at all, where pid is always None) keeps the old restart.
+    if gate_phase == "SEALED" or status.get("alive"):
+        return False
+    return status.get("process_pid") is None
+
+
+CANONICAL_EXECUTE_FLAGS = ("--with-driver", "--with-runner",
+                           "--restart-watcher-if-dead", "--bump-baselines")
+
+
+def canonical_execute_missing(with_driver: bool, with_runner: bool,
+                              restart_watcher_if_dead: bool,
+                              bump_baselines: bool) -> List[str]:
+    # B50: the full flag form is the only green-able --execute. A
+    # partial run (driver but no runner/bump/restart) previously could
+    # exit 0 and skip the step-6 deliverable that is the whole point
+    # of the session; refuse it before running anything.
+    given = {"--with-driver": with_driver, "--with-runner": with_runner,
+             "--restart-watcher-if-dead": restart_watcher_if_dead,
+             "--bump-baselines": bump_baselines}
+    return [flag for flag in CANONICAL_EXECUTE_FLAGS if not given[flag]]
 
 
 def watcher_status(*, log_path: Path = WATCHER_LOG,
@@ -771,15 +811,21 @@ def run_heavy_session(*, with_runner: bool,
 
     status = watcher_status()
     watcher_step: Dict[str, Any] = {"name": "watcher189", **status}
-    if (restart_if_dead and not status["alive"]
-            and gate189["payload"].get("phase") != "SEALED"):
+    gate_phase = gate189["payload"].get("phase")
+    if restart_if_dead and should_restart_watcher(status, gate_phase):
         watcher_step["restart"] = restart_watcher()
         time.sleep(3.0)
         watcher_step["after_restart"] = watcher_status()
         watcher_step["ok"] = bool(watcher_step["after_restart"]["alive"])
     else:
+        if (restart_if_dead and not status["alive"]
+                and status.get("process_pid") is not None
+                and gate_phase != "SEALED"):
+            # B50: live watcher, stale heartbeat -- never duplicate it.
+            watcher_step["restart_skipped"] = (
+                "process_present_heartbeat_stale")
         watcher_step["ok"] = bool(status["alive"]
-                                  or gate189["payload"].get("phase") == "SEALED")
+                                  or gate_phase == "SEALED")
     steps.append(watcher_step)
     oks.append(watcher_step["ok"])
 
@@ -911,6 +957,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(json.dumps(summary, indent=2, default=str))
         return 0 if summary["overall_ok"] else 1
 
+    missing = canonical_execute_missing(
+        args.with_driver, args.with_runner,
+        args.restart_watcher_if_dead, args.bump_baselines)
+    if missing:
+        # B50: refuse partial --execute runs before anything runs; a
+        # driver-only green skipped the runner/bump/restart steps.
+        print(json.dumps({
+            "generated_at": _utc_now_iso(),
+            "overall_ok": False,
+            "session_state": "NONCANONICAL_EXECUTE",
+            "missing_flags": missing,
+            "next_action": "run the canonical full form once: python3 "
+                           "scripts/session_heavy_work.py --execute "
+                           "--with-driver --with-runner "
+                           "--restart-watcher-if-dead --bump-baselines "
+                           "(bash timeout=1800000)",
+        }, indent=2))
+        return 1
     summary = run_heavy_session(
         with_runner=args.with_runner,
         restart_if_dead=args.restart_watcher_if_dead,
