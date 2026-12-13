@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T13:48:18Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T13:55:45Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -77,9 +77,7 @@ TL;DR (read this first, detail below is binding):
   [B46/B47], dead venv [B55], dead EVAL-190 audit [B58],
   stale-code watcher [B59]) — follow `next_action` this
   session: full wrapper ONCE
-  `python3 scripts/session_heavy_work.py --execute
-  --with-driver --with-runner --restart-watcher-if-dead
-  --bump-baselines` (bash timeout=1800000), require rc0 +
+  `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000), require rc0 +
   `overall_ok:true`, then commit once (`proof-recording:`,
   push origin/main, HEAD==origin/main). Never hand-chain
   steps 0-6; never rerun green `--execute` in-session [B50].
@@ -100,9 +98,11 @@ TL;DR (read this first, detail below is binding):
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-13T13:48:18Z` (this message; B58+B59 landed, full
+  `2026-12-13T13:55:45Z` (this message; B58+B59 landed, full
   wrapper green `2026-12-13T13:45:58Z`, watcher pid 2875
-  `code_stale:false`; replaces 13:03:22Z),
+  `code_stale:false`; replaces 13:48:18Z),
+  `2026-12-13T13:48:18Z` (SUPERSEDED by the 13:55:45Z message;
+  full text in git),
   `2026-12-13T13:03:22Z` (SUPERSEDED by the 13:48:18Z message;
   full text in git),
   `2026-12-13T12:55:31Z` (SUPERSEDED by the 13:03:22Z message;
@@ -116,8 +116,7 @@ TL;DR (read this first, detail below is binding):
   mechanically, full run `2026-12-13T10:50:18Z` rebuilt the
   venv under live pid 2875, proofs `2026-12-13T10:47:23Z` /
   `2026-12-13T10:47:24Z` committed at HEAD `080d6c4f…`),
-  `2026-12-13T10:26:15Z` (no-change fast rc0, watcher pid
-  13240 values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
+  `2026-12-13T10:26:15Z` (no-change fast rc0, watcher pid 13240 values stale — pid 2875 tree), `2026-12-13T10:17:03Z`,
   `2026-12-13T10:13:48Z`, `2026-12-13T04:37:30Z` (B54 session),
   `2026-12-13T04:30:02Z`, `2026-12-13T04:23:55Z`. One
   archive line per superseded session from now on.
