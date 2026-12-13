@@ -1,6 +1,64 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T10:17:03Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T10:23:46Z
+
+Charter (repo-name priority): cryptocurrency quantitative options
+surface + options order-flow -> tradeable, net-of-cost alpha on
+REAL public data. Paper-only. Never synthetic. Never weaken the
+EVAL-64 floor.
+
+TL;DR (read this first, detail below is binding):
+- This session (`2026-12-13T10:23:46Z` prompt; session-start fast
+  check `2026-12-13T10:23:46Z` rc0): `COMPLETED_AT_HEAD` rc0,
+  `overall_ok:true`, `watcher_ok:true`,
+  `gate189_ok_to_stop:true`, `proofs_too_stale:false` (proofs at
+  baseline `2026-12-13T04:58:40Z`, age 19634.6 s, <=24 h [B46];
+  HEAD `f2b2751f…` chore checkpoint atop `7b91a557…` last
+  proof-recording commit, clean whole tree [B47],
+  `atop_proof_only_allowlisted:true`,
+  `atop_proof_files:["research_state/durable_handoff.md",
+  "research_state/workflow_run_diagnostics.jsonl"]`),
+  watcher pid 13240 alive (heartbeat `watcher_start`
+  `2026-12-13T10:15:18Z`, age ~508 s, /proc argv
+  `scripts/eval189_scheduled_stage2.py`), gate189 `WAIT_CAPTURE`
+  rc10 (pre-window; now < `2026-12-14T10:57:14Z`). EVAL-190 Stage-0
+  cost audit PASS standing at HEAD (`2026-12-12T10:36:18Z`,
+  `largest_measured_loss_component:`
+  `residual_inventory_adverse_selection_pnl_e188`). This initial
+  message SUPERSEDES the `2026-12-13T10:17:03Z` initial task
+  message: that session's no-change fast-rc0 state is landed
+  history — do not act on those values.
+- No code edited this session, no full rerun required (fast rc0).
+  Explicit directions are present (not absent), so the next-focus
+  campaign below (EVAL-189 Stage-2 -> contingent EVAL-190) stands
+  unchanged — do not invent a substitute campaign.
+- FIRST, seconds only: `python3 scripts/session_heavy_work.py`
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54).
+  Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
+  `gate189_ok_to_stop:true` + `proofs_too_stale:false`: then verify
+  step 6 (watcher/gate/EVAL-190 standing at HEAD, quote verbatim
+  from THIS output) and stop, committing nothing. rc1
+  (`STALE_OR_DIRTY`, dead watcher, `DUE`/not-ok gate [B44],
+  proofs >24 h / dirty code anywhere outside proof JSONs
+  [B46/B47]) — follow `next_action` this session: full wrapper
+  ONCE `python3 scripts/session_heavy_work.py --execute
+  --with-driver --with-runner --restart-watcher-if-dead
+  --bump-baselines` (bash timeout=1800000), require rc0 +
+  `overall_ok:true`, then commit once (`proof-recording:`, push
+  origin/main, HEAD==origin/main). Never hand-chain steps 0-6;
+  never rerun green `--execute` in-session [B50].
+- Step 6 deliverable (pre-window, now < Dec-14): wrapper-green/
+  fast-rc0 + live watcher + EVAL-190 standing IS the deliverable.
+  No manual acquisition before Dec-14; no tuning; no substitute
+  work to look busy. At/after `2026-12-14T10:57:14Z`: block-wait
+  the watcher, then `python3 scripts/eval189_phaseb_gate.py
+  --capture-dir data/raw/eval189capN --execute`; terminal
+  `SEALED`(0) activates contingent EVAL-190 same commit;
+  `BLOCKED_RECORDED`(1) retry fresh dir.
+
+---
+
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T10:17:03Z (SUPERSEDED by 2026-12-13T10:23:46Z — landed history; do not act)
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
