@@ -150,9 +150,14 @@ DRIVER_JSON = ROOT / "research_state" / "EVAL_67_PREWINDOW_READINESS.json"
 AUDIT_JSON = ROOT / "research_state" / "EVAL_187_REAL_DATA_READINESS.json"
 EVAL190_JSON = ROOT / "research_state" / "EVAL_190_SEALED_COST_AUDIT.json"
 WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
+# B60: the watcher imports scripts.eval189_phaseb_gate in-process at
+# startup (acquisition_command / detect_seal / capture_inventory /
+# earliest_trailing_window_end / _child_env all run from that frozen
+# module), so its commit epoch is part of the watcher's code too.
+GATE189_SCRIPT_REL = "scripts/eval189_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T13:43:03Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T13:43:03Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-13T14:24:31Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-13T14:24:31Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -428,13 +433,17 @@ def _process_start_epoch(pid: int, proc_root: Path) -> Optional[float]:
 
 
 def _watcher_script_commit_epoch(
-        runner: Callable[..., Any] = subprocess.run) -> Optional[int]:
+        runner: Callable[..., Any] = subprocess.run,
+        rel: str = WATCHER_SCRIPT_REL) -> Optional[int]:
     # B59: committer epoch of the last commit touching the watcher
     # script (committed code only; uncommitted edits are already
     # dirty-code rc1 under B47). None when git is unavailable.
+    # B60: `rel` generalizes this to the gate module the watcher
+    # imports in-process; a gate-only commit after the watcher
+    # started is stale watcher code too.
     try:
         proc = runner(
-            ["git", "log", "-1", "--format=%ct", "--", WATCHER_SCRIPT_REL],
+            ["git", "log", "-1", "--format=%ct", "--", rel],
             cwd=str(ROOT), capture_output=True, text=True, timeout=30)
     except Exception:
         return None
@@ -492,14 +501,21 @@ def watcher_status(*, log_path: Path = WATCHER_LOG,
     # B59: stale code = watcher script committed after this process
     # started. Unknown (no pid / no /proc stat / no git) stays None --
     # legacy callers and fake-/proc tests keep heartbeat semantics.
+    # B60: the gate module is frozen in the watcher at import, so
+    # script_commit_epoch is the max of watcher+gate commit epochs;
+    # either unknown -> unknown (None), never a false current.
     code_stale: Optional[bool] = None
     process_start: Optional[float] = None
     script_commit: Optional[int] = None
+    watcher_commit: Optional[int] = None
+    gate_commit: Optional[int] = None
     if pid is not None:
         process_start = _process_start_epoch(pid, proc_root)
         if process_start is not None:
-            script_commit = _watcher_script_commit_epoch()
-            if script_commit is not None:
+            watcher_commit = _watcher_script_commit_epoch()
+            gate_commit = _watcher_script_commit_epoch(rel=GATE189_SCRIPT_REL)
+            if watcher_commit is not None and gate_commit is not None:
+                script_commit = max(watcher_commit, gate_commit)
                 code_stale = bool(script_commit > process_start)
     return {
         "alive": alive,
@@ -513,6 +529,8 @@ def watcher_status(*, log_path: Path = WATCHER_LOG,
         "process_start_epoch": (None if process_start is None
                                 else round(process_start, 1)),
         "script_commit_epoch": script_commit,
+        "watcher_script_commit_epoch": watcher_commit,
+        "gate_script_commit_epoch": gate_commit,
     }
 
 

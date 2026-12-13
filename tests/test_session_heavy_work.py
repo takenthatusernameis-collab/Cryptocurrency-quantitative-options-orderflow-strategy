@@ -621,17 +621,36 @@ def test_watcher_status_b59_code_stale(tmp_path, monkeypatch):
         {"ts": fresh_ts, "event": "sleeping"}) + "\n")
     proc = _fake_proc(tmp_path)
     # Script committed BEFORE the process start: current code.
-    monkeypatch.setattr(
-        heavy, "_watcher_script_commit_epoch", lambda runner=None: 1700000000)
+    # B60: the gate module (imported in-process by the watcher) is
+    # probed too; `rel` distinguishes the two epochs.
+    epochs = {"watcher": 1700000000, "gate": 1700000000}
+
+    def fake_epoch(runner=None, rel="scripts/eval189_scheduled_stage2.py"):
+        return epochs["gate" if "phaseb_gate" in rel else "watcher"]
+
+    monkeypatch.setattr(heavy, "_watcher_script_commit_epoch", fake_epoch)
     status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
     assert status["alive"] is True
     assert status["code_stale"] is False
+    assert status["script_commit_epoch"] == 1700000000
     assert status["process_start_epoch"] == 1700003600.0
-    # Script committed AFTER the process start: stale code.
-    monkeypatch.setattr(
-        heavy, "_watcher_script_commit_epoch", lambda runner=None: 1700007200)
+    # Watcher script committed AFTER the process start: stale code.
+    epochs["watcher"] = 1700007200
     status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
     assert status["code_stale"] is True
+    # B60: watcher script old but GATE-only commit after start is
+    # stale too (the watcher froze the old gate module at import).
+    epochs["watcher"] = 1700000000
+    epochs["gate"] = 1700007200
+    status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["code_stale"] is True
+    assert status["script_commit_epoch"] == 1700007200
+    assert status["gate_script_commit_epoch"] == 1700007200
+    # Either epoch unknown -> unknown, never a false current.
+    epochs["gate"] = None
+    status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["code_stale"] is None
+    assert status["script_commit_epoch"] is None
     # No /proc stat (legacy fake-proc shape): unknown, never stale.
     (proc / "777" / "stat").unlink()
     status = heavy.watcher_status(log_path=log_path, now=now, proc_root=proc)
