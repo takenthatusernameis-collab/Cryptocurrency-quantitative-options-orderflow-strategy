@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T14:28:39Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T15:10:57Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,63 +8,52 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- This session: session-start fast check
-  `2026-12-13T14:09:05Z` rc0 `COMPLETED_AT_HEAD`,
-  `overall_ok:true`, `watcher_ok:true`,
+- This session: NO executable change (handoff only, below);
+  session-start fast check `2026-12-13T15:06:20Z` rc0
+  `COMPLETED_AT_HEAD`, `overall_ok:true`, `watcher_ok:true`,
   `gate189_ok_to_stop:true`, `proofs_too_stale:false`
-  (proof age 1562.3 s / 86400 s), `venv_ok:true`,
+  (proof age 2508.6 s / 86400 s), `venv_ok:true`,
   `venv_dir_present:true` (B55), `eval190_ok:true` (B58),
-  proofs at baseline driver/audit `2026-12-13T13:43:03Z`;
-  HEAD then `338d02064d9e…` was a B45-allowlisted checkpoint
-  atop proof-recording `f18c7976a97c…`
-  (`atop_proof_only_allowlisted:true`,
-  `atop_proof_files:[research_state/durable_handoff.md]`,
-  `head.proof_commit:f18c7976a97ce902bbcfdc00a33273616c02b1b7`);
+  proofs at baseline driver/audit `2026-12-13T14:24:31Z`,
+  `head.proof_commit:227ae60c7c9d9b848bcc3c2ee5f595e5f3a20471`,
+  `atop_proof_files:[]`, `atop_proof_only_allowlisted:true`;
   watcher pid 2875 alive (PRIMARY-path
   `scripts/eval189_scheduled_stage2.py`, started
-  `2026-12-13T10:15:18Z`, heartbeat `sleeping`
-  `2026-12-13T14:05:18Z` age 227.6 s, wake
-  `2026-12-14T10:57:14Z`); gate189 `WAIT_CAPTURE` rc10
+  `2026-12-13T10:15:18Z`, heartbeat `working`
+  `2026-12-13T15:05:18Z` age 61.9 s, wake
+  `2026-12-14T10:57:14Z`), `code_stale:false` (B60 epochs:
+  watcher-script 1797132350, gate-module 1796908813, both <
+  process start 1797156918.5); gate189 `WAIT_CAPTURE` rc10
   (pre-window, now < `2026-12-14T10:57:14Z`). EVAL-190
-  Stage-0 cost audit PASS standing at HEAD
+  Stage-0 cost audit PASS standing
   (`2026-12-12T10:36:18Z`,
   `largest_measured_loss_component:
   residual_inventory_adverse_selection_pnl_e188`).
-  This session then landed B60 (below) and ran the ONE
-  full wrapper green: summary `2026-12-13T14:27:26Z`
-  `overall_ok:true` rc0, proofs driver/audit
-  `2026-12-13T14:24:31Z` (both, baselines bumped to match),
-  preflight `2026-12-13T14:24:43Z`, runner
-  `2026-12-13T14:24:44Z` pooled unconditional −26.984338 /
-  filtered −14.705059 (8 captures, `written:null`), bundled
-  pytest 119 passed, venv `present`, watcher pid 2875 alive
-  `code_stale:false` (B60 epochs: watcher-script
-  1797132350, gate-module 1796908813, both < process start
-  1797156918.5) NOT restarted. This commit is that
-  session's proof-recording commit (HEAD == origin/main at
-  landing); any later HEAD hash quoted anywhere is transient
-  (B59 note) — trust this session's fast output
-  `head.proof_commit` + on-disk timestamps, never a quoted
-  HEAD hash.
-- This session changed executable code (wrapper + tests
-  only; no frozen config, floor, or verdict touched) and
-  weakened no rc1 trigger — the fix only removes a false
-  rc0/green: (B60) B59's watcher `code_stale` probed only the
-  watcher script's own commit epoch, but the watcher imports
-  `scripts.eval189_phaseb_gate` in-process at startup
-  (`eval189_scheduled_stage2.py:53`) and calls its
-  `acquisition_command` / `detect_seal` / `capture_inventory` /
-  `earliest_trailing_window_end` / `_child_env` from that frozen
-  module at the Dec-14 wake — a gate-only commit after pid 2875
-  started was invisible (probed pre-fix: watcher epoch
-  1700000000 < start 1700003600 < gate epoch → `code_stale:false`).
-  `watcher_status` now takes `script_commit_epoch` as the max of
-  watcher-script + gate-module commit epochs (either unknown →
-  `None`), printing both separately. Explicit directions ARE
-  present (EVAL-189 Stage-2 -> contingent EVAL-190, below), so
-  no substitute campaign invented.
+  This commit is a B45-allowlisted handoff-only checkpoint
+  atop that proof commit — executable code identical to the
+  proven tree; trust `git log -1` + on-disk timestamps +
+  this session's fast fields, never a quoted HEAD hash.
+- This session probed the one transitive stale-code surface
+  B60 did not name and DISSOLVED it (B61, prose-only, below):
+  the gate lazy-loads `_load_e189`/`_load_e62` (cached globals)
+  and imports `eval188` inside `compute_verdict` — but every
+  gate function the watcher calls in-process (`detect_seal`,
+  `earliest_trailing_window_end`, `capture_inventory`,
+  `acquisition_command`, `_parse_iso`, `_child_env`) is pure
+  stdlib and never reaches those loaders; they run only in
+  the fresh gate subprocess the watcher spawns at the Dec-14
+  wake (`eval189_scheduled_stage2.py:198-203`), which loads
+  current code. No rc1 trigger created or weakened; AGENTS.md
+  re-verified in sync with the B43..B60 ladder (no drift, no
+  edit). Explicit directions ARE present (EVAL-189 Stage-2 ->
+  contingent EVAL-190, below), so no substitute campaign
+  invented — and none is needed: B43+B44+B45+B46+B47+B48+
+  B49+B50+B51+B52+B53+B54+B55+B58+B59+B60 already make heavy
+  work mechanically unavoidable (any code edit, >24 h proofs,
+  dead/stale watcher, dead venv, dead EVAL-190 audit, or DUE
+  gate forces rc1 -> the one full wrapper / seal path).
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
-  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56+B57+B58+B59+B60).
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56+B57+B58+B59+B60+B61).
   Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true`
   (implies not `code_stale`) +
   `gate189_ok_to_stop:true` + `proofs_too_stale:false` +
@@ -99,9 +88,12 @@ TL;DR (read this first, detail below is binding):
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-13T14:28:39Z` (this message; B60 landed, full
-  wrapper green `2026-12-13T14:27:26Z`, watcher pid 2875
-  `code_stale:false`; replaces 13:55:45Z),
+  `2026-12-13T15:10:57Z` (this message; no-change fast rc0
+  `15:06:20Z`, B61 transitive-import probe dissolved, watcher
+  pid 2875 `code_stale:false`; replaces 14:28:39Z),
+  `2026-12-13T14:28:39Z` (SUPERSEDED by the 15:10:57Z message;
+  B60 landed, full wrapper green `2026-12-13T14:27:26Z`; full
+  text in git),
   `2026-12-13T13:55:45Z` (SUPERSEDED by the 14:28:39Z message;
   full text in git),
   `2026-12-13T13:48:18Z` (SUPERSEDED by the 13:55:45Z message;
@@ -127,6 +119,36 @@ TL;DR (read this first, detail below is binding):
 ---
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B61 (NEW this session, `2026-12-13T15:00:07Z` prompt,
+  prose-only, trap probed by code inspection and DISSOLVED —
+  no fix needed, no rc1 trigger touched): B60 extended the
+  stale-watcher probe to the gate module the watcher imports
+  in-process. The next transitive surface is the gate's own
+  lazy loaders: `_load_e189()`/`_load_e62()` cache module
+  globals (`eval189_phaseb_gate.py:51-70`) and
+  `compute_verdict` imports `eval188` locally (line 319) —
+  if any watcher-called gate function reached them, a replay/
+  seal-helper commit after pid 2875 started would be invisible
+  exactly as in B60. It does not: the watcher's only in-process
+  gate calls are `detect_seal` (143/197/204),
+  `earliest_trailing_window_end` (167), `capture_inventory`
+  (181), `acquisition_command` (191), `_parse_iso` (92 via
+  `sleep_until`), `_child_env` (117) — all pure stdlib over
+  gate constants, none calling `_load_e189`/`_load_e62`/
+  `compute_verdict`/`_seal_document`. Those loaders run only
+  inside the gate `--execute` subprocess the watcher spawns
+  per attempt (`eval189_scheduled_stage2.py:198-203`, fresh
+  interpreter, current files), and the acquisition subprocess
+  (`eval60_acquire_three_way.py`) likewise loads fresh. Live
+  corroboration this session: fast `2026-12-13T15:06:20Z`
+  `code_stale:false` with both B60 epochs < process start, so
+  pid 2875 correctly NOT restarted. Do not extend the epoch
+  probe further without a new in-process call edge; do not
+  add a watcher restart for loader modules — it would burn a
+  redundant full run for zero staleness removed. (Same
+  session, also dissolved: `AGENTS.md` re-read against the
+  B43..B60 ladder — stop conditions, HEAD allowlist, venv
+  auto-rebuild all in sync, no drift, no edit made.)
 - B60 (NEW this session, `2026-12-13T14:06:56Z` prompt,
   mechanical, demonstrated live against pre-fix code): B59's
   stale-watcher probe covered only the watcher script itself,
@@ -970,12 +992,12 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   fast check `2026-12-13T10:13:48Z`; `.venv-deps` rebuilt
   under it by the green `2026-12-13T10:50:18Z` run, B55 — not
   restarted).
-  Verified alive this session (fast `2026-12-13T14:09:05Z` +
-  green wrapper `2026-12-13T14:27:26Z`): heartbeat `working`
-  `2026-12-13T14:25:18Z`, `code_stale:false`
+  Verified alive this session (fast `2026-12-13T15:06:20Z` rc0
+  `COMPLETED_AT_HEAD`): heartbeat `working`
+  `2026-12-13T15:05:18Z` age 61.9 s, `code_stale:false`
   (process_start_epoch 1797156918.5 > script_commit_epoch
   1797132350 and > gate_script_commit_epoch 1796908813,
-  B59+B60), `sleeping` -> wake
+  B59+B60; B61: no transitive in-process loader edge), wake
   `2026-12-14T10:57:14Z`,
   gate189 `WAIT_CAPTURE` rc10, `venv_ok:true`,
   `eval190_ok:true` (B58). Re-verify every
