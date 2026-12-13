@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T12:55:31Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T13:03:22Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -9,21 +9,22 @@ EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
 - This session: session-start fast check
-  `2026-12-13T12:55:31Z` rc0 `COMPLETED_AT_HEAD`,
+  `2026-12-13T13:07:01Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
   `gate189_ok_to_stop:true`, `proofs_too_stale:false`
-  (proof age 7687.9 s / 86400 s), `venv_ok:true`,
+  (proof age 8377.7 s / 86400 s), `venv_ok:true`,
   `venv_dir_present:true` (B55), proofs at baseline driver
   `2026-12-13T10:47:23Z` / audit `2026-12-13T10:47:24Z`;
-  HEAD `d27e4e005111…` is a B45-allowlisted checkpoint
-  (handoff-only diff) atop proof-recording `080d6c4fe86b…`
+  HEAD `95e758d02fff…` is a B45-allowlisted checkpoint
+  (`chore(kilo): checkpoint agent session`, pushed,
+  HEAD == origin/main) atop proof-recording `080d6c4fe86b…`
   (`atop_proof_only_allowlisted:true`,
   `atop_proof_files:[AGENTS.md, research_state/durable_handoff.md]`);
   watcher pid 2875 alive (PRIMARY-path
   `scripts/eval189_scheduled_stage2.py`, started
   `2026-12-13T10:15:18Z`, heartbeat `working`
-  `2026-12-13T12:55:18Z` age 13.2 s, `sleeping`
-  `seconds_remaining:79315.2` -> wake `2026-12-14T10:57:14Z`);
+  `2026-12-13T13:05:18Z` age ~103 s, `sleeping` -> wake
+  `2026-12-14T10:57:14Z`);
   gate189 `WAIT_CAPTURE` rc10 (pre-window, now <
   `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
   standing at HEAD (`2026-12-12T10:36:18Z`,
@@ -77,8 +78,12 @@ TL;DR (read this first, detail below is binding):
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-13T13:03:22Z` (this message; fast rc0, watcher pid
+  2875; replaces 12:55:31Z; full text in git),
+  `2026-12-13T12:55:31Z` (SUPERSEDED by the 13:03:22Z message;
+  full text in git),
   `2026-12-13T12:43:00Z` (fast rc0, watcher pid 2875;
-  replaced this pass by this concise message; full text in git),
+  replaced this pass by the 12:55 message; full text in git),
   `2026-12-13T12:32:56Z` (replaced by the 12:43 message; full text in git),
   `2026-12-13T11:52:45Z` (replaced this pass by this concise
   message; full text in git),
@@ -835,10 +840,11 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   `2026-12-13T10:15:18Z` (revived PRIMARY-path after a DEAD
   fast check `2026-12-13T10:13:48Z`; `.venv-deps` rebuilt
   under it by the green `2026-12-13T10:50:18Z` run, B55 — not
-  restarted). Verified alive this session fast rc0
-  `2026-12-13T12:55:31Z`: heartbeat `working`
-  `2026-12-13T12:55:18Z` age 13.2 s, `sleeping`
-  `seconds_remaining:79315.2` -> wake `2026-12-14T10:57:14Z`,
+  restarted).
+  Verified alive this session fast rc0
+  `2026-12-13T13:07:01Z`: heartbeat `working`
+  `2026-12-13T13:05:18Z` age ~103 s, `sleeping`
+  `seconds_remaining` -> wake `2026-12-14T10:57:14Z`,
   gate189 `WAIT_CAPTURE` rc10, `venv_ok:true`. Re-verify every
   session: B44 rc1 if dead (revive PRIMARY-path persistent,
   never a second copy), B50 never-duplicate if busy.
