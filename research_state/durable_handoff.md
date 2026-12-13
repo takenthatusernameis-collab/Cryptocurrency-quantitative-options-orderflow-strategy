@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T12:43:00Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-13T12:55:31Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -9,31 +9,44 @@ EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
 - This session: session-start fast check
-  `2026-12-13T12:43:00Z` rc0 `COMPLETED_AT_HEAD`,
+  `2026-12-13T12:55:31Z` rc0 `COMPLETED_AT_HEAD`,
   `overall_ok:true`, `watcher_ok:true`,
-  `gate189_ok_to_stop:true`, `proofs_too_stale:false`,
-  `venv_ok:true` (B55; `venv_dir_present:true`), proofs at
-  baseline driver `2026-12-13T10:47:23Z` / audit
-  `2026-12-13T10:47:24Z`, age <=24 h [B46];
-  HEAD `543705a2a` is a B45-allowlisted checkpoint (AGENTS.md +
-  this handoff only) atop proof-recording `080d6c4fe86b…`
-  (`atop_proof_only_allowlisted:true`); watcher pid 2875 alive
-  (PRIMARY-path `scripts/eval189_scheduled_stage2.py`,
-  started `2026-12-13T10:15`, B50 heartbeat code); gate189
-  `WAIT_CAPTURE` rc10 (pre-window; now < `2026-12-14T10:57:14Z`).
-  EVAL-190 Stage-0 cost audit PASS standing at HEAD
-  (`2026-12-12T10:36:18Z`,
+  `gate189_ok_to_stop:true`, `proofs_too_stale:false`
+  (proof age 7687.9 s / 86400 s), `venv_ok:true`,
+  `venv_dir_present:true` (B55), proofs at baseline driver
+  `2026-12-13T10:47:23Z` / audit `2026-12-13T10:47:24Z`;
+  HEAD `d27e4e005111…` is a B45-allowlisted checkpoint
+  (handoff-only diff) atop proof-recording `080d6c4fe86b…`
+  (`atop_proof_only_allowlisted:true`,
+  `atop_proof_files:[AGENTS.md, research_state/durable_handoff.md]`);
+  watcher pid 2875 alive (PRIMARY-path
+  `scripts/eval189_scheduled_stage2.py`, started
+  `2026-12-13T10:15:18Z`, heartbeat `working`
+  `2026-12-13T12:55:18Z` age 13.2 s, `sleeping`
+  `seconds_remaining:79315.2` -> wake `2026-12-14T10:57:14Z`);
+  gate189 `WAIT_CAPTURE` rc10 (pre-window, now <
+  `2026-12-14T10:57:14Z`). EVAL-190 Stage-0 cost audit PASS
+  standing at HEAD (`2026-12-12T10:36:18Z`,
   `largest_measured_loss_component:
   residual_inventory_adverse_selection_pnl_e188`).
 - This session changed NO executable code and weakened no
-  rc1 trigger. Bottleneck audit: the top initial task message
-  referenced stale HEAD `405a014a` and an old watcher state —
-  replaced by this concise current message; superseded messages
-  now archive one line each (full text in git). Explicit
-  directions ARE present (EVAL-189 Stage-2 -> contingent EVAL-190,
-  below), so no substitute campaign invented.
+  rc1 trigger. Bottlenecks removed (B57, prose-only): (1) the
+  WHERE-section watcher-history paragraph (~45 lines,
+  re-appended every session, duplicating the B44-B56 bullets
+  above) is pruned to current state only — full history stays
+  in the B-history bullets + git; (2) the proof-expiry /
+  window collision is now ordered explicitly (see step-6
+  bullet): proofs go `proofs_too_stale:true` at
+  `2026-12-14T10:47:23Z`, 10 min BEFORE the
+  `2026-12-14T10:57:14Z` window — a session landing in that
+  gap full-runs the wrapper first (watcher unaffected, still
+  sleeping to 10:57:14), a session landing at/after 10:57:14
+  with gate `DUE` block-waits the watcher instead (below).
+  Explicit directions ARE present (EVAL-189 Stage-2 ->
+  contingent EVAL-190, below), so no substitute campaign
+  invented.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
-  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56).
+  (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B56+B57).
   Stop ONLY on rc0 + `overall_ok:true` + `watcher_ok:true` +
   `gate189_ok_to_stop:true` + `proofs_too_stale:false` +
   `venv_ok:true`: then verify step 6 (watcher/gate/EVAL-190
@@ -51,15 +64,22 @@ TL;DR (read this first, detail below is binding):
 - Step 6 deliverable (pre-window, now < Dec-14): wrapper-green/
   fast-rc0 + live watcher + EVAL-190 standing IS the deliverable.
   No manual acquisition before Dec-14; no tuning; no substitute
-  work to look busy. At/after `2026-12-14T10:57:14Z`: block-wait
-  the watcher, then `python3 scripts/eval189_phaseb_gate.py
+  work to look busy. Expiry-gap ordering (B57): between
+  `2026-12-14T10:47:23Z` (proofs stale) and
+  `2026-12-14T10:57:14Z` (window opens) the fast check goes
+  rc1 `STALE_OR_DIRTY` with gate still `WAIT_CAPTURE` — run
+  the ONE full wrapper then (it does not clear a `DUE` gate;
+  the watcher is still sleeping and unaffected). At/after
+  `2026-12-14T10:57:14Z`: block-wait the watcher, then
+  `python3 scripts/eval189_phaseb_gate.py
   --capture-dir data/raw/eval189capN --execute`; terminal
   `SEALED`(0) activates contingent EVAL-190 same commit;
   `BLOCKED_RECORDED`(1) retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-13T12:32:56Z` (replaced this pass by this concise
-  message; full text in git),
+  `2026-12-13T12:43:00Z` (fast rc0, watcher pid 2875;
+  replaced this pass by this concise message; full text in git),
+  `2026-12-13T12:32:56Z` (replaced by the 12:43 message; full text in git),
   `2026-12-13T11:52:45Z` (replaced this pass by this concise
   message; full text in git),
   `2026-12-13T11:02:56Z` (B56 session: venv-blind fast rc0 fixed
@@ -75,6 +95,34 @@ TL;DR (read this first, detail below is binding):
 ---
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B57 (NEW this session, `2026-12-13T12:49:42Z` prompt,
+  prose-only): two scan/ordering bottlenecks removed, no code
+  change, no rc1 trigger weakened. (1) Handoff bloat regrowth:
+  B55 pruned the duplicated TL;DR stack at the top, but the
+  WHERE-section watcher paragraph kept gaining one
+  re-verification block per no-change session (~45 lines
+  duplicating the B44-B56 bullets, which already carry the
+  full history) — a next agent must scan ~830 lines to find
+  CURRENT watcher state. Fix: that paragraph now states only
+  current state (pid/start/heartbeat/wake); per-session
+  re-verifications live in the dated B-bullets + git, and the
+  one-line archive at the top is the only per-session append
+  from now on. (2) Proof-expiry/window collision: at-baseline
+  proofs expire (`proofs_too_stale:true`, B46) at
+  `2026-12-14T10:47:23Z`, 10 min before the EVAL-189 window
+  opens `2026-12-14T10:57:14Z` — previously unstated, so a
+  session landing in the gap could hesitate between the
+  wrapper path (step 1: a `DUE` gate is NOT cleared by it)
+  and the seal path (step 6). Fix, prose-only ordering: gap
+  (stale proofs, gate `WAIT_CAPTURE`) -> ONE full wrapper,
+  watcher still sleeping/unaffected; at/after 10:57:14 with
+  gate `DUE` -> block-wait watcher then gate `--execute`.
+  Watcher path probed sound this session (no fix needed):
+  300 s `working` heartbeat thread (B50), acquisition via
+  gate `_child_env()`, `--max-per-expiry 60` verbatim,
+  `sleeping seconds_remaining:79315.2` at
+  `2026-12-13T12:55:18Z` == wake `2026-12-14T10:57:14Z`;
+  `AGENTS.md` verified in sync with the B56 ladder (no drift).
 - B56 (NEW this session, `2026-12-13T11:02:56Z` prompt,
   prose-only): `AGENTS.md` — the file injected into EVERY
   session before the handoff is read — had drifted stale vs
@@ -780,49 +828,17 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
 - EVAL-187 non-verdict readiness audit PASS (see baselines above);
   never emits GO/NO-GO, never replaces EVAL-186.
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
-- EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`,
-  watcher revived Dec-12T08:08Z (`watcher_start`
-  `2026-12-12T08:06:28Z`, pid 3468), found DEAD again
-  Dec-12T23:28Z and revived persistent this session
-  (`watcher_start`   `2026-12-12T23:37:19Z`, alive
-  `2026-12-13T01:42:19Z`, pid 2918, re-verified alive fast rc0
-  `2026-12-13T02:37:00Z` heartbeat `2026-12-13T02:32:19Z`;
-  pid 2918 killed this session post-B50-green and replaced by
-  ONE persistent B50-code watcher (`watcher_start`
-  `2026-12-13T03:17:12Z`, pid 13240) — re-verify every session,
-  B44 rc1 if dead, B50 never-duplicate if busy; re-verified alive
-  this session fast rc0 `2026-12-13T03:33:14Z` (heartbeat
-  `sleeping` `2026-12-13T03:32:12Z`, age 62.0 s, pid 13240 ==
-  process pid, gate189 `WAIT_CAPTURE` rc10); re-verified alive
-  again this session fast rc0 `2026-12-13T03:43:11Z` (heartbeat
-  `working` `2026-12-13T03:42:12Z`, age 59.7 s, pid 13240) and
-  at the green wrapper run   `2026-12-13T03:58:53Z` (heartbeat
-  `sleeping` `2026-12-13T03:57:12Z`, age 101.8 s);
-  re-verified alive again this session fast rc0
-  `2026-12-13T04:19:11Z` (heartbeat `working`
-  `2026-12-13T04:17:12Z`, age 119.3 s, pid 13240);
-  re-verified alive again this session fast rc0
-  `2026-12-13T04:37:30Z` (heartbeat `sleeping`
-  `2026-12-13T04:35:12Z`, age 138.5 s, pid 13240);
-  **this session revived a DEAD watcher at fast check
-  `2026-12-13T10:13:48Z` (watcher189 `alive:false`,
-  `heartbeat_fresh:false`, `proc_check_available:true`),
-  restarted PRIMARY-path persistent (`watcher_start`
-  `2026-12-13T10:15:18Z`, pid 2875, heartbeat `watcher_start`,
-  age 105.1 s at fast check `2026-12-13T10:17:03Z`), gate189
-  `WAIT_CAPTURE` rc10 pre-window — `COMPLETED_AT_HEAD` rc0 with
-  all booleans true, zero redundant heavy compute.**;
-  **this session (`2026-12-13T10:26:15Z` prompt) found that
-  pid 2875's `.venv-deps` was absent (B55): session-start fast
-  rc0 `2026-12-13T10:30:15Z` was venv-blind; post-fix probe
-  `2026-12-13T10:37:55Z` rc1 `venv_ok:false`; the green full run
-  `2026-12-13T10:50:18Z` rebuilt the venv under the still-live
-  pid 2875 (heartbeat `sleeping` `2026-12-13T10:45:18Z`, age
-  300.7 s, not restarted) — Dec-14 acquisition imports now
-  resolve; B55 makes a dead venv a hard rc1 in every future
-  session's fast check.**; re-verified alive again this
-  session fast rc0 `2026-12-13T11:09:07Z` (heartbeat
-  `sleeping` `2026-12-13T11:05:18Z`, age 229.4 s, pid 2875,
-  `venv_ok:true`, HEAD itself the proof-recording commit
-  `080d6c4f…`); B56 `AGENTS.md` sync landed prose-only this
-  session — no executable code changed.
+- EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`.
+  Current watcher state ONLY (B57 prune; per-session history
+  in the B44-B56 bullets above + git): ONE PRIMARY-path
+  persistent watcher pid 2875, `watcher_start`
+  `2026-12-13T10:15:18Z` (revived PRIMARY-path after a DEAD
+  fast check `2026-12-13T10:13:48Z`; `.venv-deps` rebuilt
+  under it by the green `2026-12-13T10:50:18Z` run, B55 — not
+  restarted). Verified alive this session fast rc0
+  `2026-12-13T12:55:31Z`: heartbeat `working`
+  `2026-12-13T12:55:18Z` age 13.2 s, `sleeping`
+  `seconds_remaining:79315.2` -> wake `2026-12-14T10:57:14Z`,
+  gate189 `WAIT_CAPTURE` rc10, `venv_ok:true`. Re-verify every
+  session: B44 rc1 if dead (revive PRIMARY-path persistent,
+  never a second copy), B50 never-duplicate if busy.
