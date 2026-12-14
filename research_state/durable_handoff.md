@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T18:01:24Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T18:14:56Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -13,7 +13,7 @@ is contingent eval-190 Stage-1 replay build (below), never a re-run
 of a sealed rung.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T18:01:24Z`): EVAL-189 is
+- Next session (inferred start `2026-12-14T18:14:56Z`): EVAL-189 is
   TERMINALLY SEALED `NO-GO CONFIRMED (PASS)` (`20261214T175742Z`:
   filtered pooled Sharpe -1.841368, ETH -5.706104, paired
   permutation p=0.28535732). The restarted watcher pid 5118 acquired
@@ -22,8 +22,9 @@ TL;DR (read this first, detail below is binding):
   17:57:42Z, then exited. `.venv-deps` rebuilt. Contingent EVAL-190
   Stage-1 preregistration BUILT same-session
   (`EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z`, B62+B63+B65
-  shape, `eval190_stage1_ok:true`). Session state at HEAD-after-proof
-  commit: fast check rc1 `STALE_OR_DIRTY` SOLELY on B67
+  shape, `eval190_stage1_ok:true`). Session state at HEAD (proof-recording
+  commit `72af969e` pushed to `origin/main`, 2026-12-14T18:08:39Z):
+  fast check rc1 `STALE_OR_DIRTY` SOLELY on B67
   (`eval190_stage1_replay_ok:false`, required) — do NOT fast-stop.
 - MANDATORY deliverable this session: BUILD the EVAL-190 Stage-1
   replay machinery per the frozen preregistration (control = frozen
