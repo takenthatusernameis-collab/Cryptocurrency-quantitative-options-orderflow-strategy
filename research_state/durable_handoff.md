@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T21:01:36Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T21:24:22Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -12,8 +12,8 @@ rung is the EVAL-190 Stage-2 window (below), never a re-run of a
 sealed rung.
 
 TL;DR (read this first, detail below is binding):
-- Landed this session (`2026-12-14T20:44:41Z` task): B71
-  mechanical fix + green full wrapper + this handoff. Probed
+- Landed prior session (`2026-12-14T20:44:41Z` task): B71
+  mechanical fix + green full wrapper + handoff. Probed
   live pre-fix (`2026-12-14T20:46:51Z` fast rc0): no
   `_eval191_successor_status`/`classify_gate191`/`watcher191_status`
   (`hasattr == False` for all), `classify_fast_state` took no
