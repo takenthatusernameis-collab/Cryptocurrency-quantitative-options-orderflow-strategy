@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T19:49:16Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T19:54:00Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -12,51 +12,40 @@ rung is the EVAL-190 Stage-2 window (below), never a re-run of a
 sealed rung.
 
 TL;DR (read this first, detail below is binding):
-- Landed this session (`2026-12-14T19:30:42Z` task): B69 succession
-  probe BUILT (`scripts/session_heavy_work.py`: `_eval191_stage1_status`
-  + `_e190_seal_stamp`, required iff gate190 SEALED, B63 shape
-  (non-empty `prereg_id`, non-empty `hypothesis`) in
-  `[seal_stamp, now]`; `classify_fast_state` voids both fast-ok
-  branches on explicit `eval191_stage1_ok:false`; fast mode prints
-  `eval191_stage1_ok`/`eval191_stage1` and its `next_action` names
-  the same-session verdict-contingent EVAL-191 preregistration
-  build + one full wrapper + proof-recording commit; execute path
-  unchanged, mirroring B62/B67). Pre-fix probed live this session:
-  `hasattr(_eval191_stage1_status) == False`, no EVAL-191 input in
-  the classifier, and `successor_ok` short-circuits true on gate190
-  SEALED — the Dec-18 watcher would seal unattended and every later
-  session fast-stop rc0 with no successor campaign (the B62 trap
-  one rung later). Tests:
-  `test_eval191_stage1_probe_b69` +
-  `test_classify_fast_state_b69_sealed190_without_stage1_never_fast_stops`
-  (wrapper tests 39 -> 41, all green pre-run).
-- BOTTLENECKS REMOVED this session: (1) watcher190 was DEAD ON
-  ARRIVAL: fast `2026-12-14T19:32:56Z` rc1 `STALE_OR_DIRTY`,
-  `eval190_successor_ok:false`, watcher190 `alive:false pid:null`
-  `code_stale:null`, no `EVAL_190_WATCHER_LOG.jsonl` ever written,
-  gate190 `WAIT_CAPTURE` rc10 `ok_to_stop:true`, proofs at baseline
-  `2026-12-14T18:08:39Z` (age 5056.2 s, `proofs_too_stale:false`),
-  HEAD `49075fe0…` checkpoint atop proof `72af969e…` with
-  executable EVAL-190 code atop (not B45-allowlisted) — the prior
-  session built the B68 watcher script but never ran a wrapper on
-  B68 code, so the Dec-18 window was unwatched while its TL;DR
-  claimed step-6 verification. (2) B69 above: EVAL-190's seal can
-  no longer be a permanent rc0 stop; the next focus campaign
-  (EVAL-191) is mechanically forced post-seal, verdict-contingent,
-  never a substitute rung invented now. Remedy executed THIS
-  session: targeted tests green, then the ONE canonical full
-  wrapper `2026-12-14T19:48:38Z` rc0 `overall_ok:true` (driver
-  2484 tests + diagnostics 27/27 green; proofs
-  `2026-12-14T19:42:53Z`, baselines bumped to match; bundled
-  pytest 178 passed; `gate190` WAIT_CAPTURE rc10 ok;
-  `eval190_runner_no_write` rc0; watcher190 step `restarted`
-  pid 12981, `after_restart` alive:true, heartbeat
-  `watcher_start` `2026-12-14T19:48:35Z`,
-  `code_stale:false`), then this proof-recording commit pushed
-  to `origin/main` (HEAD == `origin/main`). (Prior session's Stage-1
-  replay build stands: `EVAL_190_STAGE1_REPLAY_20261214T184421Z`,
-  `ok:true`, `is_verdict_rung:false`, sealed-capture fixture only,
-  treatment fills only 2 — maker starvation persists, NO tuning.)
+- Landed this session (`2026-12-14T19:54:00Z` task): NO code
+  change, NO rerun — fast check `2026-12-14T19:56:08Z` rc0
+  `COMPLETED_AT_HEAD` `overall_ok:true` quoted verbatim:
+  `watcher190` alive `true` pid `12981`, heartbeat `sleeping`
+  `2026-12-14T19:53:35Z` age `152.8` s, `code_stale:false`;
+  `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
+  `gate189` `SEALED` rc0 `ok_to_stop:true`; proofs
+  `2026-12-14T19:42:53Z` age `794.8` s, `at_baseline:true`,
+  `proofs_too_stale:false`; `venv_ok:true`;
+  `eval190_ok:true`; `eval190_stage1_ok:true`;
+  `eval190_stage1_replay_ok:true`;
+  `eval190_successor_ok:true`; `eval191_stage1_ok:true`
+  (`required:false`, gate190 `WAIT_CAPTURE`); HEAD
+  `dc65557b8…` == `origin/main`, B45 checkpoint atop proof
+  `737632640…`, `atop_proof_only_allowlisted:true`, tree
+  clean. Step 6 re-verified this session: runner190
+  `eval190_inventory_neutral_maker_replay.py --capture-dir
+  data/raw/eval189cap --no-write` rc0 `ok:true`,
+  `is_verdict_rung:false`, `written:null`, treatment fills
+  2 (maker starvation persists, NO tuning). Bottlenecks
+  removed this session: NONE mechanical — watcher190 alive
+  on current code owns the Dec-18 window, B69 (prior
+  session, below) already forces the EVAL-191 successor
+  post-seal; the only drift was stale TL;DR/baseline prose
+  quoting the prior session (B53 trap) — baselines below
+  re-anchored to the actual proofs `2026-12-14T19:42:53Z`
+  (driver 2484 + diagnostics 27, bundled 178). Explicit
+  directions ARE present (EVAL-190 Stage-2 window + B69
+  succession), so no substitute campaign is invented now
+  (early EVAL-191 build = prohibited peeking); prior
+  session's B69 build + watcher190 revival stand (full
+  detail in B69 bullet below; Stage-1 replay
+  `EVAL_190_STAGE1_REPLAY_20261214T184421Z` on sealed
+  fixture only).
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode B43..B69). Stop ONLY on rc0 + `overall_ok:true` +
   `watcher_ok:true` + `gate189_ok_to_stop:true` + `proofs_too_stale:false`
@@ -107,6 +96,12 @@ TL;DR (read this first, detail below is binding):
   re-tune or re-litigation of any sealed form (EVAL-02..189), no `src/` edits.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T19:49:16Z` (SUPERSEDED by this `2026-12-14T19:54:00Z`
+  message; the 19:49:16Z session built B69 + revived watcher190
+  pid 12981 via the green full wrapper `2026-12-14T19:48:38Z`;
+  this update re-verifies fast rc0 + step 6 verbatim and
+  re-anchors stale baseline prose — instructions unchanged;
+  full text in git),
   `2026-12-14T18:35:35Z` (SUPERSEDED by this `2026-12-14T19:30:42Z`
   message; the 18:35:35Z session built the EVAL-190 Stage-1
   replay+gate+watcher and B68 succession but never ran a wrapper
@@ -296,10 +291,10 @@ HEAD is the proof-recording commit pushed to `origin/main` (HEAD == origin/main)
 
 ### Proof baselines (full-run sessions: outputs NEWER than the prior anchor; fast rc0: at-baseline equality per B49) — quote verbatim in final message AND proof-recording commit subject
 
-- Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json` `updated_at` NEWER than `2026-12-14T18:08:39Z`, exit 0, `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys; quote the ACTUAL counts verbatim), `gate_phase:SEALED`, `gate_exit:0` (TOP-LEVEL, not under `orchestrator`), `orchestrator.overall_ok:true`, `orchestrator.failures:[]` (there is NO top-level `failures` key).
-- Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json` `generated_at` NEWER than `2026-12-14T18:08:39Z`, exit 0, `ok:true`, `audit_status:PASS` (10/10 OK, 908,206,824 bytes, 3,969,236 records on this checkout — count is checkout-local; 10 captures now incl. the sealed EVAL-189cap BTC+ETH).
-- Preflight (stdout only, no file; wrapper step-5 payload): `generated_at` NEWER than `2026-12-14T18:08:55Z`, `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1. Expected: `data/raw/eval185cap` absent. Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
-- Wrapper summary (steps 0-6, full flag form): `overall_ok:true`, generated NEWER than `2026-12-14T18:08:39Z` (this session `2026-12-14T18:13:01Z` generated, proofs `2026-12-14T18:08:39Z` — anchored to the PROOF timestamps, never to this handoff's edit time, which always postdates the printed summary; quote it verbatim); bundled pytest 123 passed (9 files — recount verbatim from `wrapper` step if the list changes); gate189 `SEALED` rc0 (terminal `20261214T175742Z`); runner `written:null`, generated `2026-12-14T18:08:56Z` this session (pooled unconditional −22.396251 / filtered −12.132321, 10 captures); `baseline_bump.action:"bumped"` to `2026-12-14T18:08:39Z` / `2026-12-14T18:08:39Z` for BOTH defaults; venv `rebuilt` then present (B55); watcher189 step ok post-seal (pid exited, heartbeat `gate_execute_done` `2026-12-14T17:57:42Z`, `ok:true` via gate `SEALED` — no EVAL-189 watcher required post-seal, B44); EVAL-190 preregistration `20261214T175919Z` standing (`eval190_stage1_ok:true`), replay probe `eval190_stage1_replay_ok:false` then (B67); SUPERSEDED 2026-12-14T18:35:35Z session: replay built (`EVAL_190_STAGE1_REPLAY_20261214T184421Z`, `eval190_stage1_replay_ok:true`) + B68 succession (`gate190`/`eval190_runner_no_write`/`watcher190` steps, `eval190_successor_ok` fast probe, bundled 176) — quote the NEW wrapper summary verbatim from the landing run, never this line.
+- Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json` `updated_at` NEWER than `2026-12-14T19:42:53Z`, exit 0, `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys; quote the ACTUAL counts verbatim), `gate_phase:SEALED`, `gate_exit:0` (TOP-LEVEL, not under `orchestrator`), `orchestrator.overall_ok:true`, `orchestrator.failures:[]` (there is NO top-level `failures` key).
+- Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json` `generated_at` NEWER than `2026-12-14T19:42:53Z`, exit 0, `ok:true`, `audit_status:PASS` (10/10 OK, 908,206,824 bytes, 3,969,236 records on this checkout — count is checkout-local; 10 captures now incl. the sealed EVAL-189cap BTC+ETH).
+- Preflight (stdout only, no file; wrapper step-5 payload): `generated_at` NEWER than `2026-12-14T19:43:10Z`, `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1. Expected: `data/raw/eval185cap` absent. Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
+- Wrapper summary (steps 0-6, full flag form): `overall_ok:true`, generated NEWER than `2026-12-14T19:42:53Z` (landing run `2026-12-14T19:48:38Z` generated, proofs `2026-12-14T19:42:53Z` — anchored to the PROOF timestamps, never to this handoff's edit time, which always postdates the printed summary; quote it verbatim); bundled pytest 178 passed (recount verbatim from `wrapper` step if the list changes); gate189 `SEALED` rc0 (terminal `20261214T175742Z`); runner190 `written:null` rc0 (treatment fills 2, sealed fixture only); `baseline_bump.action:"bumped"` to `2026-12-14T19:42:53Z` / `2026-12-14T19:42:53Z` for BOTH defaults; venv `rebuilt` then present (B55); watcher189 step ok post-seal (pid exited, heartbeat `gate_execute_done` `2026-12-14T17:57:42Z`, `ok:true` via gate `SEALED` — no EVAL-189 watcher required post-seal, B44); EVAL-190 preregistration `20261214T175919Z` standing (`eval190_stage1_ok:true`), replay probe `eval190_stage1_replay_ok:false` then (B67); SUPERSEDED 2026-12-14T18:35:35Z session: replay built (`EVAL_190_STAGE1_REPLAY_20261214T184421Z`, `eval190_stage1_replay_ok:true`) + B68 succession (`gate190`/`eval190_runner_no_write`/`watcher190` steps, `eval190_successor_ok` fast probe, bundled 176) — quote the NEW wrapper summary verbatim from the landing run, never this line.
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict): `research_state/EVAL_190_SEALED_COST_AUDIT.json` `generated_at:2026-12-12T10:36:18Z`, `ok:true`, `audit_status:PASS`, `largest_measured_loss_component:` + `residual_inventory_adverse_selection_pnl_e188`. Rerun only if its script or a source artifact changed.
 
 ### Mandatory every session, in order (steps 0-6; steps 0-5 alone = FAIL)
