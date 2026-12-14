@@ -1,0 +1,59 @@
+{
+  "prereg_id": "EVAL_190_STAGE1_PREREGISTRATION",
+  "generated_at": "2026-12-14T17:59:19Z",
+  "task": "EVAL190-INVENTORY-NEUTRAL-TOX-GATED-MAKER",
+  "is_verdict_rung": false,
+  "built_after": "EVAL_189_TOX_FILTERED_SURFACE_COMBINED_20261214T175742Z (NO-GO CONFIRMED (PASS), terminal seal 2026-12-14T17:57:42Z); generated_at inside [seal_stamp, now] per B65",
+  "stage0_audit": "research_state/EVAL_190_SEALED_COST_AUDIT.json (PASS, 2026-12-12T10:36:18Z, non-verdict)",
+  "target_component": "residual_inventory_adverse_selection_pnl_e188 (largest_measured_loss_component of the Stage-0 audit: EVAL-188 gated residual -$4273.843579 vs spread-minus-fees -$35.396085; hedge fees and spread capture are second-order)",
+  "hypothesis": "Sealed evidence: every traded form now fails net-of-cost -- unconditional surface taker (EVAL-184/185/186, 0/45 grid configs even at 0.5x cost haircut), toxicity-gated ATM-straddle maker (EVAL-188: gated fills 11 vs 571 taker baseline, gated residual inventory/adverse-selection P&L -$4273.84 dominating spread-minus-fees -$35.40), and toxicity-filtered surface taker (EVAL-189 terminal NO-GO 20261214T175742Z: filtered pooled Sharpe -1.841368, ETH -5.706104, paired permutation p=0.28535732). EVAL-190 tests the one structurally distinct remake the Stage-0 audit mandates: keep the EVAL-188 toxicity-gated maker entry (causal toxicity z_gate=1.5 / z_kill=3.0, frozen, untuned) but make residual inventory flat-by-construction -- quotes may only increase inventory when flat, must skew to the reducing side when inventory is held, and any residual delta is flattened at bar end via the perp hedge -- so adverse selection cannot accumulate as held residual inventory across bars. Primary endpoint is the itemized residual_inventory_pnl decomposition itself (net minus spread-minus-fees), with net-of-cost Sharpe as the co-primary traded-form endpoint. Exactly one new traded form (the treatment arm); the frozen EVAL-188 gated config is the control arm, never re-tuned.",
+  "arms": [
+    "control_e188_gated_replica",
+    "treatment_inventory_neutral_maker"
+  ],
+  "config_frozen": {
+    "control_e188_gated_replica": {
+      "quote_size": 1.0,
+      "max_inventory": 2.0,
+      "z_gate": 1.5,
+      "z_kill": 3.0,
+      "hedge_fee_bps": 5.0,
+      "maker_fee_bps": 0.0,
+      "markout_horizons_s": [60, 300],
+      "eval_half": 0.5,
+      "bar_seconds": 300.0,
+      "tox_signal": "tox",
+      "zwindow": 20,
+      "permutation_seed": 20261126,
+      "permutation_reps": 2000,
+      "bootstrap_reps": 2000,
+      "bootstrap_block": 5,
+      "flatten_at_bar_end": false
+    },
+    "treatment_inventory_neutral_maker": {
+      "quote_size": 1.0,
+      "max_inventory": 2.0,
+      "z_gate": 1.5,
+      "z_kill": 3.0,
+      "hedge_fee_bps": 5.0,
+      "maker_fee_bps": 0.0,
+      "markout_horizons_s": [60, 300],
+      "eval_half": 0.5,
+      "bar_seconds": 300.0,
+      "tox_signal": "tox",
+      "zwindow": 20,
+      "permutation_seed": 20261126,
+      "permutation_reps": 2000,
+      "bootstrap_reps": 2000,
+      "bootstrap_block": 5,
+      "flatten_at_bar_end": true,
+      "quote_skew": "inventory_reducing_only_when_held",
+      "entry_only_when_flat": true
+    }
+  },
+  "stage1_spec": "Replay machinery built next session(s) on sealed captures only (EVAL-188/EVAL-189 captures as mechanical fixtures): implement the treatment arm in the EVAL-188 maker replay path (quote skew + bar-end perp flatten of residual delta at hedge_fee_bps), itemize per arm: gross_spread_usd, hedge_fees_usd, maker_fees_usd, residual_inventory_pnl_usd (= net - (spread-fees)), n_fills by side/underlying, markouts 60/300s. Stage-1 emits no GO/NO-GO, tunes nothing (every config value above is frozen here), and never reads EVAL-190 Stage-2 capture data. Bundled tests must cover: flatten fires at bar end on held inventory, held-inventory quotes are reducing-side only, toxicity kill withdraws both arms, residual decomposition identity holds to rounding.",
+  "forward_floor_start": "2026-12-14T17:57:42Z",
+  "stage2_capture": "Fresh strictly-forward real BTC+ETH capture, 3.7 days, --max-per-expiry 60 via scripts/eval60_acquire_three_way.py (gate-owned command verbatim), window start strictly after 2026-12-14T17:57:42Z and disjoint from all sealed windows including EVAL-189cap [2026-12-10T17:03:14Z, 2026-12-14T17:03:14Z]. Earliest eligible trailing-window end = generated_at + 3.7 days (2026-12-18T17:59:19Z if acquired exactly at the floor). Persistent watcher (eval190 analogue of scripts/eval189_scheduled_stage2.py) sleeps to that instant, acquires, then gate --execute; sessions before then verify watcher alive + gate/runner green, never idle-wait, never manual-acquire early.",
+  "go_bar_stage2": "Treatment arm net-of-cost Sharpe > 0 on BTC and ETH and pooled; treatment residual_inventory_pnl_usd >= 0 pooled (primary endpoint: the targeted loss component is eliminated, not merely shrunk); paired permutation (treatment vs control) pooled p < 0.05; block-bootstrap 95% CI lower > 0 on treatment pooled mean return; BH-FDR alpha=0.1 any-reject across per-underlying p-values; n_fills >= 30 per underlying in treatment arm (power anti-starvation bar; below it is BLOCKED power, non-terminal); nonzero return bars > 0 per underlying; fractional max drawdown <= 0.20; pooled eval bars >= 790; EVAL-64 floor on both underlyings; window start strictly after 2026-12-14T17:57:42Z and disjoint from all sealed windows incl. EVAL-189cap. Else NO-GO CONFIRMED (PASS); floor/disjoint/power fail seals BLOCKED (non-terminal, retry on a fresh eval190capN dir).",
+  "note": "Preregistration frozen after the EVAL-189 terminal seal and before any EVAL-190 Stage-1 replay output or Stage-2 capture exists. No parameter above may be tuned on sealed or future captures; any change requires a new preregistration built before its Stage-2 window opens."
+}

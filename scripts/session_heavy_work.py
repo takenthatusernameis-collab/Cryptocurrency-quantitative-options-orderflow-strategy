@@ -207,6 +207,13 @@ EVAL190_JSON = ROOT / "research_state" / "EVAL_190_SEALED_COST_AUDIT.json"
 # after the EVAL-189 terminal seal (handoff); required before any
 # post-SEAL fast stop.
 EVAL190_STAGE1_GLOB = "EVAL_190_STAGE1_PREREGISTRATION_*.json"
+# B67: contingent EVAL-190 Stage-1 replay output (non-verdict,
+# sealed-capture replay of the preregistered control/treatment arms
+# with the itemized residual-inventory decomposition), required
+# before any post-SEAL fast stop once the preregistration probe
+# passes -- a preregistration alone must not stop every later
+# session while no replay/gate/watcher machinery exists.
+EVAL190_REPLAY_GLOB = "EVAL_190_STAGE1_REPLAY_*.json"
 # B65: terminal EVAL-189 COMBINED artifacts; the max filename stamp
 # is the seal instant detect_seal() keys on (gate _STAMP_RE form).
 EVAL189_COMBINED_GLOB = "EVAL_189_TOX_FILTERED_SURFACE_COMBINED_*.json"
@@ -218,8 +225,8 @@ WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 # module), so its commit epoch is part of the watcher's code too.
 GATE189_SCRIPT_REL = "scripts/eval189_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T07:15:59Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T07:15:59Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T18:08:39Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T18:08:39Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -648,6 +655,63 @@ def _eval190_stage1_status(
             "seal_stamp": stamp}
 
 
+def _eval190_replay_status(
+        gate_phase: Any,
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        seal_stamp: Optional[str] = None) -> Dict[str, Any]:
+    # B67: once EVAL-189 is terminally SEALED and the Stage-1
+    # preregistration probe (B62/B63/B65) passes, a preregistration
+    # alone must still never fast-stop: probed live at the
+    # 2026-12-14T17:57:42Z seal, classify_fast_state had no EVAL-190
+    # replay input, so every later session could COMPLETED_AT_HEAD
+    # rc0 on proven proofs with no replay/gate/watcher machinery
+    # built (the B62 trap recurring one rung later). Required iff
+    # gate SEALED (pre-seal ok:true, required:false -- a replay
+    # cannot legitimately exist before the preregistration it
+    # executes). A qualifying artifact carries the Stage-1 replay
+    # shape frozen in the handoff: non-empty replay_id, ok:true,
+    # is_verdict_rung:false, parseable generated_at inside
+    # [seal_stamp, now] (B65 window reused; unknown seal stamp
+    # fails closed).
+    target_dir = Path(state_dir) if state_dir is not None \
+        else ROOT / "research_state"
+    if gate_phase != "SEALED":
+        return {"ok": True, "required": False, "artifacts": [],
+                "gate_phase": gate_phase}
+    checked_at = now or datetime.now(timezone.utc)
+    stamp = seal_stamp if seal_stamp is not None \
+        else _e189_seal_stamp(target_dir)
+    seal_dt = _parse_seal_stamp(stamp)
+    if seal_dt is None:
+        return {"ok": False, "required": True, "artifacts": [],
+                "gate_phase": gate_phase, "seal_stamp": stamp,
+                "error": "seal_stamp_unknown"}
+    artifacts: List[str] = []
+    try:
+        candidates = sorted(target_dir.glob(EVAL190_REPLAY_GLOB))
+    except OSError:
+        candidates = []
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        replay_id = payload.get("replay_id")
+        generated_at = parse_iso(payload.get("generated_at"))
+        if (isinstance(replay_id, str) and bool(replay_id)
+                and payload.get("ok") is True
+                and payload.get("is_verdict_rung") is False
+                and generated_at is not None
+                and seal_dt <= generated_at <= checked_at):
+            artifacts.append(candidate.name)
+    return {"ok": bool(artifacts), "required": True,
+            "artifacts": artifacts, "gate_phase": gate_phase,
+            "seal_stamp": stamp}
+
+
 def watcher_status(*, log_path: Path = WATCHER_LOG,
                    now: Optional[datetime] = None,
                    proc_root: Path = Path("/proc")) -> Dict[str, Any]:
@@ -967,7 +1031,8 @@ def classify_fast_state(proofs: Dict[str, Any],
                         now: Optional[datetime] = None,
                         venv_ok: Optional[bool] = None,
                         eval190_ok: Optional[bool] = None,
-                        eval190_stage1_ok: Optional[bool] = None) -> Any:
+                        eval190_stage1_ok: Optional[bool] = None,
+                        eval190_replay_ok: Optional[bool] = None) -> Any:
     # B58: proven proofs are worthless as a step-6 deliverable if the
     # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
     # or no longer PASS -- an explicit eval190_ok=False from the fast
@@ -983,6 +1048,13 @@ def classify_fast_state(proofs: Dict[str, Any],
     # preregistration is not a stop state -- explicit False from the
     # fast entry point voids both branches; legacy callers that pass
     # nothing keep tree-identity semantics (like B55/B58).
+    # B67: a SEALED gate with preregistration but no qualifying
+    # Stage-1 replay output is likewise not a stop state --
+    # explicit False from the fast entry point voids both branches;
+    # legacy callers that pass nothing keep tree-identity semantics
+    # (like B55/B58/B62).
+    if eval190_replay_ok is False:
+        return "STALE_OR_DIRTY", False
     if eval190_stage1_ok is False:
         return "STALE_OR_DIRTY", False
     if eval190_ok is False:
@@ -1293,10 +1365,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         gate = fast_gate189_status()
         stage1 = _eval190_stage1_status(gate.get("phase"),
                                         now=checked_now)
+        replay = _eval190_replay_status(gate.get("phase"),
+                                        now=checked_now)
         state, fast_ok = classify_fast_state(
             proofs, head, now=checked_now, venv_ok=venv_ok,
             eval190_ok=bool(eval190["ok"]),
-            eval190_stage1_ok=bool(stage1["ok"]))
+            eval190_stage1_ok=bool(stage1["ok"]),
+            eval190_replay_ok=bool(replay["ok"]))
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         stop_ok = classify_fast_stop(
@@ -1368,6 +1443,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(bash timeout=1800000), and land it in the "
                 "proof-recording commit; never stop on SEALED + "
                 "proven proofs with no Stage-1 artifact")
+        elif not fast_ok and not replay["ok"]:
+            next_action = (
+                "EVAL-189 terminally SEALED and the EVAL-190 "
+                "Stage-1 preregistration stands, but no qualifying "
+                "EVAL-190 Stage-1 replay output exists (B67): a "
+                "preregistration alone can never fast-stop -- "
+                "build the Stage-1 replay machinery NOW per "
+                "research_state/durable_handoff.md and the frozen "
+                "preregistration (control EVAL-188 gated replica + "
+                "inventory-neutral treatment arms on sealed "
+                "captures only; itemized residual_inventory_pnl "
+                "decomposition; no GO/NO-GO, no tuning), plus the "
+                "EVAL-190 gate/watcher scripts, with tests; emit "
+                "research_state/EVAL_190_STAGE1_REPLAY_<UTC>.json "
+                "carrying a non-empty replay_id, ok:true, "
+                "is_verdict_rung:false and a parseable "
+                "generated_at at-or-after the EVAL-189 seal stamp "
+                "and not in the future (B65 window), then run the "
+                "full wrapper once: python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), and land it in the "
+                "proof-recording commit; never stop on SEALED + "
+                "preregistration + proven proofs with no replay")
         elif not fast_ok:
             next_action = (
                 "run the full wrapper once: python3 "
@@ -1448,6 +1548,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "eval190": eval190,
             "eval190_stage1_ok": bool(stage1["ok"]),
             "eval190_stage1": stage1,
+            "eval190_stage1_replay_ok": bool(replay["ok"]),
+            "eval190_stage1_replay": replay,
             "head": head,
             "session_state": state,
             "watcher_ok": bool(

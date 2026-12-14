@@ -713,6 +713,89 @@ def test_eval190_stage1_probe_b62(tmp_path):
     assert sealed["seal_stamp"] == "20261214T110000Z"
 
 
+def test_classify_fast_state_b67_sealed_without_replay_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B67: gate SEALED + preregistration present but no qualifying
+    # Stage-1 replay output (explicit eval190_replay_ok=False, as
+    # fast main() passes it post-SEAL) voids BOTH fast-ok branches --
+    # pre-fix the preregistration probe passing let every later
+    # session COMPLETED_AT_HEAD rc0 with no replay/gate/watcher
+    # machinery built (the B62 trap one rung later). True preserves
+    # both; legacy callers passing nothing keep tree-identity
+    # semantics.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_replay_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_replay_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval190_replay_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval190_replay_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_eval190_replay_probe_b67(tmp_path):
+    # Pre-seal: not required (a replay cannot legitimately exist
+    # before the preregistration it executes).
+    assert heavy._eval190_replay_status("WAIT_CAPTURE", tmp_path) == {
+        "ok": True, "required": False, "artifacts": [],
+        "gate_phase": "WAIT_CAPTURE"}
+    assert heavy._eval190_replay_status(None, tmp_path)["ok"] is True
+    # SEALED with no replay output: not ok to stop.
+    sealed = heavy._eval190_replay_status("SEALED", tmp_path)
+    assert sealed["ok"] is False and sealed["required"] is True
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    bad = tmp_path / "EVAL_190_STAGE1_REPLAY_20261214T120000Z.json"
+    bad.write_text("not json")
+    assert heavy._eval190_replay_status(
+        "SEALED", tmp_path, now=_now,
+        seal_stamp="20261214T110000Z")["ok"] is False
+    # Placeholder / wrong-shape objects do not count: the qualifying
+    # shape is replay_id + ok:true + is_verdict_rung:false +
+    # parseable generated_at inside [seal_stamp, now].
+    for broken in (
+            {},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY"},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY", "ok": False,
+             "is_verdict_rung": False,
+             "generated_at": "2026-12-14T12:00:00Z"},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY", "ok": True,
+             "is_verdict_rung": True,
+             "generated_at": "2026-12-14T12:00:00Z"},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY", "ok": True,
+             "is_verdict_rung": False, "generated_at": "not-a-date"},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY", "ok": True,
+             "is_verdict_rung": False,
+             "generated_at": "2026-12-14T10:59:59Z"},
+            {"replay_id": "EVAL_190_STAGE1_REPLAY", "ok": True,
+             "is_verdict_rung": False,
+             "generated_at": "2026-12-14T13:00:01Z"}):
+        bad.write_text(json.dumps(broken))
+        assert heavy._eval190_replay_status(
+            "SEALED", tmp_path, now=_now,
+            seal_stamp="20261214T110000Z")["ok"] is False
+    bad.write_text(json.dumps({
+        "replay_id": "EVAL_190_STAGE1_REPLAY", "ok": True,
+        "is_verdict_rung": False,
+        "generated_at": "2026-12-14T12:00:00Z"}))
+    sealed = heavy._eval190_replay_status(
+        "SEALED", tmp_path, now=_now, seal_stamp="20261214T110000Z")
+    assert sealed["ok"] is True
+    assert sealed["artifacts"] == [bad.name]
+    # Unknown seal stamp fails closed (derived-stamp path).
+    assert heavy._eval190_replay_status(
+        "SEALED", tmp_path, now=_now)["ok"] is False
+
+
 def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
     proc = tmp_path / "proc"
     entry = proc / str(pid)
