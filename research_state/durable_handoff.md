@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T04:36:04Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T05:40:40Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,48 +8,54 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T04:36:04Z`; still
+- Next session (inferred start `2026-12-14T05:40:40Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
-  deliverable: fast check `04:36:04Z` returned rc1
-  `STALE_OR_DIRTY` (code changed since the proof
-  commit `2c400679b`; HEAD is a bare
-  checkpoint `b0b169c` and the diff since
-  the proof commit is not allowlisted:
-  wrapper B64/B65 fixes, tests, handoff).
-  THIS session MUST run the one full wrapper ONCE to
-  prove the current code and land a fresh
-  proof-recording commit (baseline bumps to
-  the new proof timestamps). Watcher pid
-  5180 alive (heartbeat `working`
-  `04:34:21Z`, `code_stale:false`); venv_ok:true;
-  eval190_ok:true; gate189
-  `WAIT_CAPTURE`(10) rc10 ok_to_stop:true. No
-  manual acquisition before Dec-14; no tuning;
-  no substitute campaign (explicit directions
-  ARE present: EVAL-189 Stage-2 -> contingent
-  EVAL-190, below).
-- BOTTLENECK THIS SESSION — CODE SINCE LAST
-  PROOF COMMIT: the only blocker is
-  unproved code landed since the proof
-  commit `2c400679b` (wrapper B64/B65
-  fixes, tests, handoff); the prior
-  green wrapper `2026-12-14T02:58:37Z`
-  (overall_ok:true, bundled 121, proofs
-  `02:54:05Z`) proved B62+B63 code.
-  This session's fast check (`04:36:04Z`)
-  confirms watcher pid 5180 alive,
-  `code_stale:false`, heartbeat `working`,
-  proofs at baseline (`04:08:36Z`, age
-  ~28 min < 24 h), venv_ok:true,
+  deliverable: fast check rc1 `STALE_OR_DIRTY`
+  (tree dirty with uncommitted baseline
+  bumps from the green full wrapper
+  `2026-12-14T05:27:01Z` (overall_ok:true,
+  bundled 121, driver/audit proofs
+  `2026-12-14T05:27:01Z`, which proved the
+  B64/B65 wrapper code since proof commit
+  `2c400679b`): `scripts/session_heavy_work.py`
+  DEFAULT_DRIVER_NOT_BEFORE / DEFAULT_AUDIT_NOT_BEFORE
+  -> `2026-12-14T05:27:01Z`, EVAL_187/EVAL_67
+  proof JSONs at `2026-12-14T05:27:01Z`,
+  this handoff). THIS session MUST run
+  the ONE full wrapper ONCE; on green
+  commit the baseline-only wrapper diff
+  + this handoff as a B45/B48 allowlisted
+  proof-recording commit and push origin/main
+  (HEAD == origin/main). Do NOT stop
+  on rc1.
+- BOTTLENECK THIS SESSION — UNCOMMITTED
+  BASELINE BUMPS FROM THE GREEN FULL
+  WRAPPER RUN: the only blocker is the
+  uncommitted baseline bumps
+  (`scripts/session_heavy_work.py`
+  DEFAULT_*_NOT_BEFORE -> `2026-12-14T05:27:01Z`,
+  EVAL_187/EVAL_67 proof JSONs at
+  `2026-12-14T05:27:01Z`, this handoff);
+  the green full wrapper
+  `2026-12-14T05:27:01Z` (overall_ok:true,
+  bundled 121) proved the B64/B65
+  wrapper code. This session's fast check
+  (`05:40:40Z`) confirms watcher pid 5180
+  alive, `code_stale:false`, heartbeat
+  `working`, proofs at baseline
+  (`05:27:01Z`, age < 24 h), venv_ok:true,
   eval190_ok:true, gate189 WAIT_CAPTURE.
-  The ONLY blocker is the unproved code —
-  run the full wrapper once to prove it.
+  The ONLY blocker is the uncommitted
+  baseline bumps — run the full wrapper
+  once to land the baseline-only wrapper
+  diff + this handoff as a B45/B48
+  allowlisted proof-recording commit.
 - Watcher: pid 5180 is running
   `scripts/eval189_scheduled_stage2.py` (started
   `2026-12-14T02:29:20Z`); verified alive at fast check
-  `04:36:04Z` (heartbeat `working` `04:34:21Z`,
+  `05:40:40Z` (heartbeat `working`,
   `code_stale:false`, process_start_epoch 1797215360.8 >
   watcher-script 1797132350 and gate-module 1796908813).
   Re-verify per B44/B55/B59/B60 every session: alive,
@@ -90,6 +96,29 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T05:04:22Z` (SUPERSEDED by the
+  `2026-12-14T05:40:40Z` message; the
+  05:04:22Z message's remedy — run the
+  one full wrapper once to prove the
+  B64/B65 code since proof commit
+  `2c400679b` — was executed this
+  session via the green full wrapper
+  `2026-12-14T05:27:01Z`; tree left
+  dirty with uncommitted baseline
+  bumps `05:27:01Z`; full text in git),
+  `2026-12-14T04:36:04Z` (SUPERSEDED by the
+  `2026-12-14T05:04:22Z` message; fast check
+  `05:04:22Z` returned rc1 `STALE_OR_DIRTY`
+  because code changed since proof commit
+  `2c400679b` (wrapper B64/B65
+  fixes, tests, handoff) while the
+  dirty-wrapper bottleneck of the
+  `2026-12-14T04:36:04Z` message was
+  already cleared by commit
+  `b0b169c`; watcher pid 5180 alive,
+  heartbeat `working`, code_stale:false,
+  proofs at baseline `04:08:36Z`,
+  gate189 WAIT_CAPTURE rc10; full text in git),
   `2026-12-14T04:17:07Z` (SUPERSEDED by the
   `2026-12-14T04:36:04Z` message; fast check
   `04:36:04Z` returned rc1 `STALE_OR_DIRTY`
