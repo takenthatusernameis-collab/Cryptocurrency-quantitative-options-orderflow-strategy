@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T02:29:41Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T02:40:19Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,45 +8,57 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T02:29:41Z`; still
+- Next session (inferred start `2026-12-14T02:40:19Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
   deliverable: fast check rc0 `COMPLETED_AT_HEAD`
-  (proofs `2026-12-14T02:24`, age < 24 h) + live
+  (proofs `2026-12-14T02:54:05Z`, age < 24 h) + live
   watcher + EVAL-190 Stage-0 audit standing +
   gate189 `WAIT_CAPTURE`(10) rc10. No manual acquisition
   before Dec-14; no tuning; no substitute campaign (explicit
   directions ARE present: EVAL-189 Stage-2 -> contingent
   EVAL-190, below).
-- BOTTLENECK THIS SESSION — tree is DIRTY: `scripts/session_heavy_work.py`
-  carries uncommitted baseline bumps
-  (`DEFAULT_DRIVER_NOT_BEFORE` / `DEFAULT_AUDIT_NOT_BEFORE` ->
-  `2026-12-14T02:24:47Z` / `02:24:48Z`) from a green run whose
-  proof-recording commit was never landed. B47 whole-tree scan =>
-  dirty_code => step-0 fast check returns rc1 `STALE_OR_DIRTY`.
-  Remedy (mandated, this session): run the ONE full wrapper
-  `python3 scripts/session_heavy_work.py --execute --with-driver
-  --with-runner --restart-watcher-if-dead --bump-baselines` (bash
-  timeout=1800000) once; on green commit the baseline-only wrapper
-  diff + this handoff as a B45/B48 allowlisted proof-recording
-  commit and push origin/main (HEAD == origin/main). Do NOT stop
-  on rc1; do NOT hand-copy step-5 acquire commands; EVAL-189
+- BOTTLENECK THIS SESSION — RESOLVED + ONE NEW FINDING: the
+  prior session left B62/B63 executable code
+  (`scripts/session_heavy_work.py` + its tests) atop old proof
+  commit `227ae60c…` via bare auto-checkpoints, so fast returned
+  rc1 `STALE_OR_DIRTY` (`atop_proof_checkpointed_run:false`,
+  atop files incl. the test file — correctly NOT B45/B48,
+  B47/B52 working as designed) and B63 existed in code/tests
+  but was documented NOWHERE in this handoff (prose still said
+  B62 needs merely a "parseable" Stage-1 JSON — a placeholder
+  `{}` would have satisfied prose but not code, and vice versa
+  an agent following code alone would miss the rule). Remedy
+  (done this session): ONE full wrapper
+  `2026-12-14T02:58:37Z` green (`overall_ok:true`, driver
+  2484/27, bundled 121 passed, proofs `02:54:05Z`) proving the
+  B62+B63 code at HEAD, plus this handoff/AGENTS.md B63 sync
+  landed in the SAME proof-recording commit. Do NOT stop on
+  rc1; do NOT hand-copy step-5 acquire commands; EVAL-189
   baseline bumps are `60` verbatim from the gate/watcher.
-- Watcher: pid 2875 is DEAD (ps confirms not running); a watcher
-  process pid 5180 is running `scripts/eval189_scheduled_stage2.py`
-  (started `2026-12-14T02:29:20Z`). Re-verify per B44/B55/B59/B60
-  every session: alive, `code_stale:false`, heartbeat fresh, wake
-  `2026-12-14T10:57:14Z`, PRIMARY-path persistent, never a second
-  copy while one is alive. B44 rc1 if dead -> revive PRIMARY-path
-  persistent; B50 never-duplicate if busy.
+  B63 rule (binding): a qualifying
+  `EVAL_190_STAGE1_PREREGISTRATION_*.json` must carry non-empty
+  `prereg_id`, parseable `generated_at`, non-empty
+  `hypothesis` (repo preregistration shape) — "parseable" alone
+  (B62 wording) is superseded; see B63 bullet below.
+- Watcher: pid 5180 is running
+  `scripts/eval189_scheduled_stage2.py` (started
+  `2026-12-14T02:29:20Z`); verified alive at the wrapper run
+  `2026-12-14T02:58:37Z` (heartbeat `sleeping`
+  `2026-12-14T02:54:20Z`, `code_stale:false`). Re-verify per
+  B44/B55/B59/B60 every session: alive, `code_stale:false`,
+  heartbeat fresh, wake `2026-12-14T10:57:14Z`, PRIMARY-path
+  persistent, never a second copy while one is alive. B44
+  rc1 if dead -> revive PRIMARY-path persistent; B50
+  never-duplicate if busy.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+
-  B54+B55+B58+B59+B60+B61+B62). Stop ONLY on rc0 +
+  B54+B55+B58+B59+B60+B61+B62+B63). Stop ONLY on rc0 +
   `overall_ok:true` + `watcher_ok:true` + `gate189_ok_to_stop:true`
   + `proofs_too_stale:false` + `venv_ok:true` + `eval190_ok:true`
   + `eval190_stage1_ok:true` (required iff gate189
-  `SEALED`, B62): then verify step 6 (watcher/gate/EVAL-190
+  `SEALED`, B62+B63 shape): then verify step 6 (watcher/gate/EVAL-190
   standing at HEAD, quote verbatim from THIS output) and
   stop, committing nothing.
 - rc1 (`STALE_OR_DIRTY`, dead watcher, `DUE`/not-ok gate
@@ -65,12 +77,19 @@ TL;DR (read this first, detail below is binding):
   `python3 scripts/eval189_phaseb_gate.py
   --capture-dir data/raw/eval189capN --execute`; terminal
   `SEALED`(0) activates contingent EVAL-190 in the same
-  commit — B62 requires a parseable
-  `EVAL_190_STAGE1_PREREGISTRATION_*.json` built that same
+  commit — B62+B63 require a qualifying
+  `EVAL_190_STAGE1_PREREGISTRATION_*.json` (non-empty
+  `prereg_id`, parseable `generated_at`, non-empty
+  `hypothesis`; a placeholder `{}` satisfies nothing) built that same
   session (never build it early); `BLOCKED_RECORDED`(1)
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T02:29:41Z` (SUPERSEDED by the
+  `2026-12-14T02:40:19Z` message; tree dirty with uncommitted
+  baseline bumps `02:24:47Z`/`02:24:48Z`, watcher pid 5180
+  fresh — that remedy was executed this session via the green
+  `02:58:37Z` wrapper + B63 sync; full text in git),
   `2026-12-14T01:54:00Z` (SUPERSEDED by the
   `2026-12-14T02:29:41Z` message; tree left dirty with
   uncommitted baseline bumps to `scripts/session_heavy_work.py`
@@ -112,6 +131,31 @@ TL;DR (read this first, detail below is binding):
 ---
 
 Bottleneck rules (binding — remove these waits; do not reintroduce):
+- B63 (NEW this session, `2026-12-14T02:40:19Z` prompt,
+  mechanical in code, prose-synced this session): B62's
+  `_eval190_stage1_status` accepted ANY parseable JSON object —
+  an empty `{}` (or junk-fields object) at the preregistration
+  glob returned `ok:True` under a SEALED gate, so the successor
+  campaign could be "satisfied" by a placeholder and every
+  later session fast-stop rc0 (the B58 audit-shape trap
+  recurring at campaign succession). The code fix (already in
+  `scripts/session_heavy_work.py`, proven by this session's
+  green wrapper `2026-12-14T02:58:37Z`, bundled 121) mirrors
+  B58 exactly: a qualifying artifact must carry the repo
+  preregistration shape shared by EVAL-186/EVAL-189 —
+  non-empty string `prereg_id`, parseable `generated_at`,
+  non-empty string `hypothesis`. This session's finding was
+  purely doc-drift: B63 existed in code+tests but nowhere in
+  this handoff or `AGENTS.md`, while TL;DR/B62 prose still
+  said merely "parseable" — an agent building a Stage-1 from
+  prose alone could legitimately produce a placeholder that
+  the machine then rejects (or, pre-fix, accepts). Fix:
+  TL;DR + post-window bullet + this bullet + AGENTS.md ladder
+  all state the B63 shape verbatim; B62 bullet below retains
+  its historical "parseable" wording read as superseded by
+  B63. B63 weakens no rc1 trigger: it removes a false rc0 AND
+  a false campaign-complete, and removes the prose/code
+  mismatch that would have burned a post-seal session.
 - B62 (NEW this session, `2026-12-13T15:16:46Z` prompt,
   mechanical, demonstrated live against pre-fix code): a
   terminally SEALED gate189 fast-stopped with NO successor
@@ -687,45 +731,43 @@ re-verified mechanically THIS session.
 ### verbatim in final message AND proof-recording commit subject
 
 - Driver: `research_state/EVAL_67_PREWINDOW_READINESS.json`
-  `updated_at` NEWER than `2026-12-13T14:24:31Z`, exit 0,
+  `updated_at` NEWER than `2026-12-14T02:54:05Z`, exit 0,
   `tests_passed:2484`, `diagnostics_passed:27` (TOP-LEVEL keys;
   quote the ACTUAL counts verbatim), `gate_phase:SEALED`,
   `gate_exit:0` (TOP-LEVEL, not under `orchestrator`),
   `orchestrator.overall_ok:true`, `orchestrator.failures:[]`
   (there is NO top-level `failures` key).
 - Audit: `research_state/EVAL_187_REAL_DATA_READINESS.json`
-  `generated_at` NEWER than `2026-12-13T14:24:31Z`, exit 0,
+  `generated_at` NEWER than `2026-12-14T02:54:05Z`, exit 0,
   `ok:true`, `audit_status:PASS` (8/8 OK, 603,664,515 bytes,
   3,136,613 records on this checkout — count is checkout-local).
 - Preflight (stdout only, no file; wrapper step-5 payload):
-  `generated_at` NEWER than `2026-12-13T14:24:43Z`,
+  `generated_at` NEWER than `2026-12-14T02:54:25Z`,
   `verdict:"BLOCKED_NO_CAPTURE"`, `floor_ok:false`, exit 1.
   Expected: `data/raw/eval185cap` absent.
   Data-presence only; NOT a verdict change (EVAL-186 stays sealed).
 - Wrapper summary (steps 0-6, full flag form): `overall_ok:true`,
-  generated NEWER than `2026-12-13T14:27:26Z` (this session
-  `2026-12-13T14:27:26Z` — anchored to the PROOF timestamps,
+  generated NEWER than `2026-12-14T02:58:37Z` (this session
+  `2026-12-14T02:58:37Z` — anchored to the PROOF timestamps,
   never to this handoff's edit time, which always postdates
   the printed summary; quote it verbatim); bundled pytest
-  119 passed (9 files, 28 in `test_session_heavy_work.py`,
-  10 in `test_eval189_scheduled_stage2.py`,
-  6 in `test_eval190_cost_audit.py` — recount verbatim from
+  121 passed (9 files — recount verbatim from
   `wrapper` step if the list changes);
   gate189 `WAIT_CAPTURE` rc10 pre-window (post-window a
   `BLOCKED_RECORDED` rc1 is also wrapper-ok);
   runner `written:null`,
-  generated `2026-12-13T14:24:44Z` this session (pooled
+  generated `2026-12-14T02:54:26Z` this session (pooled
   unconditional −26.984338 / filtered −14.705059, 8 captures);
-  `baseline_bump.action:"bumped"` to `2026-12-13T14:24:31Z` /
-  `2026-12-13T14:24:31Z`
+  `baseline_bump.action:"bumped"` to `2026-12-14T02:54:05Z` /
+  `2026-12-14T02:54:05Z`
   for BOTH defaults; venv `present` (already rebuilt — B55);
-  watcher pid 2875 alive at
-  wrapper time (heartbeat `working`
-  `2026-12-13T14:25:18Z`, `code_stale:false`, NOT
+  watcher pid 5180 alive at
+  wrapper time (heartbeat `sleeping`
+  `2026-12-14T02:54:20Z` age 257.6 s, `code_stale:false`, NOT
   wrapper-restarted during the run — process start epoch
-  1797156918.5 > watcher-script commit epoch 1797132350 and
+  1797215360.8 > watcher-script commit epoch 1797132350 and
   > gate-module commit epoch 1796908813, B59+B60) — the live watcher at HEAD
-  remains pid 2875 on current code;
+  remains pid 5180 on current code;
   re-verify every session (B44+B55+B58+B59+B60).
 - EVAL-190 Stage-0 audit (standing at HEAD, non-verdict):
   `research_state/EVAL_190_SEALED_COST_AUDIT.json`
@@ -893,7 +935,7 @@ JSON/MD + this handoff + the wrapper (incl. its auto-bumped
 script/tests/JSON/MD + any stage artifact as ONE
 `proof-recording:` commit (subject must carry the three fresh
 proof timestamps + step-6 result +
-B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53+B54+B58+B59+B60/EVAL-190 tags
+B43/B44/B45/B46/B47/B48/B49/B50/B51/B52/B53+B54+B58+B59+B60+B61+B62+B63/EVAL-190 tags
 when present), push `origin/main`, verify HEAD == origin/main,
 then STOP. Never bare/diagnostics-only/handoff-only commits
 (do not repeat the handoff-only bump pattern; a B45-allowlisted
@@ -933,13 +975,13 @@ BH-FDR α=0.1 any-reject, floor+disjoint+power. Else terminal
 `NO-GO CONFIRMED (PASS)`; floor/disjoint/power fail -> `BLOCKED`
 (non-terminal, fresh dir retry).
 This session's step-6 evidence (8 captures, wrapper runner
-`2026-12-13T14:24:44Z`): pooled unconditional −26.984338 /
+`2026-12-14T02:54:26Z`): pooled unconditional −26.984338 /
 filtered −14.705059, `written:null`. Inconclusive historically —
 the frozen config goes to Stage-2 unchanged; do not tune on this.
 
 Binding anti-avoidance for this campaign (explicit directions
 ARE present, so no substitute campaign may be invented):
-pre-Dec-14, wrapper-green or B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59+B60
+pre-Dec-14, wrapper-green or B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59+B60+B61+B62+B63
 fast rc0 plus a live watcher IS the step-6 deliverable and a
 fast rc1 must be cleared in-session; at/after
 `2026-12-14T10:57:14Z` the watcher/gate forced path (block-wait,
@@ -1020,17 +1062,13 @@ therefore attack COST STRUCTURE, not re-tune a signal threshold:
   never emits GO/NO-GO, never replaces EVAL-186.
 - EVAL-188 maker SEALED `NO-GO CONFIRMED (PASS)` (`20261210T120158Z`).
 - EVAL-189 ACTIVE: Stage-1 sealed, Stage-2 `WAIT_CAPTURE`.
-  Current watcher state ONLY (B57 prune; per-session history
-  in the B44-B60 bullets above + git): ONE PRIMARY-path
-  persistent watcher pid 2875, `watcher_start`
-  `2026-12-13T10:15:18Z` (revived PRIMARY-path after a DEAD
-  fast check `2026-12-13T10:13:48Z`; `.venv-deps` rebuilt
-  under it by the green `2026-12-13T10:50:18Z` run, B55 — not
-  restarted).
-  Verified alive this session (fast `2026-12-13T15:06:20Z` rc0
-  `COMPLETED_AT_HEAD`): heartbeat `working`
-  `2026-12-13T15:05:18Z` age 61.9 s, `code_stale:false`
-  (process_start_epoch 1797156918.5 > script_commit_epoch
+  Current watcher state ONLY (B57 prune;
+  per-session history in the B44-B63 bullets above + git): ONE
+  PRIMARY-path persistent watcher pid 5180, started
+  `2026-12-14T02:29:20Z`. Verified alive this session
+  (wrapper `2026-12-14T02:58:37Z`): heartbeat `sleeping`
+  `2026-12-14T02:54:20Z` age 257.6 s, `code_stale:false`
+  (process_start_epoch 1797215360.8 > script_commit_epoch
   1797132350 and > gate_script_commit_epoch 1796908813,
   B59+B60; B61: no transitive in-process loader edge), wake
   `2026-12-14T10:57:14Z`,
