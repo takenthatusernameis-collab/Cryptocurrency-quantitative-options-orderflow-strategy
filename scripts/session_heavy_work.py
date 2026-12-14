@@ -428,6 +428,33 @@ GATE191_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
 # must mirror the frozen EVAL-189/EVAL-190/EVAL-191 gate contract).
 GATE192_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
                        "BLOCKED_RECORDED": 1}
+# B75 (2026-12-14): the B69..B74 ladder burned one session per probe
+# per rung (preregistration, then replay, then successor -- and the
+# prior session often left the code unproven, forcing a wasted
+# wrapper cycle). B75 replaces the open-ended ladder with ONE generic
+# successor engine for every rung >= 193: _rung_stage1_status /
+# _rung_replay_status / _rung_successor_status + _generic_successor_chain
+# walk rungs 193..209 while each predecessor gate is SEALED, applying
+# the identical B63+B65 preregistration shape, B67 replay shape, and
+# B71/B74 frozen gate/watcher contract parameterized by rung number.
+# Explicit _eval193_*/classify_gate193/fast_gate193_status/
+# watcher193_status aliases delegate to the generic engine so the
+# 193 rung reads exactly like 191/192. Future rungs (194+) need NO new
+# wrapper probe session: the chain itself requires their
+# preregistration+replay+gate+watcher same-session after each seal,
+# and scripts/eval<N>_phaseb_gate.py /
+# scripts/eval<N>_scheduled_stage2.py are the frozen names it probes.
+GATE193_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
+                       "BLOCKED_RECORDED": 1}
+GENERIC_SUCCESSOR_FIRST_RUNG = 193
+GENERIC_SUCCESSOR_MAX_RUNG = 209
+WATCHER193_SCRIPT = "eval193_scheduled_stage2.py"
+WATCHER193_LOG = ROOT / "research_state" / "EVAL_193_WATCHER_LOG.jsonl"
+WATCHER193_SCRIPT_REL = "scripts/eval193_scheduled_stage2.py"
+GATE193_SCRIPT_REL = "scripts/eval193_phaseb_gate.py"
+EVAL193_STAGE1_GLOB = "EVAL_193_STAGE1_PREREGISTRATION_*.json"
+EVAL193_REPLAY_GLOB = "EVAL_193_STAGE1_REPLAY_*.json"
+EVAL192_COMBINED_GLOB = "EVAL_192_*_COMBINED_*.json"
 
 
 def _utc_now_iso() -> str:
@@ -512,6 +539,28 @@ def find_watcher191_process(proc_root: Path = Path("/proc")) -> Optional[int]:
 def find_watcher192_process(proc_root: Path = Path("/proc")) -> Optional[int]:
     # B74: EVAL-192 successor watcher finder, same rules as B68/B71.
     return _find_watcher_process_for(proc_root, WATCHER192_SCRIPT)
+
+
+def is_watcher_rung_argv(argv: Sequence[str], rung: int) -> bool:
+    # B75: exact-token match for any generic-rung watcher.
+    return _is_watcher_argv_for(argv, f"eval{rung}_scheduled_stage2.py")
+
+
+def find_watcher_rung_process(
+        proc_root: Path = Path("/proc"), rung: int = 193) -> Optional[int]:
+    # B75: generic successor watcher finder, same rules as B68/B71/B74.
+    return _find_watcher_process_for(
+        proc_root, f"eval{rung}_scheduled_stage2.py")
+
+
+def is_watcher193_argv(argv: Sequence[str]) -> bool:
+    # B75: EVAL-193 watcher argv, same rules (generic-engine alias).
+    return is_watcher_rung_argv(argv, 193)
+
+
+def find_watcher193_process(proc_root: Path = Path("/proc")) -> Optional[int]:
+    # B75: EVAL-193 watcher finder (generic-engine alias).
+    return find_watcher_rung_process(proc_root, 193)
 
 
 def last_heartbeat(log_path: Path = WATCHER_LOG) -> Optional[Dict[str, Any]]:
@@ -648,6 +697,41 @@ def gate192_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
                 and payload.get("phase") != "DUE")
 
 
+def classify_gate_rung(rc: int, payload: Dict[str, Any]) -> bool:
+    # B75: frozen phase/rc contract for every generic rung >= 193.
+    phase = payload.get("phase")
+    return phase in GATE193_RC_BY_PHASE         and GATE193_RC_BY_PHASE[phase] == rc
+
+
+def gate_rung_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
+    # B75/B44 mirror: WAIT_CAPTURE or SEALED only.
+    phase = payload.get("phase")
+    if phase == "WAIT_CAPTURE":
+        return rc == 10
+    if phase == "SEALED":
+        return rc == 0
+    return False
+
+
+def gate_rung_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
+    # B75/B64 mirror: DUE is classified but never execute-green.
+    return bool(classify_gate_rung(rc, payload)
+                and payload.get("phase") != "DUE")
+
+
+def classify_gate193(rc: int, payload: Dict[str, Any]) -> bool:
+    # B75: EVAL-193 alias of the generic rung contract.
+    return classify_gate_rung(rc, payload)
+
+
+def gate193_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
+    return gate_rung_ok_to_stop(rc, payload)
+
+
+def gate193_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
+    return gate_rung_execute_ok(rc, payload)
+
+
 def classify_fast_stop(fast_ok: bool, watcher_alive: bool,
                        gate_rc: int, gate_payload: Dict[str, Any],
                        watcher_code_stale: Optional[bool] = None) -> bool:
@@ -742,6 +826,34 @@ def fast_gate192_status(
     return {"phase": payload.get("phase"), "rc": rc,
             "classify_ok": classify_gate192(rc, payload),
             "ok_to_stop": gate192_ok_to_stop(rc, payload)}
+
+
+def fast_gate_rung_status(
+        rung: int,
+        runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    # B75: generic successor gate probe for fast mode (no --execute).
+    # Only invoked once the predecessor gate is SEALED and this rung's
+    # replay stands, i.e. after its gate script must exist.
+    try:
+        proc = runner(
+            [sys.executable, f"scripts/eval{rung}_phaseb_gate.py"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+        rc = int(proc.returncode)
+        payload = json.loads(proc.stdout)
+        if not isinstance(payload, dict):
+            payload = {}
+    except Exception as exc:
+        return {"phase": None, "rc": None, "ok_to_stop": False,
+                "error": str(exc)}
+    return {"phase": payload.get("phase"), "rc": rc,
+            "classify_ok": classify_gate_rung(rc, payload),
+            "ok_to_stop": gate_rung_ok_to_stop(rc, payload)}
+
+
+def fast_gate193_status(
+        runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    # B75: EVAL-193 alias of the generic gate probe.
+    return fast_gate_rung_status(193, runner=runner)
 
 
 def classify_driver_step(rc: int) -> bool:
@@ -961,6 +1073,23 @@ def _e191_seal_stamp(state_dir: Path) -> Optional[str]:
     stamps: List[str] = []
     try:
         candidates = sorted(state_dir.glob(EVAL191_COMBINED_GLOB))
+    except OSError:
+        return None
+    for candidate in candidates:
+        found = _SEAL_STAMP_RE.findall(candidate.name)
+        if found:
+            stamps.append(max(found))
+    return max(stamps) if stamps else None
+
+
+def _rung_seal_stamp(state_dir: Path, prev_rung: int) -> Optional[str]:
+    # B75/B65: terminal seal stamp of prev_rung = max filename stamp
+    # over its COMBINED artifacts (builder must name the terminal
+    # artifact EVAL_<prev>_<FORM>_COMBINED_<UTC>.json, 189..192 pattern).
+    stamps: List[str] = []
+    try:
+        candidates = sorted(
+            state_dir.glob(f"EVAL_{prev_rung}_*_COMBINED_*.json"))
     except OSError:
         return None
     for candidate in candidates:
@@ -1274,6 +1403,221 @@ def _eval192_successor_status(
             "watcher192_pid": watcher192.get("process_pid")}
 
 
+def _rung_stage1_status(
+        prev_phase: Any,
+        rung: int,
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        seal_stamp: Optional[str] = None) -> Dict[str, Any]:
+    # B75 generic engine (B63+B65, mirroring _eval192_stage1_status):
+    # required iff the predecessor gate is SEALED; pre-seal ok:true,
+    # required:false (building early is prohibited peeking -- the form
+    # depends on the predecessor verdict). Qualifying shape: non-empty
+    # prereg_id + non-empty hypothesis + generated_at in [seal, now];
+    # unknown seal stamp fails closed.
+    target_dir = Path(state_dir) if state_dir is not None \
+        else ROOT / "research_state"
+    if prev_phase != "SEALED":
+        return {"ok": True, "required": False, "artifacts": [],
+                "rung": rung, "prev_rung": rung - 1,
+                "prev_phase": prev_phase}
+    checked_at = now or datetime.now(timezone.utc)
+    stamp = seal_stamp if seal_stamp is not None \
+        else _rung_seal_stamp(target_dir, rung - 1)
+    seal_dt = _parse_seal_stamp(stamp)
+    if seal_dt is None:
+        return {"ok": False, "required": True, "artifacts": [],
+                "rung": rung, "prev_rung": rung - 1,
+                "prev_phase": prev_phase, "seal_stamp": stamp,
+                "error": "seal_stamp_unknown"}
+    artifacts: List[str] = []
+    try:
+        candidates = sorted(target_dir.glob(
+            f"EVAL_{rung}_STAGE1_PREREGISTRATION_*.json"))
+    except OSError:
+        candidates = []
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        prereg_id = payload.get("prereg_id")
+        hypothesis = payload.get("hypothesis")
+        generated_at = parse_iso(payload.get("generated_at"))
+        if (isinstance(prereg_id, str) and bool(prereg_id)
+                and generated_at is not None
+                and seal_dt <= generated_at <= checked_at
+                and isinstance(hypothesis, str) and bool(hypothesis)):
+            artifacts.append(candidate.name)
+    return {"ok": bool(artifacts), "required": True,
+            "artifacts": artifacts, "rung": rung,
+            "prev_rung": rung - 1, "prev_phase": prev_phase,
+            "seal_stamp": stamp}
+
+
+def _rung_replay_status(
+        prev_phase: Any,
+        rung: int,
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        seal_stamp: Optional[str] = None) -> Dict[str, Any]:
+    # B75 generic engine (B67 shape, mirroring _eval192_replay_status):
+    # required iff predecessor SEALED; non-empty replay_id, ok:true,
+    # is_verdict_rung:false, generated_at in [seal, now]; unknown
+    # seal stamp fails closed.
+    target_dir = Path(state_dir) if state_dir is not None \
+        else ROOT / "research_state"
+    if prev_phase != "SEALED":
+        return {"ok": True, "required": False, "artifacts": [],
+                "rung": rung, "prev_rung": rung - 1,
+                "prev_phase": prev_phase}
+    checked_at = now or datetime.now(timezone.utc)
+    stamp = seal_stamp if seal_stamp is not None \
+        else _rung_seal_stamp(target_dir, rung - 1)
+    seal_dt = _parse_seal_stamp(stamp)
+    if seal_dt is None:
+        return {"ok": False, "required": True, "artifacts": [],
+                "rung": rung, "prev_rung": rung - 1,
+                "prev_phase": prev_phase, "seal_stamp": stamp,
+                "error": "seal_stamp_unknown"}
+    artifacts: List[str] = []
+    try:
+        candidates = sorted(target_dir.glob(
+            f"EVAL_{rung}_STAGE1_REPLAY_*.json"))
+    except OSError:
+        candidates = []
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        replay_id = payload.get("replay_id")
+        generated_at = parse_iso(payload.get("generated_at"))
+        if (isinstance(replay_id, str) and bool(replay_id)
+                and payload.get("ok") is True
+                and payload.get("is_verdict_rung") is False
+                and generated_at is not None
+                and seal_dt <= generated_at <= checked_at):
+            artifacts.append(candidate.name)
+    return {"ok": bool(artifacts), "required": True,
+            "artifacts": artifacts, "rung": rung,
+            "prev_rung": rung - 1, "prev_phase": prev_phase,
+            "seal_stamp": stamp}
+
+
+def _rung_successor_status(
+        prev_phase: Any,
+        replay_ok: Any,
+        rung: int,
+        gate: Optional[Dict[str, Any]] = None,
+        watcher: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    # B75 generic engine (mirroring _eval192_successor_status): required
+    # iff predecessor SEALED and this rung's replay stands; gate must be
+    # ok-to-stop AND (SEALED or live current-code watcher). Missing
+    # gate script / dead watcher / DUE all fail closed.
+    gate = gate or {}
+    watcher = watcher or {}
+    required = bool(prev_phase == "SEALED" and replay_ok is True)
+    if not required:
+        return {"ok": True, "required": False, "rung": rung,
+                "prev_rung": rung - 1, "prev_phase": prev_phase,
+                "gate_phase": gate.get("phase")}
+    ok = bool(
+        gate.get("ok_to_stop")
+        and (gate.get("phase") == "SEALED"
+             or (watcher.get("alive")
+                 and watcher.get("code_stale") is not True)))
+    return {"ok": ok, "required": True, "rung": rung,
+            "prev_rung": rung - 1, "prev_phase": prev_phase,
+            "gate_phase": gate.get("phase"),
+            "gate_rc": gate.get("rc"),
+            "gate_ok_to_stop": bool(gate.get("ok_to_stop")),
+            "gate_error": gate.get("error"),
+            "watcher_alive": bool(watcher.get("alive")),
+            "watcher_code_stale": watcher.get("code_stale"),
+            "watcher_pid": watcher.get("process_pid")}
+
+
+def _generic_successor_chain(
+        first_prev_phase: Any,
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        gate_probe: Optional[Callable[[int], Dict[str, Any]]] = None,
+        watcher_probe: Optional[Callable[[int], Dict[str, Any]]] = None
+        ) -> Dict[str, Any]:
+    # B75: walk rungs 193..209 while each predecessor gate is SEALED.
+    # Stops (ok:true) at the first non-SEALED predecessor -- later
+    # rungs cannot be required yet. Stops (ok:false, first_failure set)
+    # at the first rung whose preregistration/replay/successor fails
+    # or whose gate is DUE. This one loop replaces the B69..B74
+    # one-probe-per-session ladder for every future rung.
+    gate_probe = gate_probe or (lambda rung: fast_gate_rung_status(rung))
+    watcher_probe = watcher_probe or (
+        lambda rung: watcher_rung_status(rung, now=now))
+    rungs: Dict[str, Any] = {}
+    ok = True
+    first_failure: Optional[Dict[str, Any]] = None
+    prev_phase = first_prev_phase
+    for rung in range(GENERIC_SUCCESSOR_FIRST_RUNG,
+                      GENERIC_SUCCESSOR_MAX_RUNG + 1):
+        stage1 = _rung_stage1_status(prev_phase, rung, state_dir, now)
+        replay = _rung_replay_status(prev_phase, rung, state_dir, now)
+        watcher = watcher_probe(rung)
+        if prev_phase == "SEALED" and replay["ok"]:
+            gate = gate_probe(rung)
+        else:
+            gate = {"phase": None, "rc": None, "classify_ok": False,
+                    "ok_to_stop": False, "skipped": "not_required"}
+        successor = _rung_successor_status(
+            prev_phase, bool(replay["ok"]), rung, gate, watcher)
+        entry = {"stage1": stage1, "replay": replay,
+                 "successor": successor, "gate": gate,
+                 "watcher": watcher}
+        rungs[str(rung)] = entry
+        if prev_phase != "SEALED":
+            break
+        kind = None
+        if not stage1["ok"]:
+            kind = "stage1"
+        elif not replay["ok"]:
+            kind = "replay"
+        elif gate.get("phase") == "DUE":
+            kind = "due"
+        elif not successor["ok"]:
+            kind = "successor"
+        if kind is not None:
+            ok = False
+            first_failure = {"rung": rung, "kind": kind}
+            break
+        if gate.get("phase") != "SEALED":
+            break
+        prev_phase = gate.get("phase")
+    return {"ok": ok, "rungs": rungs, "first_failure": first_failure,
+            "first_rung": GENERIC_SUCCESSOR_FIRST_RUNG}
+
+
+def _eval193_stage1_status(gate192_phase: Any, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+    # B75: EVAL-193 alias of the generic stage-1 probe (prev = 192).
+    return _rung_stage1_status(gate192_phase, 193, *args, **kwargs)
+
+
+def _eval193_replay_status(gate192_phase: Any, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+    # B75: EVAL-193 alias of the generic replay probe (prev = 192).
+    return _rung_replay_status(gate192_phase, 193, *args, **kwargs)
+
+
+def _eval193_successor_status(gate192_phase: Any, replay193_ok: Any,
+                              gate193: Optional[Dict[str, Any]] = None,
+                              watcher193: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    # B75: EVAL-193 alias of the generic successor probe (prev = 192).
+    return _rung_successor_status(
+        gate192_phase, replay193_ok, 193, gate193, watcher193)
+
+
 def _eval190_stage1_status(
         gate_phase: Any,
         state_dir: Optional[Path] = None,
@@ -1480,6 +1824,28 @@ def watcher192_status(*, log_path: Path = WATCHER192_LOG,
         log_path=log_path, now=now, proc_root=proc_root,
         pid_finder=find_watcher192_process,
         watcher_rel=WATCHER192_SCRIPT_REL, gate_rel=GATE192_SCRIPT_REL)
+
+
+def watcher_rung_status(rung: int,
+                        *, log_path: Optional[Path] = None,
+                        now: Optional[datetime] = None,
+                        proc_root: Path = Path("/proc")) -> Dict[str, Any]:
+    # B75: generic successor-watcher probe (log/argv/gate epochs).
+    return _watcher_status_impl(
+        log_path=log_path or (ROOT / "research_state"
+                              / f"EVAL_{rung}_WATCHER_LOG.jsonl"),
+        now=now, proc_root=proc_root,
+        pid_finder=lambda root, r=rung: find_watcher_rung_process(root, r),
+        watcher_rel=f"scripts/eval{rung}_scheduled_stage2.py",
+        gate_rel=f"scripts/eval{rung}_phaseb_gate.py")
+
+
+def watcher193_status(*, log_path: Path = WATCHER193_LOG,
+                      now: Optional[datetime] = None,
+                      proc_root: Path = Path("/proc")) -> Dict[str, Any]:
+    # B75: EVAL-193 alias of the generic watcher probe.
+    return watcher_rung_status(
+        193, log_path=log_path, now=now, proc_root=proc_root)
 
 
 def _child_env() -> Dict[str, str]:
@@ -1763,7 +2129,11 @@ def classify_fast_state(proofs: Dict[str, Any],
                         eval191_successor_ok: Optional[bool] = None,
                         eval192_stage1_ok: Optional[bool] = None,
                         eval192_replay_ok: Optional[bool] = None,
-                        eval192_successor_ok: Optional[bool] = None) -> Any:
+                        eval192_successor_ok: Optional[bool] = None,
+                        eval193_stage1_ok: Optional[bool] = None,
+                        eval193_replay_ok: Optional[bool] = None,
+                        eval193_successor_ok: Optional[bool] = None,
+                        generic_successor_ok: Optional[bool] = None) -> Any:
     # B58: proven proofs are worthless as a step-6 deliverable if the
     # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
     # or no longer PASS -- an explicit eval190_ok=False from the fast
@@ -1811,6 +2181,18 @@ def classify_fast_state(proofs: Dict[str, Any],
     # EVAL-192 -- a dead/code-stale watcher192, a DUE/not-ok gate192,
     # or a missing gate192 is likewise not a stop state; explicit
     # False voids both branches, legacy None callers unchanged.
+    # B75: generic successor chain (193..209) -- explicit False from
+    # fast main (any required rung's stage1/replay/successor/DUE
+    # failing) voids both fast-ok branches; legacy None callers
+    # unchanged. This terminates the B69..B74 one-probe-per-rung ladder.
+    if generic_successor_ok is False:
+        return "STALE_OR_DIRTY", False
+    if eval193_successor_ok is False:
+        return "STALE_OR_DIRTY", False
+    if eval193_replay_ok is False:
+        return "STALE_OR_DIRTY", False
+    if eval193_stage1_ok is False:
+        return "STALE_OR_DIRTY", False
     if eval192_successor_ok is False:
         return "STALE_OR_DIRTY", False
     if eval192_replay_ok is False:
@@ -2080,6 +2462,31 @@ def run_heavy_session(*, with_runner: bool,
         steps.append(gate192)
         oks.append(gate192["ok"])
 
+    # B75: generic successor gate steps (193..209) -- runs only while
+    # the predecessor gate step is SEALED and this rung's replay
+    # stands; pre-seal runs are byte-identical to before. DUE is never
+    # execute-green (B64 mirror via gate_rung_execute_ok).
+    generic_gates: Dict[int, Any] = {}
+    _prev_gate_step = gate192
+    _generic_rung = GENERIC_SUCCESSOR_FIRST_RUNG
+    while _prev_gate_step is not None \
+            and _generic_rung <= GENERIC_SUCCESSOR_MAX_RUNG \
+            and _prev_gate_step["payload"].get("phase") == "SEALED" \
+            and _rung_replay_status("SEALED", _generic_rung)["ok"]:
+        _gate_step = _run_step(
+            f"gate{_generic_rung}",
+            [py, f"scripts/eval{_generic_rung}_phaseb_gate.py"],
+            timeout=300)
+        _gate_step["ok"] = gate_rung_execute_ok(
+            _gate_step["rc"], _gate_step["payload"])
+        steps.append(_gate_step)
+        oks.append(_gate_step["ok"])
+        generic_gates[_generic_rung] = _gate_step
+        if _gate_step["payload"].get("phase") != "SEALED":
+            break
+        _prev_gate_step = _gate_step
+        _generic_rung += 1
+
     if with_runner:
         runner_step = _run_step(
             "eval189_runner_no_write",
@@ -2229,6 +2636,43 @@ def run_heavy_session(*, with_runner: bool,
         steps.append(watcher192_step)
         oks.append(watcher192_step["ok"])
 
+    # B75: generic successor watcher steps -- revive/replace exactly
+    # one watcher per generic rung whose gate step ran, same B50/B59
+    # rules; once that gate is SEALED no watcher is required.
+    for _generic_rung, _gate_step in generic_gates.items():
+        _status = watcher_rung_status(_generic_rung)
+        _watcher_step: Dict[str, Any] = {
+            "name": f"watcher{_generic_rung}", **_status}
+        _gate_phase = _gate_step["payload"].get("phase")
+        if restart_if_dead and should_restart_watcher(
+                _status, _gate_phase):
+            _stop_pid = _status.get("process_pid") \
+                if _status.get("code_stale") is True else None
+            _watcher_step["restart"] = restart_watcher(
+                stop_pid=_stop_pid,
+                watcher_script=f"eval{_generic_rung}_scheduled_stage2.py",
+                find_process=lambda root, r=_generic_rung:
+                    find_watcher_rung_process(root, r))
+            time.sleep(3.0)
+            _watcher_step["after_restart"] = watcher_rung_status(
+                _generic_rung)
+            _watcher_step["ok"] = bool(
+                _watcher_step["after_restart"]["alive"]
+                and _watcher_step["after_restart"].get(
+                    "code_stale") is not True)
+        else:
+            if (restart_if_dead and not _status["alive"]
+                    and _status.get("process_pid") is not None
+                    and _gate_phase != "SEALED"):
+                _watcher_step["restart_skipped"] = (
+                    "process_present_heartbeat_stale")
+            _watcher_step["ok"] = bool(
+                (_status["alive"] or _gate_phase == "SEALED")
+                and not (_gate_phase != "SEALED"
+                         and _status.get("code_stale") is True))
+        steps.append(_watcher_step)
+        oks.append(_watcher_step["ok"])
+
     proofs = load_proofs(driver_not_before, audit_not_before)
     overall_ok = bool(all(oks) and proofs["ok"])
     summary: Dict[str, Any] = {
@@ -2271,6 +2715,16 @@ def run_heavy_session(*, with_runner: bool,
             "then python3 scripts/eval192_phaseb_gate.py "
             "--capture-dir data/raw/eval192capN --execute (fresh "
             "eval192capN per retry)")
+    for _generic_rung, _gate_step in generic_gates.items():
+        if _gate_step["payload"].get("phase") == "DUE":
+            # B75/B64 mirror for generic successor gates.
+            summary["next_action"] = (
+                f"gate{_generic_rung} DUE post-window (B75/B64: DUE is "
+                f"never --execute-green): block-wait "
+                f"watcher{_generic_rung} in-session, then python3 "
+                f"scripts/eval{_generic_rung}_phaseb_gate.py "
+                f"--capture-dir data/raw/eval{_generic_rung}capN "
+                "--execute (fresh per retry)")
     if bump_baselines_flag and overall_ok:
         bump = bump_baselines(
             proofs["driver"].get("updated_at"),
@@ -2387,6 +2841,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         successor192 = _eval192_successor_status(
             gate191.get("phase"), bool(replay_192["ok"]), gate192,
             watcher192)
+        # B75: generic successor chain (193..209), entered with the
+        # gate192 phase (None/skipped pre-seal191+replay192, so not
+        # required then). One loop replaces all future per-rung probes.
+        generic_successor = _generic_successor_chain(
+            gate192.get("phase"), now=checked_now)
+        _rung193 = generic_successor["rungs"].get("193", {})
+        stage1_193 = _rung193.get("stage1", {"ok": True})
+        replay_193 = _rung193.get("replay", {"ok": True})
+        successor193 = _rung193.get("successor", {"ok": True})
+        gate193 = _rung193.get(
+            "gate", {"phase": None, "rc": None, "classify_ok": False,
+                     "ok_to_stop": False, "skipped": "not_required"})
+        watcher193 = _rung193.get("watcher", {})
         state, fast_ok = classify_fast_state(
             proofs, head, now=checked_now, venv_ok=venv_ok,
             eval190_ok=bool(eval190["ok"]),
@@ -2398,7 +2865,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             eval191_successor_ok=bool(successor191["ok"]),
             eval192_stage1_ok=bool(stage1_192["ok"]),
             eval192_replay_ok=bool(replay_192["ok"]),
-            eval192_successor_ok=bool(successor192["ok"]))
+            eval192_successor_ok=bool(successor192["ok"]),
+            eval193_stage1_ok=bool(stage1_193["ok"]),
+            eval193_replay_ok=bool(replay_193["ok"]),
+            eval193_successor_ok=bool(successor193["ok"]),
+            generic_successor_ok=bool(generic_successor["ok"]))
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         stop_ok = classify_fast_stop(
@@ -2407,7 +2878,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             {"phase": gate.get("phase")},
             watcher_code_stale=watcher.get("code_stale")) and successor_ok \
             and bool(successor191["ok"]) and bool(stage1_192["ok"]) \
-            and bool(replay_192["ok"]) and bool(successor192["ok"])
+            and bool(replay_192["ok"]) and bool(successor192["ok"]) \
+            and bool(generic_successor["ok"])
         if not fast_ok and not venv_ok:
             next_action = (
                 "venv deps missing/unimportable (.venv-deps absent or "
@@ -2683,6 +3155,36 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                    watcher192.get("alive"),
                    watcher192.get("code_stale"),
                    watcher192.get("process_pid")))
+        elif not fast_ok and not generic_successor["ok"]:
+            _fail = generic_successor.get("first_failure") or {}
+            _frung = _fail.get("rung")
+            _fkind = _fail.get("kind")
+            next_action = (
+                "generic successor not standing (B75): first failing "
+                "rung EVAL-%s kind=%s -- a SEALED predecessor must "
+                "never fast-stop without this rung's preregistration "
+                "(B63+B65 shape, EVAL_%s_STAGE1_PREREGISTRATION_<UTC>"
+                ".json in [seal,now]), replay "
+                "(EVAL_%s_STAGE1_REPLAY_<UTC>.json, non-verdict), gate "
+                "(scripts/eval%s_phaseb_gate.py frozen WAIT_CAPTURE "
+                "rc10/SEALED rc0/DUE rc30/BLOCKED_RECORDED rc1) and "
+                "watcher (scripts/eval%s_scheduled_stage2.py alive on "
+                "current code). Build that machinery NOW same-session "
+                "per research_state/durable_handoff.md (verdict-"
+                "contingent form grounded in the sealed predecessor "
+                "evidence; never re-tune/reuse a frozen form; DUE -> "
+                "block-wait watcher then gate --execute --capture-dir "
+                "data/raw/eval%scapN fresh per BLOCKED retry, terminal "
+                "SEALED(0) is the verdict, BLOCKED_RECORDED(1) is "
+                "non-terminal), then run the full wrapper once: "
+                "python3 scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), then re-verify; never stop on "
+                "proven proofs with a missing generic successor rung "
+                "(193..209 chain, B75)"
+                % (_frung, _fkind, _frung, _frung, _frung, _frung,
+                   _frung))
         elif not fast_ok and gate190.get("phase") == "DUE":
             next_action = (
                 "gate190 DUE post-window (B68): block-wait watcher190 "
@@ -2818,6 +3320,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "eval192_stage1_replay": replay_192,
             "eval192_successor_ok": bool(successor192["ok"]),
             "eval192_successor": successor192,
+            "eval193_stage1_ok": bool(stage1_193["ok"]),
+            "eval193_stage1": stage1_193,
+            "eval193_stage1_replay_ok": bool(replay_193["ok"]),
+            "eval193_stage1_replay": replay_193,
+            "eval193_successor_ok": bool(successor193["ok"]),
+            "eval193_successor": successor193,
+            "generic_successor_ok": bool(generic_successor["ok"]),
+            "generic_successor": generic_successor,
+            "gate193": gate193,
+            "watcher193": watcher193,
             "gate191": gate191,
             "watcher191": watcher191,
             "gate192": gate192,

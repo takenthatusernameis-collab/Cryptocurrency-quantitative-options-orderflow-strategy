@@ -1599,3 +1599,144 @@ def test_restart_watcher_b68_spawns_successor_script(tmp_path):
     assert result == {"ok": True, "action": "restarted", "pid": 4242,
                       "stopped_pid": None}
     assert spawns[0][-1].endswith("scripts/eval190_scheduled_stage2.py")
+
+
+def test_classify_fast_state_b75_generic_successor_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B75: gate192 SEALED (its successor probe returns ok on SEALED)
+    # with no generic successor standing (explicit False, as fast
+    # main() passes it from _generic_successor_chain) voids BOTH
+    # fast-ok branches -- pre-fix there was no EVAL-193+ probe at all,
+    # so the B72/B73/B74 ladder would repeat one probe per session
+    # per rung. True preserves both; legacy None callers unchanged.
+    for kw in ({"generic_successor_ok": False},
+               {"eval193_stage1_ok": False},
+               {"eval193_replay_ok": False},
+               {"eval193_successor_ok": False}):
+        assert heavy.classify_fast_state(
+            fresh, _head(), now=_NOW_FIXTURE, **kw) == (
+            "STALE_OR_DIRTY", False)
+        assert heavy.classify_fast_state(
+            at_baseline, _head(), now=_NOW_FIXTURE, **kw) == (
+            "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, generic_successor_ok=True,
+        eval193_stage1_ok=True, eval193_replay_ok=True,
+        eval193_successor_ok=True) == ("FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE,
+        generic_successor_ok=True) == ("COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_rung_probes_b75_generic_and_193_aliases(tmp_path):
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    # Pre-seal: not required for any rung (early build = peeking).
+    for rung in (193, 194, 209):
+        assert heavy._rung_stage1_status(
+            "WAIT_CAPTURE", rung, tmp_path)["ok"] is True
+        assert heavy._rung_replay_status(
+            None, rung, tmp_path)["required"] is False
+    # SEALED predecessor, unknown stamp: fails closed.
+    assert heavy._rung_stage1_status(
+        "SEALED", 193, tmp_path, now=_now)["ok"] is False
+    # Derived stamp for 193 = max EVAL_192_*_COMBINED_* filename stamp.
+    (tmp_path / "EVAL_192_NEXT_FORM_COMBINED_20261214T110000Z.json").write_text("{}")
+    prereg = tmp_path / "EVAL_193_STAGE1_PREREGISTRATION_20261214T120000Z.json"
+    prereg.write_text(json.dumps({}))
+    assert heavy._rung_stage1_status("SEALED", 193, tmp_path, now=_now)["ok"] is False
+    prereg.write_text(json.dumps({
+        "prereg_id": "EVAL_193_STAGE1",
+        "generated_at": "2026-12-14T12:00:00Z",
+        "hypothesis": "verdict-contingent successor form"}))
+    sealed = heavy._rung_stage1_status("SEALED", 193, tmp_path, now=_now)
+    assert sealed["ok"] is True and sealed["seal_stamp"] == "20261214T110000Z"
+    # 193 aliases delegate to the generic engine (prev rung = 192).
+    assert heavy._eval193_stage1_status(
+        "SEALED", tmp_path, now=_now)["ok"] is True
+    assert heavy._eval193_stage1_status(
+        "WAIT_CAPTURE", tmp_path)["rung"] == 193
+    replay = tmp_path / "EVAL_193_STAGE1_REPLAY_20261214T120000Z.json"
+    replay.write_text(json.dumps({
+        "replay_id": "EVAL_193_STAGE1_REPLAY", "ok": True,
+        "is_verdict_rung": False,
+        "generated_at": "2026-12-14T12:00:00Z"}))
+    assert heavy._rung_replay_status("SEALED", 193, tmp_path, now=_now)["ok"] is True
+    assert heavy._eval193_replay_status(
+        "SEALED", tmp_path, now=_now)["ok"] is True
+    # Successor + frozen gate contract mirror B71/B74 for every rung.
+    wait_gate = {"phase": "WAIT_CAPTURE", "rc": 10, "ok_to_stop": True}
+    live = {"alive": True, "code_stale": False, "process_pid": 7}
+    assert heavy._rung_successor_status(
+        "SEALED", True, 194, wait_gate, live)["ok"] is True
+    assert heavy._eval193_successor_status(
+        "SEALED", True, wait_gate, live)["ok"] is True
+    assert heavy._rung_successor_status(
+        "SEALED", True, 194, wait_gate,
+        {"alive": False, "code_stale": None, "process_pid": None})["ok"] is False
+    assert heavy.classify_gate193(10, {"phase": "WAIT_CAPTURE"}) is True
+    assert heavy.classify_gate193(30, {"phase": "DUE"}) is True
+    assert heavy.gate193_ok_to_stop(30, {"phase": "DUE"}) is False
+    assert heavy.gate193_execute_ok(30, {"phase": "DUE"}) is False
+    assert heavy.classify_gate_rung(0, {"phase": "SEALED"}) is True
+    assert heavy.is_watcher193_argv(
+        ["python3", "-u", "scripts/eval193_scheduled_stage2.py"]) is True
+    assert heavy.is_watcher_rung_argv(
+        ["python3", "-u", "scripts/eval194_scheduled_stage2.py"], 194) is True
+    assert heavy.WATCHER193_SCRIPT == "eval193_scheduled_stage2.py"
+    assert heavy.GATE193_RC_BY_PHASE == heavy.GATE192_RC_BY_PHASE
+
+
+def test_generic_successor_chain_b75_walks_rungs(tmp_path):
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    dead = lambda rung: {"alive": False, "code_stale": None, "process_pid": None}
+    live = lambda rung: {"alive": True, "code_stale": False, "process_pid": 7}
+    # Pre-seal192: chain records rung 193 not-required and stops ok.
+    chain = heavy._generic_successor_chain(
+        None, tmp_path, now=_now, watcher_probe=dead)
+    assert chain["ok"] is True
+    assert list(chain["rungs"]) == ["193"]
+    assert chain["rungs"]["193"]["stage1"]["required"] is False
+    # SEALED192 + COMBINED stamp but no 193 preregistration: fail at 193.
+    (tmp_path / "EVAL_192_NEXT_FORM_COMBINED_20261214T110000Z.json").write_text("{}")
+    chain = heavy._generic_successor_chain(
+        "SEALED", tmp_path, now=_now, watcher_probe=dead)
+    assert chain["ok"] is False
+    assert chain["first_failure"] == {"rung": 193, "kind": "stage1"}
+    # Standing 193 prereg+replay, gate193 WAIT_CAPTURE + live watcher:
+    # ok, stops at 193 (193 not sealed yet -- 194 not required).
+    (tmp_path / "EVAL_193_STAGE1_PREREGISTRATION_20261214T120000Z.json").write_text(
+        json.dumps({"prereg_id": "EVAL_193_STAGE1",
+                    "generated_at": "2026-12-14T12:00:00Z",
+                    "hypothesis": "verdict-contingent form"}))
+    (tmp_path / "EVAL_193_STAGE1_REPLAY_20261214T120000Z.json").write_text(
+        json.dumps({"replay_id": "EVAL_193_STAGE1_REPLAY", "ok": True,
+                    "is_verdict_rung": False,
+                    "generated_at": "2026-12-14T12:00:00Z"}))
+    wait_gate = lambda rung: {"phase": "WAIT_CAPTURE", "rc": 10,
+                              "ok_to_stop": True, "classify_ok": True}
+    chain = heavy._generic_successor_chain(
+        "SEALED", tmp_path, now=_now, gate_probe=wait_gate,
+        watcher_probe=live)
+    assert chain["ok"] is True and list(chain["rungs"]) == ["193"]
+    # Gate193 SEALED: chain walks to 194 and fails there for missing
+    # preregistration -- proving NO new probe session is needed per rung.
+    sealed_gate = lambda rung: {"phase": "SEALED", "rc": 0,
+                                "ok_to_stop": True, "classify_ok": True}
+    chain = heavy._generic_successor_chain(
+        "SEALED", tmp_path, now=_now, gate_probe=sealed_gate,
+        watcher_probe=dead)
+    assert chain["ok"] is False
+    assert chain["first_failure"] == {"rung": 194, "kind": "stage1"}
+    assert list(chain["rungs"]) == ["193", "194"]
+    # DUE gate193 (with prereg+replay standing) fails as kind=due.
+    due_gate = lambda rung: {"phase": "DUE", "rc": 30, "ok_to_stop": False}
+    chain = heavy._generic_successor_chain(
+        "SEALED", tmp_path, now=_now, gate_probe=due_gate,
+        watcher_probe=live)
+    assert chain["first_failure"] == {"rung": 193, "kind": "due"}
