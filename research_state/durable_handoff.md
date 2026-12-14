@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T03:09:00Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T03:17:03Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,7 +8,7 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T03:09:00Z`; still
+- Next session (inferred start `2026-12-14T03:17:03Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
@@ -69,6 +69,10 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T03:09:00Z` (SUPERSEDED by the
+  `2026-12-14T03:17:03Z` message; no code changed since the
+  green `02:58:37Z` wrapper, tree clean, watcher pid 5180
+  alive — full text in git),
   `2026-12-14T02:40:19Z` (SUPERSEDED by the
   `2026-12-14T03:09:00Z` message; no code changed since the
   green `02:58:37Z` wrapper, tree clean, watcher pid 5180
