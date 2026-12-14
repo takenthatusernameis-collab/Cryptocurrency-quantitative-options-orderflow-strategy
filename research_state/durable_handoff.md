@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T20:07:10Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T20:33:27Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -42,25 +42,25 @@ TL;DR (read this first, detail below is binding):
   runner190 `written:null` rc0, watcher190 alive pid 12981
   `code_stale:false` (NOT restarted — wrapper-only edit stales
   neither watcher190 nor gate190), baselines bumped to
-  `2026-12-14T20:17:36Z`. At-HEAD state at landing (prior fast
-  `2026-12-14T20:09:27Z` rc0 quoted verbatim): `watcher190`
-  alive `true` pid `12981`, heartbeat `sleeping`
-  `2026-12-14T20:08:35Z` age `51.6` s, `code_stale:false`;
-  `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
-  `gate189` `SEALED` rc0 `ok_to_stop:true`; proofs then
-  `2026-12-14T19:42:53Z` age `1593.6` s, `at_baseline:true`,
-  `proofs_too_stale:false`; `venv_ok:true`;
-  `eval190_ok:true`; `eval190_stage1_ok:true`;
-  `eval190_stage1_replay_ok:true`;
+  `2026-12-14T20:17:36Z`. At-HEAD state (fast check
+  `2026-12-14T20:33:27Z` quoted verbatim): HEAD `b83af39b1…`
+  == `origin/main`, tree clean, B70 landed by the green full
+  wrapper `2026-12-14T20:23:16Z` rc0 `overall_ok:true`; proofs
+  at `2026-12-14T20:17:36Z`, age ~16 min, `at_baseline:true`,
+  `proofs_too_stale:false`; `venv_ok:true`; `eval190_ok:true`;
+  `eval190_stage1_ok:true`; `eval190_stage1_replay_ok:true`;
   `eval190_successor_ok:true`; `eval191_stage1_ok:true`
   (`required:false`, gate190 `WAIT_CAPTURE`);
-  `eval191_stage1_replay_ok:true` (`required:false`, added by
-  B70 this session); HEAD was `1f54624e5…` == `origin/main`
-  B45 checkpoint atop proof `737632640…`,
-  `atop_proof_only_allowlisted:true`, tree clean. Explicit
-  directions ARE present (EVAL-190 Stage-2 window Dec-18 +
-  B69/B70 succession), so no substitute campaign is invented;
-  early EVAL-191 build = prohibited peeking.
+  `eval191_stage1_replay_ok:true` (`required:false`, B70);
+  `watcher190` alive `true` pid `12981`, heartbeat `sleeping`
+  to `2026-12-18T17:59:19Z` (EVAL-190 Stage-2 floor), `code_stale:false`;
+  `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
+  `gate189` `SEALED` rc0 `ok_to_stop:true` (terminal NO-GO
+  CONFIRMED (PASS) `20261214T175742Z`); bundled pytest 180
+  passed; driver 2484 + diagnostics 27. Explicit directions
+  ARE present (EVAL-190 Stage-2 window Dec-18 + B69/B70
+  succession), so no substitute campaign is invented; early
+  EVAL-191 build = prohibited peeking.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode B43..B70). Stop ONLY on rc0 + `overall_ok:true` +
   `watcher_ok:true` + `gate189_ok_to_stop:true` + `proofs_too_stale:false`
@@ -122,6 +122,12 @@ TL;DR (read this first, detail below is binding):
   message; the 19:59:11Z session was handoff-only, fast rc0 +
   step 6 verbatim, no code change — B70 probe added this session;
   full text in git),
+  `2026-12-14T20:07:10Z` (SUPERSEDED by this `2026-12-14T20:33:27Z`
+  message; the 20:07:10Z session refreshed the at-HEAD state:
+  HEAD `b83af39b1` == origin/main clean, B70 landed, watcher190
+  pid 12981 alive sleeping to `2026-12-18T17:59:19Z`, gate190
+  `WAIT_CAPTURE` rc10 ok, gate189 `SEALED` rc0 ok, proofs at
+  `2026-12-14T20:17:36Z` fresh; full text in git),
   `2026-12-14T19:54:00Z` (SUPERSEDED by the `2026-12-14T19:59:11Z`
   message; the 19:54:00Z session re-verified fast rc0 + step 6 verbatim
   and re-anchored stale baseline prose — instructions unchanged;
