@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T02:40:19Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T03:09:00Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,40 +8,24 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T02:40:19Z`; still
+- Next session (inferred start `2026-12-14T03:09:00Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
   deliverable: fast check rc0 `COMPLETED_AT_HEAD`
-  (proofs `2026-12-14T02:54:05Z`, age < 24 h) + live
+  (proofs `2026-12-14T02:54:05Z`, age ~16 min < 24 h) + live
   watcher + EVAL-190 Stage-0 audit standing +
   gate189 `WAIT_CAPTURE`(10) rc10. No manual acquisition
   before Dec-14; no tuning; no substitute campaign (explicit
   directions ARE present: EVAL-189 Stage-2 -> contingent
   EVAL-190, below).
-- BOTTLENECK THIS SESSION — RESOLVED + ONE NEW FINDING: the
-  prior session left B62/B63 executable code
-  (`scripts/session_heavy_work.py` + its tests) atop old proof
-  commit `227ae60c…` via bare auto-checkpoints, so fast returned
-  rc1 `STALE_OR_DIRTY` (`atop_proof_checkpointed_run:false`,
-  atop files incl. the test file — correctly NOT B45/B48,
-  B47/B52 working as designed) and B63 existed in code/tests
-  but was documented NOWHERE in this handoff (prose still said
-  B62 needs merely a "parseable" Stage-1 JSON — a placeholder
-  `{}` would have satisfied prose but not code, and vice versa
-  an agent following code alone would miss the rule). Remedy
-  (done this session): ONE full wrapper
-  `2026-12-14T02:58:37Z` green (`overall_ok:true`, driver
-  2484/27, bundled 121 passed, proofs `02:54:05Z`) proving the
-  B62+B63 code at HEAD, plus this handoff/AGENTS.md B63 sync
-  landed in the SAME proof-recording commit. Do NOT stop on
-  rc1; do NOT hand-copy step-5 acquire commands; EVAL-189
-  baseline bumps are `60` verbatim from the gate/watcher.
-  B63 rule (binding): a qualifying
-  `EVAL_190_STAGE1_PREREGISTRATION_*.json` must carry non-empty
-  `prereg_id`, parseable `generated_at`, non-empty
-  `hypothesis` (repo preregistration shape) — "parseable" alone
-  (B62 wording) is superseded; see B63 bullet below.
+- BOTTLENOCk THIS SESSION — NONE: B62/B63 resolved by the
+  green `2026-12-14T02:58:37Z` wrapper (overall_ok:true,
+  bundled 121 passed, proofs `02:54:05Z`) proving B62+B63 code
+  at HEAD; tree clean at HEAD `2c400679b` == origin/main;
+  watcher pid 5180 alive (heartbeat `sleeping` `02:54:20Z`,
+  `code_stale:false`); venv_ok:true; eval190_ok:true;
+  gate189 WAIT_CAPTURE rc10. No rc1 triggers armed.
 - Watcher: pid 5180 is running
   `scripts/eval189_scheduled_stage2.py` (started
   `2026-12-14T02:29:20Z`); verified alive at the wrapper run
@@ -85,6 +69,10 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T02:40:19Z` (SUPERSEDED by the
+  `2026-12-14T03:09:00Z` message; no code changed since the
+  green `02:58:37Z` wrapper, tree clean, watcher pid 5180
+  alive — full text in git),
   `2026-12-14T02:29:41Z` (SUPERSEDED by the
   `2026-12-14T02:40:19Z` message; tree dirty with uncommitted
   baseline bumps `02:24:47Z`/`02:24:48Z`, watcher pid 5180
@@ -785,7 +773,7 @@ re-verified mechanically THIS session.
    handoff/AGENTS.md/EVAL-190-audit-only. Anything else is cleared ONLY
    by finishing steps 1-6 + a new proof-recording commit.
    Stdlib-only fast check FIRST, every session
-   (B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59+B60;
+   (B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+B54+B55+B58+B59+B60+B61+B62+B63;
    B55 also prints `venv_ok`/`venv_dir_present`, B58 also prints
    `eval190_ok`/`eval190`, B59+B60 also print watcher `code_stale`
    (B60: incl. `gate_script_commit_epoch`):
