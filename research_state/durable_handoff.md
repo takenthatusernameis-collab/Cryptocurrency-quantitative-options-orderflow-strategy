@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T18:17:30Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T18:28:00Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -110,6 +110,9 @@ TL;DR (read this first, detail below is binding):
   there is no fast-stop path that avoids building it.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T18:17:30Z` (SUPERSEDED by this `2026-12-14T18:28:00Z`
+  message; this update refreshes the inferred start timestamp for the
+  next agentic session; full text in git),
   `2026-12-14T18:14:56Z` (SUPERSEDED by this `2026-12-14T18:17:30Z`
   message; the 18:14:56Z message described the identical session
   state; this update refreshes the inferred start timestamp and
