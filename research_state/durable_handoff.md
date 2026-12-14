@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T07:23:48Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T16:25:21Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,39 +8,64 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T07:23:48Z`; still
-  pre-window, now < `2026-12-14T10:57:14Z`): the only
-  remaining wait is the EVAL-189 Stage-2 window
-  `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
-  deliverable: fast check rc0 `COMPLETED_AT_HEAD`
-  (proofs `2026-12-14T07:15:59Z`, age < 24 h) + live
-  watcher + EVAL-190 Stage-0 audit standing +
-  gate189 `WAIT_CAPTURE`(10) rc10. No manual acquisition
-  before Dec-14; no tuning; no substitute campaign (explicit
-  directions ARE present: EVAL-189 Stage-2 -> contingent
-  EVAL-190, below).
-- BOTTLENECK THIS SESSION — RESOLVED: the prior session
-  left EVAL-187 audit regenerated newer than baseline
+- Next session (inferred start `2026-12-14T16:25:21Z`; post-window,
+  `>= 2026-12-14T10:57:14Z`): the EVAL-189 Stage-2 window is OPEN.
+  The watcher pid 5180 is DEAD (no acquisition/seal happened at the
+  10:57:14Z wake) and `.venv-deps` is ABSENT (fresh checkout — the
+  wrapper auto-rebuilds it via `ensure_venv`). HEAD == origin/main ==
+  `839b1d678` (diagnostics checkpoint `chore: capture completed workflow
+  run diagnostics` atop handoff `73cb7a0c9` atop proof-recording
+  `4527c09b1`); tree clean, `at_baseline:true`, proofs age 33624 s
+  (< 24 h, not stale), `eval190_ok:true` (EVAL-190 Stage-0 PASS,
+  `2026-12-12T10:36:18Z`). Fast check rc1 `STALE_OR_DIRTY`
+  (`venv_ok:false`, `watcher_ok:false`) — do NOT fast-stop rc0.
+- MANDATORY remedy this session: run the ONE full wrapper once,
+  `python3 scripts/session_heavy_work.py --execute --with-driver
+  --with-runner --restart-watcher-if-dead --bump-baselines`
+  (bash `timeout=1800000`). It rebuilds `.venv-deps`, restarts the dead
+  watcher persistent (B44/B59, never a second live copy), runs driver,
+  EVAL-187 audit, bundled pytest, gates 184/185/186, step 4 (BLOCKED,
+  missing BTC+ETH), step 5 preflight (BLOCKED_NO_CAPTURE), gate189,
+  EVAL-189 runner --no-write, watcher check, then bumps baselines and
+  lands the proof-recording commit. Require printed `overall_ok:true`,
+  rc 0. Omitting any canonical flag is refused (`NONCANONICAL_EXECUTE`
+  rc1).
+- Post-window step 6 (EVAL-189 seal, mandatory every session until
+  terminal seal): block-wait the restarted watcher in-session (it
+  acquires `--max-per-expiry 60` now that the window is open), then
+  `python3 scripts/eval189_phaseb_gate.py --capture-dir
+  data/raw/eval189capN --execute`; terminal `SEALED`(0) ends EVAL-189
+  and activates contingent EVAL-190 — build the Stage-1 preregistration
+  the SAME session (B62+B63+B65: non-empty `prereg_id`, parseable
+  `generated_at`, non-empty `hypothesis`; `generated_at` in
+  `[seal_stamp, now]`), then the full wrapper seals the proof-recording
+  commit pushed to `origin/main`. `BLOCKED_RECORDED`(1) is non-terminal
+  — retry on a fresh `eval189capN` dir. No substitute campaign (explicit
+  directions ARE present: EVAL-189 Stage-2 -> contingent EVAL-190,
+  below).
+- BOTTLENECK (prior session `07:15:59Z`, RESOLVED then): EVAL-187
+  audit regenerated newer than baseline
   (`2026-12-14T06:57:04Z` vs `DEFAULT_AUDIT_NOT_BEFORE`
-  `2026-12-14T05:27:01Z`), forcing rc1 `STALE_OR_DIRTY`.
-  Remedy executed THIS session: ONE full wrapper
-  `2026-12-14T07:15:59Z` green (`overall_ok:true`, driver
-  2484/27, bundled 121 passed) proving the B64/B65 code at
-  HEAD, plus this handoff landed in the SAME proof-recording
-  commit `4527c09b1` pushed to `origin/main` (HEAD ==
-  `origin/main`). Fast check now `COMPLETED_AT_HEAD` with
-  `atop_proof_only_allowlisted:true`. Do NOT rerun.
-- Watcher: pid 5180 is running
-  `scripts/eval189_scheduled_stage2.py` (started
-  `2026-12-14T02:29:20Z`); verified alive at fast check
-  `07:23:48Z` (heartbeat `working`,
-  `code_stale:false`, process_start_epoch 1797215360.8 >
-  watcher-script 1797132350 and gate-module 1796908813).
-  Re-verify per B44/B55/B59/B60 every session: alive,
-  `code_stale:false`, heartbeat fresh, wake `2026-12-14T10:57:14Z`,
-  PRIMARY-path persistent, never a second copy while one is
-  alive. B44 rc1 if dead -> revive PRIMARY-path persistent; B50
-  never-duplicate if busy.
+  `2026-12-14T05:27:01Z`) forced rc1 `STALE_OR_DIRTY`; the ONE full
+  wrapper `2026-12-14T07:15:59Z` went green (`overall_ok:true`,
+  driver 2484/27, bundled 121 passed) proving B64/B65 code at HEAD and
+  landed proof-recording commit `4527c09b1` pushed to `origin/main`
+  (HEAD == `origin/main`). That green state is now STALE for THIS
+  session: `.venv-deps` is ABSENT and watcher pid 5180 is DEAD, so the
+  fast check returns rc1 `STALE_OR_DIRTY` — run the full wrapper remedy
+  above, do NOT fast-stop rc0.
+- Watcher: pid 5180 is DEAD (no process; no acquisition/seal at the
+  `2026-12-14T10:57:14Z` wake — window now OPEN post-window at
+  `2026-12-14T16:25:21Z`). Bottleneck: dead watcher (B44/B59) blocks
+  fast-stop rc0 and the Stage-2 seal. Remedy this session: the full
+  wrapper `--restart-watcher-if-dead` does ONE SIGTERM-then-spawn
+  persistent restart (never a second live copy while one is alive);
+  post-window block-wait the restarted watcher in-session (it acquires
+  `--max-per-expiry 60` immediately since the window is open) then
+  `python3 scripts/eval189_phaseb_gate.py --capture-dir
+  data/raw/eval189capN --execute`; terminal `SEALED`(0). Re-verify per
+  B44/B55/B59/B60 every session: alive, `code_stale:false`, heartbeat
+  fresh, PRIMARY-path persistent, never duplicate.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+
   B54+B55+B58+B59+B60+B61+B62+B63+B64+B65). Stop ONLY on rc0 +
@@ -78,6 +103,15 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T07:23:48Z` (SUPERSEDED by the
+  `2026-12-14T16:25:21Z` message; the 07:23:48Z message described a
+  pre-window wait that is now POST-window (`>= 2026-12-14T10:57:14Z`);
+  its fast-check-rc0 deliverable is superseded — watcher pid 5180 is
+  DEAD, `.venv-deps` is ABSENT, and the mandatory remedy is the one
+  full wrapper once (`--execute --with-driver --with-runner
+  --restart-watcher-if-dead --bump-baselines`, bash timeout=1800000),
+  then post-window EVAL-189 Stage-2 seal + contingent EVAL-190
+  activation; full text in git),
   `2026-12-14T06:20:13Z` (SUPERSEDED by the
   `2026-12-14T07:23:48Z` message; the
   06:20:13Z message's remedy — run the
@@ -249,4 +283,4 @@ HEAD is the proof-recording commit pushed to `origin/main` (HEAD == origin/main)
 6. EVAL-189 step-6 deliverable (mandatory every session until terminal seal) — pre-window (< `2026-12-14T10:57:14Z`): `python3 scripts/eval189_phaseb_gate.py` returns `WAIT_CAPTURE` rc10 (gate owns the wait; watcher is PRIMARY-path) — verify `gate189_ok_to_stop:true` from fast check output, quote watcher/gate verbatim, and stop (no commit). Post-window (>= `2026-12-14T10:57:14Z`): block-wait the watcher in-session (same-session seal), then `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`. Terminal `SEALED`(0) ends the campaign AND activates the contingent EVAL-190 (Stage-1 built ONLY in that same session — B62+B63+B65 shape, `generated_at` in `[seal_stamp, now]`). `BLOCKED_RECORDED`(1) is non-terminal — retry on a fresh `eval189capN` dir. Primary Stage-2 path is the persistent watcher `scripts/eval189_scheduled_stage2.py` (sleep to `2026-12-14T10:57:14Z` → acquire `--max-per-expiry 60` → gate `--execute`; every session verifies it alive / restarts it persistent if dead, post-Dec-14 block-waits it in-session; gate's printed `--end` is clamped to `acquisition_not_before` — never manual-acquire pre-Dec-14).
 
 ---
-Next focus campaign (repo-name priority, mandatory — never skip): (1) at/after the window `2026-12-14T10:57:14Z`, block-wait the watcher in-session and seal EVAL-189 Stage-2 via `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`; terminal `SEALED`(0) activates contingent EVAL-190 (Stage-1 built only in that same session).
+Next focus campaign (repo-name priority, mandatory — never skip): (1) NOW (window open since `2026-12-14T10:57:14Z`): block-wait the watcher in-session and seal EVAL-189 Stage-2 via `python3 scripts/eval189_phaseb_gate.py --capture-dir data/raw/eval189capN --execute`; terminal `SEALED`(0) activates contingent EVAL-190 (Stage-1 built only in that same session, B62+B63+B65 shape: non-empty `prereg_id`, parseable `generated_at`, non-empty `hypothesis`; `generated_at` in `[seal_stamp, now]`). (2) The full wrapper `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000) lands the proof-recording commit pushed to `origin/main`. This campaign is unavoidable: fast check returns rc1 `STALE_OR_DIRTY` while `.venv-deps` is absent or the watcher is dead (B44/B55), and gate189 `DUE`/unsealed is never cleared by the wrapper (B64).
