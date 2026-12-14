@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T20:33:27Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T20:40:58Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -42,25 +42,34 @@ TL;DR (read this first, detail below is binding):
   runner190 `written:null` rc0, watcher190 alive pid 12981
   `code_stale:false` (NOT restarted — wrapper-only edit stales
   neither watcher190 nor gate190), baselines bumped to
-  `2026-12-14T20:17:36Z`. At-HEAD state (fast check
-  `2026-12-14T20:33:27Z` quoted verbatim): HEAD `b83af39b1…`
-  == `origin/main`, tree clean, B70 landed by the green full
-  wrapper `2026-12-14T20:23:16Z` rc0 `overall_ok:true`; proofs
-  at `2026-12-14T20:17:36Z`, age ~16 min, `at_baseline:true`,
-  `proofs_too_stale:false`; `venv_ok:true`; `eval190_ok:true`;
-  `eval190_stage1_ok:true`; `eval190_stage1_replay_ok:true`;
-  `eval190_successor_ok:true`; `eval191_stage1_ok:true`
-  (`required:false`, gate190 `WAIT_CAPTURE`);
-  `eval191_stage1_replay_ok:true` (`required:false`, B70);
-  `watcher190` alive `true` pid `12981`, heartbeat `sleeping`
-  to `2026-12-18T17:59:19Z` (EVAL-190 Stage-2 floor), `code_stale:false`;
-  `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
-  `gate189` `SEALED` rc0 `ok_to_stop:true` (terminal NO-GO
-  CONFIRMED (PASS) `20261214T175742Z`); bundled pytest 180
-  passed; driver 2484 + diagnostics 27. Explicit directions
-  ARE present (EVAL-190 Stage-2 window Dec-18 + B69/B70
-  succession), so no substitute campaign is invented; early
-  EVAL-191 build = prohibited peeking.
+   `2026-12-14T20:17:36Z`. At-HEAD state (fast check
+   `2026-12-14T20:40:58Z` quoted verbatim): HEAD `da59a6642…`
+   (`chore(kilo): checkpoint agent session`, B45 allowlisted atop proof
+   commit `b83af39b1…`) == `origin/main`, tree clean, B70 landed by the
+   green full wrapper `2026-12-14T20:23:16Z` rc0 `overall_ok:true`;
+   proofs at `2026-12-14T20:17:36Z`, age ~23 min, `at_baseline:true`,
+   `proofs_too_stale:false`; `venv_ok:true`; `eval190_ok:true`;
+   `eval190_stage1_ok:true` (required:true, gate189 `SEALED`,
+   artifact `EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z.json`);
+   `eval190_stage1_replay_ok:true` (required:true,
+   artifact `EVAL_190_STAGE1_REPLAY_20261214T184421Z`, B67);
+   `eval190_successor_ok:true`; `eval191_stage1_ok:true`
+   (`required:false`, gate190 `WAIT_CAPTURE`);
+   `eval191_stage1_replay_ok:true` (`required:false`, B70);
+   `watcher190` alive `true` pid `12981`, heartbeat `sleeping`
+   to `2026-12-18T17:59:19Z` (EVAL-190 Stage-2 floor), `code_stale:false`;
+   `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
+   `gate189` `SEALED` rc0 `ok_to_stop:true` (terminal NO-GO
+   CONFIRMED (PASS) `20261214T175742Z`); bundled pytest 180
+   passed; driver 2484 + diagnostics 27. Explicit directions
+   ARE present (EVAL-190 Stage-2 window Dec-18 + B69/B70
+   succession), so no substitute campaign is invented; early
+   EVAL-191 build = prohibited peeking. No active bottlenecks —
+   B43–B70 removal already in force; anti-avoidance (24 h expiry
+   B46, dirty-code void B47/B54, DUE seal path B44, watcher
+   code-stale B59/B60, noncanonical execute B50) keeps heavy work
+   unavoidable; no substitute campaign is invented while explicit
+   directions stand.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode B43..B70). Stop ONLY on rc0 + `overall_ok:true` +
   `watcher_ok:true` + `gate189_ok_to_stop:true` + `proofs_too_stale:false`
@@ -117,8 +126,16 @@ TL;DR (read this first, detail below is binding):
   directions ARE present above; no substitute campaign, no
   re-tune or re-litigation of any sealed form (EVAL-02..189), no `src/` edits.
 - Superseded initial messages (one archive line per
-  session; full text in git):
-  `2026-12-14T19:59:11Z` (SUPERSEDED by this `2026-12-14T20:07:10Z`
+   session; full text in git):
+   `2026-12-14T20:33:27Z` (SUPERSEDED by this `2026-12-14T20:40:58Z`
+   message; the 20:33:27Z session refreshed the at-HEAD state via a
+   no-change fast rc0 `COMPLETED_AT_HEAD` (no code commit), HEAD
+   `da59a6642…` == `origin/main` clean via B45 allowlisted checkpoint
+   atop proof commit `b83af39b1…`, watcher190 pid 12981 alive sleeping
+   to `2026-12-18T17:59:19Z` code_stale:false, gate190 `WAIT_CAPTURE`
+   rc10 ok, gate189 `SEALED` rc0 ok, proofs at `2026-12-14T20:17:36Z`;
+   full text in git),
+   `2026-12-14T19:59:11Z` (SUPERSEDED by this `2026-12-14T20:07:10Z`
   message; the 19:59:11Z session was handoff-only, fast rc0 +
   step 6 verbatim, no code change — B70 probe added this session;
   full text in git),
