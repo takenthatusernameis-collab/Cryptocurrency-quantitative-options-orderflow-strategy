@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T05:40:40Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T06:11:07Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,54 +8,46 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T05:40:40Z`; still
+- Next session (inferred start `2026-12-14T06:11:07Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
   deliverable: fast check rc1 `STALE_OR_DIRTY`
-  (tree dirty with uncommitted baseline
-  bumps from the green full wrapper
-  `2026-12-14T05:27:01Z` (overall_ok:true,
-  bundled 121, driver/audit proofs
-  `2026-12-14T05:27:01Z`, which proved the
+  (EVAL-187 audit regenerated at `2026-12-14T06:02:45Z`
+  newer than baseline `2026-12-14T05:27:01Z`; driver at
+  baseline; HEAD is checkpoint commit
+  `chore(kilo): checkpoint agent session` with
+  `atop_proof_only_allowlisted:false` — the diff
+  includes non-allowlisted test file changes).
+  THIS session MUST run the ONE full wrapper
+  ONCE; on green commit the baseline-only
+  wrapper diff + this handoff as a B45/B48
+  allowlisted proof-recording commit and push
+  origin/main (HEAD == origin/main). Do NOT
+  stop on rc1.
+- BOTTLENECK THIS SESSION — EVAL-187 AUDIT
+  REGENERATED NEWER THAN BASELINE: the audit
+  (`research_state/EVAL_187_REAL_DATA_READINESS.json`)
+  was refreshed at `2026-12-14T06:02:45Z`
+  (newer than `DEFAULT_AUDIT_NOT_BEFORE` ->
+  `2026-12-14T05:27:01Z`); driver proof at
+  baseline `2026-12-14T05:27:01Z`; the green
+  full wrapper `2026-12-14T05:27:01Z`
+  (overall_ok:true, bundled 121) proved the
   B64/B65 wrapper code since proof commit
-  `2c400679b`): `scripts/session_heavy_work.py`
-  DEFAULT_DRIVER_NOT_BEFORE / DEFAULT_AUDIT_NOT_BEFORE
-  -> `2026-12-14T05:27:01Z`, EVAL_187/EVAL_67
-  proof JSONs at `2026-12-14T05:27:01Z`,
-  this handoff). THIS session MUST run
-  the ONE full wrapper ONCE; on green
-  commit the baseline-only wrapper diff
-  + this handoff as a B45/B48 allowlisted
-  proof-recording commit and push origin/main
-  (HEAD == origin/main). Do NOT stop
-  on rc1.
-- BOTTLENECK THIS SESSION — UNCOMMITTED
-  BASELINE BUMPS FROM THE GREEN FULL
-  WRAPPER RUN: the only blocker is the
-  uncommitted baseline bumps
-  (`scripts/session_heavy_work.py`
-  DEFAULT_*_NOT_BEFORE -> `2026-12-14T05:27:01Z`,
-  EVAL_187/EVAL_67 proof JSONs at
-  `2026-12-14T05:27:01Z`, this handoff);
-  the green full wrapper
-  `2026-12-14T05:27:01Z` (overall_ok:true,
-  bundled 121) proved the B64/B65
-  wrapper code. This session's fast check
-  (`05:40:40Z`) confirms watcher pid 5180
+  `2c400679b`. This session's fast check
+  (`06:11:07Z`) confirms watcher pid 5180
   alive, `code_stale:false`, heartbeat
-  `working`, proofs at baseline
-  (`05:27:01Z`, age < 24 h), venv_ok:true,
-  eval190_ok:true, gate189 WAIT_CAPTURE.
-  The ONLY blocker is the uncommitted
-  baseline bumps — run the full wrapper
-  once to land the baseline-only wrapper
-  diff + this handoff as a B45/B48
-  allowlisted proof-recording commit.
+  `working`, venv_ok:true, eval190_ok:true,
+  gate189 WAIT_CAPTURE. The ONLY blocker is
+  the newer audit — run the full wrapper once
+  to land the baseline-only wrapper diff +
+  this handoff as a B45/B48 allowlisted
+  proof-recording commit.
 - Watcher: pid 5180 is running
   `scripts/eval189_scheduled_stage2.py` (started
   `2026-12-14T02:29:20Z`); verified alive at fast check
-  `05:40:40Z` (heartbeat `working`,
+  `06:11:07Z` (heartbeat `working`,
   `code_stale:false`, process_start_epoch 1797215360.8 >
   watcher-script 1797132350 and gate-module 1796908813).
   Re-verify per B44/B55/B59/B60 every session: alive,
@@ -96,6 +88,16 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T05:40:40Z` (SUPERSEDED by the
+  `2026-12-14T06:11:07Z` message; the
+  05:40:40Z message's remedy — run the
+  one full wrapper once to prove the
+  B64/B65 code since proof commit
+  `2c400679b` — was NOT executed this
+  session; the EVAL-187 audit regenerated at
+  `06:02:45Z` moved the tree to
+  `STALE_OR_DIRTY` with a newer audit than
+  baseline; full text in git),
   `2026-12-14T05:04:22Z` (SUPERSEDED by the
   `2026-12-14T05:40:40Z` message; the
   05:04:22Z message's remedy — run the
