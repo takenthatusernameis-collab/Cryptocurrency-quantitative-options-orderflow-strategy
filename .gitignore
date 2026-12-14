@@ -74,3 +74,12 @@ data/raw/eval187rehearsal/
 # EVAL-189 scheduled watcher runtime log (unattended Dec-14 acquire+seal):
 # append-only local evidence, never a seal artifact and never committed.
 research_state/EVAL_189_WATCHER_LOG.jsonl
+
+# EVAL-190 Stage-2 strictly-forward capture + retry dirs: local-only raw
+# captures, never commit or push; one fresh dir per step-6 attempt.
+data/raw/eval190cap*/
+
+# EVAL-190 scheduled watcher runtime log (B68): append-only local evidence
+# beaten every 300s; committed, it would dirty the B47 whole-tree scan
+# forever and force perpetual STALE_OR_DIRTY. Never a seal artifact.
+research_state/EVAL_190_WATCHER_LOG.jsonl

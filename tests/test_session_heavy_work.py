@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59/B62/B64/B65)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59/B62/B64/B65/B67/B68)."""
 
 from __future__ import annotations
 
@@ -906,3 +906,146 @@ def test_restart_watcher_b59_stops_stale_pid_before_spawn(tmp_path):
     result = heavy.restart_watcher(popen=fake_popen, proc_root=tmp_path)
     assert [step[0] for step in order] == ["spawn"]
     assert result["stopped_pid"] is None
+
+
+def test_is_watcher190_argv_exact_tokens_only():
+    # B68: successor argv matching mirrors the EVAL-189 exact-token rules.
+    assert heavy.is_watcher190_argv(
+        ["python3", "-u", "scripts/eval190_scheduled_stage2.py"]) is True
+    assert heavy.is_watcher190_argv(
+        ["/usr/bin/python3", "-u", "/repo/scripts/eval190_scheduled_stage2.py"]) is True
+    assert heavy.is_watcher190_argv(
+        ["python3", "-u", "scripts/eval189_scheduled_stage2.py"]) is False
+    assert heavy.is_watcher190_argv(["python3", "-c", "import x"]) is False
+    assert heavy.is_watcher190_argv(
+        ["bash", "-c", "pgrep -af eval190_scheduled_stage2.py"]) is False
+    assert heavy.is_watcher190_argv([]) is False
+
+
+def test_find_watcher190_process_scans_proc(tmp_path):
+    proc = tmp_path / "proc"
+    entry = proc / "4322"
+    entry.mkdir(parents=True)
+    (entry / "cmdline").write_bytes(
+        b"python3\0-u\0scripts/eval190_scheduled_stage2.py\0")
+    other = proc / "9998"
+    other.mkdir()
+    (other / "cmdline").write_bytes(b"python3\0-u\0scripts/eval189_scheduled_stage2.py\0")
+    assert heavy.find_watcher190_process(proc) == 4322
+    assert heavy.find_watcher_process(proc) == 9998
+
+
+def test_watcher190_status_heartbeat(tmp_path):
+    log_path = tmp_path / "EVAL_190_WATCHER_LOG.jsonl"
+    now = datetime(2026, 12, 14, 19, 0, 0, tzinfo=timezone.utc)
+    fresh_ts = (now - timedelta(seconds=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    log_path.write_text(json.dumps(
+        {"ts": fresh_ts, "event": "sleeping", "seconds_remaining": 1.0}) + "\n")
+    proc = tmp_path / "proc"
+    entry = proc / "777"
+    entry.mkdir(parents=True)
+    (entry / "cmdline").write_bytes(
+        b"python3\0-u\0scripts/eval190_scheduled_stage2.py\0")
+    status = heavy.watcher190_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["alive"] is True
+    assert status["process_pid"] == 777
+    assert status["heartbeat_event"] == "sleeping"
+    stale_ts = (now - timedelta(seconds=3600)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    log_path.write_text(json.dumps({"ts": stale_ts, "event": "sleeping"}) + "\n")
+    status = heavy.watcher190_status(log_path=log_path, now=now, proc_root=proc)
+    assert status["alive"] is False
+    assert status["heartbeat_fresh"] is False
+
+
+def test_classify_gate190_rc_mapping():
+    # B68/B64 mirror: DUE classified but never ok-to-stop or execute-ok;
+    # WAIT_CAPTURE/SEALED stop states; BLOCKED_RECORDED execute-ok only.
+    wait = {"phase": "WAIT_CAPTURE"}
+    sealed = {"phase": "SEALED"}
+    due = {"phase": "DUE"}
+    blocked = {"phase": "BLOCKED_RECORDED"}
+    assert heavy.classify_gate190(10, wait) is True
+    assert heavy.gate190_ok_to_stop(10, wait) is True
+    assert heavy.gate190_execute_ok(10, wait) is True
+    assert heavy.classify_gate190(0, sealed) is True
+    assert heavy.gate190_ok_to_stop(0, sealed) is True
+    assert heavy.gate190_execute_ok(0, sealed) is True
+    assert heavy.classify_gate190(30, due) is True
+    assert heavy.gate190_ok_to_stop(30, due) is False
+    assert heavy.gate190_execute_ok(30, due) is False
+    assert heavy.classify_gate190(1, blocked) is True
+    assert heavy.gate190_ok_to_stop(1, blocked) is False
+    assert heavy.gate190_execute_ok(1, blocked) is True
+    assert heavy.classify_gate190(20, {"phase": "WAIT_RUNNER"}) is False
+    assert heavy.gate190_execute_ok(20, {"phase": "WAIT_RUNNER"}) is False
+    assert heavy.classify_gate190(10, sealed) is False
+
+
+def test_fast_gate190_status_parses_subprocess():
+    class Proc:
+        def __init__(self, rc, out):
+            self.returncode = rc
+            self.stdout = out
+
+    def runner_factory(rc, phase):
+        def _run(cmd, **kw):
+            assert "eval190_phaseb_gate.py" in cmd[-1]
+            return Proc(rc, json.dumps({"phase": phase}))
+        return _run
+
+    wait = heavy.fast_gate190_status(runner=runner_factory(10, "WAIT_CAPTURE"))
+    assert wait["phase"] == "WAIT_CAPTURE" and wait["rc"] == 10
+    assert wait["ok_to_stop"] is True and wait["classify_ok"] is True
+    due = heavy.fast_gate190_status(runner=runner_factory(30, "DUE"))
+    assert due["phase"] == "DUE" and due["ok_to_stop"] is False
+
+    def boom_runner(cmd, **kw):
+        raise RuntimeError("boom")
+
+    broken = heavy.fast_gate190_status(runner=boom_runner)
+    assert broken["ok_to_stop"] is False and broken["phase"] is None
+
+
+def test_classify_fast_state_b68_successor_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B68: replay standing but successor not standing (dead/stale
+    # watcher190 or DUE/not-ok gate190, explicit False as fast main()
+    # passes it) voids BOTH fast-ok branches -- pre-fix the wrapper
+    # only probed the sealed EVAL-189 watcher, so a dead EVAL-190
+    # watcher rode COMPLETED_AT_HEAD rc0 into the Dec-18 window.
+    # True preserves both; legacy None callers unchanged.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE,
+        eval190_successor_ok=False) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE,
+        eval190_successor_ok=False) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE,
+        eval190_replay_ok=True, eval190_successor_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE,
+        eval190_replay_ok=True, eval190_successor_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+    _got = heavy.classify_fast_state(at_baseline, _head(), now=_NOW_FIXTURE)
+    assert _got == ("COMPLETED_AT_HEAD", True)
+
+
+def test_restart_watcher_b68_spawns_successor_script(tmp_path):
+    spawns = []
+
+    def fake_popen(cmd, **kw):
+        spawns.append(list(cmd))
+        return type("P", (), {"pid": 4242})()
+
+    result = heavy.restart_watcher(
+        popen=fake_popen, proc_root=tmp_path,
+        watcher_script=heavy.WATCHER190_SCRIPT,
+        find_process=heavy.find_watcher190_process)
+    assert result == {"ok": True, "action": "restarted", "pid": 4242,
+                      "stopped_pid": None}
+    assert spawns[0][-1].endswith("scripts/eval190_scheduled_stage2.py")
