@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T19:54:00Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T19:59:11Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -12,14 +12,14 @@ rung is the EVAL-190 Stage-2 window (below), never a re-run of a
 sealed rung.
 
 TL;DR (read this first, detail below is binding):
-- Landed this session (`2026-12-14T19:54:00Z` task): NO code
-  change, NO rerun — fast check `2026-12-14T19:56:08Z` rc0
+- Landed this session (`2026-12-14T19:59:11Z` task): NO code
+  change, NO rerun — fast check `2026-12-14T19:59:11Z` rc0
   `COMPLETED_AT_HEAD` `overall_ok:true` quoted verbatim:
   `watcher190` alive `true` pid `12981`, heartbeat `sleeping`
-  `2026-12-14T19:53:35Z` age `152.8` s, `code_stale:false`;
+  `2026-12-14T19:53:35Z` age `336.0` s, `code_stale:false`;
   `gate190` `WAIT_CAPTURE` rc10 `ok_to_stop:true`;
   `gate189` `SEALED` rc0 `ok_to_stop:true`; proofs
-  `2026-12-14T19:42:53Z` age `794.8` s, `at_baseline:true`,
+  `2026-12-14T19:42:53Z` age `978.0` s, `at_baseline:true`,
   `proofs_too_stale:false`; `venv_ok:true`;
   `eval190_ok:true`; `eval190_stage1_ok:true`;
   `eval190_stage1_replay_ok:true`;
@@ -96,24 +96,26 @@ TL;DR (read this first, detail below is binding):
   re-tune or re-litigation of any sealed form (EVAL-02..189), no `src/` edits.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-14T19:49:16Z` (SUPERSEDED by this `2026-12-14T19:54:00Z`
+  `2026-12-14T19:54:00Z` (SUPERSEDED by this `2026-12-14T19:59:11Z`
+  message; the 19:54:00Z session re-verified fast rc0 + step 6 verbatim
+  and re-anchored stale baseline prose — instructions unchanged;
+  full text in git),
+  `2026-12-14T19:49:16Z` (SUPERSEDED by the `2026-12-14T19:54:00Z`
   message; the 19:49:16Z session built B69 + revived watcher190
   pid 12981 via the green full wrapper `2026-12-14T19:48:38Z`;
-  this update re-verifies fast rc0 + step 6 verbatim and
-  re-anchors stale baseline prose — instructions unchanged;
   full text in git),
-  `2026-12-14T18:35:35Z` (SUPERSEDED by this `2026-12-14T19:30:42Z`
+  `2026-12-14T18:35:35Z` (SUPERSEDED by the `2026-12-14T19:30:42Z`
   message; the 18:35:35Z session built the EVAL-190 Stage-1
   replay+gate+watcher and B68 succession but never ran a wrapper
   on B68 code — watcher190 dead on arrival, no log ever written;
   B69 probes that succession hole one rung later; full text in git),
-  `2026-12-14T18:28:00Z` (SUPERSEDED by this `2026-12-14T18:30:26Z`
+  `2026-12-14T18:28:00Z` (SUPERSEDED by the `2026-12-14T18:30:26Z`
   message; this update refreshes the inferred start timestamp for the
   next agentic session; full text in git),
-  `2026-12-14T18:17:30Z` (SUPERSEDED by this `2026-12-14T18:28:00Z`
+  `2026-12-14T18:17:30Z` (SUPERSEDED by the `2026-12-14T18:28:00Z`
   message; this update refreshes the inferred start timestamp for the
   next agentic session; full text in git),
-  `2026-12-14T18:14:56Z` (SUPERSEDED by this `2026-12-14T18:17:30Z`
+  `2026-12-14T18:14:56Z` (SUPERSEDED by the `2026-12-14T18:17:30Z`
   message; the 18:14:56Z message described the identical session
   state; this update refreshes the inferred start timestamp and
   supersedes it formally; full text in git),
@@ -179,17 +181,11 @@ TL;DR (read this first, detail below is binding):
   gate189 WAIT_CAPTURE rc10; full text in git),
   `2026-12-14T04:17:07Z` (SUPERSEDED by the
   `2026-12-14T04:36:04Z` message; fast check
-  `04:36:04Z` returned rc1 `STALE_OR_DIRTY`
-  because code changed since proof commit
-  `2c400679b` (wrapper B64/B65
-  fixes, tests, handoff) while the
-  dirty-wrapper bottleneck of the
-  `2026-12-14T04:17:07Z` message was
-  already cleared by commit
-  `b0b169c`; watcher pid 5180 alive,
-  heartbeat `working`, code_stale:false,
-  proofs at baseline `04:08:36Z`,
-  gate189 WAIT_CAPTURE rc10; full text in git),
+  `04:36:04Z` returned STALE_OR_DIRTY due to dirty
+  `scripts/session_heavy_work.py` from checkpoint commit
+  `b35226bdb` — watcher pid 5180 alive, heartbeat `working`,
+  code_stale:false, proofs at baseline `04:08:36Z`, gate189
+  WAIT_CAPTURE rc10; full text in git),
   `2026-12-14T03:17:03Z` (SUPERSEDED by the
   `2026-12-14T04:17:07Z` message; fast check `04:17:07Z`
   returned STALE_OR_DIRTY due to dirty
