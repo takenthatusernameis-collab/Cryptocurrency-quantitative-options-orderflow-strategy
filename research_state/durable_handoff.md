@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T03:17:03Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T04:17:07Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,54 +8,64 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T03:17:03Z`; still
+- Next session (inferred start `2026-12-14T04:17:07Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
-  deliverable: fast check rc0 `COMPLETED_AT_HEAD`
-  (proofs `2026-12-14T02:54:05Z`, age ~16 min < 24 h) + live
-  watcher + EVAL-190 Stage-0 audit standing +
-  gate189 `WAIT_CAPTURE`(10) rc10. No manual acquisition
-  before Dec-14; no tuning; no substitute campaign (explicit
-  directions ARE present: EVAL-189 Stage-2 -> contingent
-  EVAL-190, below).
-- BOTTLENOCk THIS SESSION — NONE: B62/B63 resolved by the
-  green `2026-12-14T02:58:37Z` wrapper (overall_ok:true,
-  bundled 121 passed, proofs `02:54:05Z`) proving B62+B63 code
-  at HEAD; tree clean at HEAD `2c400679b` == origin/main;
-  watcher pid 5180 alive (heartbeat `sleeping` `02:54:20Z`,
+  deliverable: fast check returned `STALE_OR_DIRTY` (dirty code
+  in `scripts/session_heavy_work.py` from checkpoint commit
+  `chore(kilo): checkpoint agent session` at HEAD
+  `b35226bdb`). THIS session MUST run the full wrapper ONCE to
+  clear the dirty state and land a fresh proof-recording commit.
+  Watcher pid 5180 alive (heartbeat `working` `04:14:21Z`,
   `code_stale:false`); venv_ok:true; eval190_ok:true;
-  gate189 WAIT_CAPTURE rc10. No rc1 triggers armed.
+  gate189 `WAIT_CAPTURE`(10) rc10 ok_to_stop:true. No manual
+  acquisition before Dec-14; no tuning; no substitute campaign
+  (explicit directions ARE present: EVAL-189 Stage-2 ->
+  contingent EVAL-190, below).
+- BOTTLENECK THIS SESSION — DIRTY WRAPPER SCRIPT: the
+  checkpoint commit at HEAD (`b35226bdb`) left
+  `scripts/session_heavy_work.py` uncommitted (dirty_code_paths
+  shows only this file). The prior green wrapper
+  `2026-12-14T02:58:37Z` (overall_ok:true, bundled 121, proofs
+  `02:54:05Z`) proved B62+B63 code at proof commit
+  `2c400679b`. This session's fast check (`04:17:07Z`) confirms
+  watcher pid 5180 alive, `code_stale:false`, heartbeat
+  `working`, proofs at baseline (`04:08:36Z`, age ~8 min),
+  venv_ok:true, eval190_ok:true, gate189 WAIT_CAPTURE. The
+  ONLY blocker is the uncommitted wrapper edit — run the full
+  wrapper once to clear it.
 - Watcher: pid 5180 is running
   `scripts/eval189_scheduled_stage2.py` (started
-  `2026-12-14T02:29:20Z`); verified alive at the wrapper run
-  `2026-12-14T02:58:37Z` (heartbeat `sleeping`
-  `2026-12-14T02:54:20Z`, `code_stale:false`). Re-verify per
-  B44/B55/B59/B60 every session: alive, `code_stale:false`,
-  heartbeat fresh, wake `2026-12-14T10:57:14Z`, PRIMARY-path
-  persistent, never a second copy while one is alive. B44
-  rc1 if dead -> revive PRIMARY-path persistent; B50
+  `2026-12-14T02:29:20Z`); verified alive at fast check
+  `2026-12-14T04:17:07Z` (heartbeat `working` `04:14:21Z`,
+  `code_stale:false`, process_start_epoch 1797215360.8 >
+  watcher-script 1797132350 and gate-module 1796908813).
+  Re-verify per B44/B55/B59/B60 every session: alive,
+  `code_stale:false`, heartbeat fresh, wake `2026-12-14T10:57:14Z`,
+  PRIMARY-path persistent, never a second copy while one is
+  alive. B44 rc1 if dead -> revive PRIMARY-path persistent; B50
   never-duplicate if busy.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+
-  B54+B55+B58+B59+B60+B61+B62+B63). Stop ONLY on rc0 +
-  `overall_ok:true` + `watcher_ok:true` + `gate189_ok_to_stop:true`
-  + `proofs_too_stale:false` + `venv_ok:true` + `eval190_ok:true`
-  + `eval190_stage1_ok:true` (required iff gate189
-  `SEALED`, B62+B63 shape): then verify step 6 (watcher/gate/EVAL-190
-  standing at HEAD, quote verbatim from THIS output) and
-  stop, committing nothing.
-- rc1 (`STALE_OR_DIRTY`, dead watcher, `DUE`/not-ok gate
-  [B44], proofs >24 h / dirty code anywhere outside proof
-  JSONs [B46/B47], dead venv [B55], dead EVAL-190 audit
-  [B58], stale-code watcher [B59/B60], SEALED without
-  EVAL-190 Stage-1 preregistration [B62]) — follow
-  `next_action` this session: full wrapper ONCE
+  B54+B55+B58+B59+B60+B61+B62+B63). It WILL return rc1
+  `STALE_OR_DIRTY` with `next_action` naming the full wrapper.
+  Do NOT stop on rc1 — follow `next_action` THIS session.
+- rc1 (`STALE_OR_DIRTY` from dirty `scripts/session_heavy_work.py`,
+  or dead watcher, `DUE`/not-ok gate [B44], proofs >24 h / dirty
+  code anywhere outside proof JSONs [B46/B47], dead venv [B55],
+  dead EVAL-190 audit [B58], stale-code watcher [B59/B60],
+  SEALED without EVAL-190 Stage-1 preregistration [B62]) —
+  follow `next_action` this session: full wrapper ONCE
   `python3 scripts/session_heavy_work.py --execute
   --with-driver --with-runner --restart-watcher-if-dead
   --bump-baselines` (bash timeout=1800000); a `DUE` gate
   rc1 is the one case the wrapper does NOT clear:
   post-window seal path.
+- Post-wrapper green (rc0 `overall_ok:true`): verify step 6
+  (watcher/gate/EVAL-190 standing at HEAD, quote verbatim from
+  THAT output) and stop, committing nothing (the wrapper
+  auto-commits the proof-recording commit).
 - Post-window (>= `2026-12-14T10:57:14Z`): block-wait the
   watcher in-session, then
   `python3 scripts/eval189_phaseb_gate.py
@@ -69,6 +79,13 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T03:17:03Z` (SUPERSEDED by the
+  `2026-12-14T04:17:07Z` message; fast check `04:17:07Z`
+  returned STALE_OR_DIRTY due to dirty
+  `scripts/session_heavy_work.py` from checkpoint commit
+  `b35226bdb` — watcher pid 5180 alive, heartbeat `working`,
+  code_stale:false, proofs at baseline `04:08:36Z`, gate189
+  WAIT_CAPTURE rc10; full text in git),
   `2026-12-14T03:09:00Z` (SUPERSEDED by the
   `2026-12-14T03:17:03Z` message; no code changed since the
   green `02:58:37Z` wrapper, tree clean, watcher pid 5180
