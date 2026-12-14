@@ -217,6 +217,15 @@ EVAL190_REPLAY_GLOB = "EVAL_190_STAGE1_REPLAY_*.json"
 # B65: terminal EVAL-189 COMBINED artifacts; the max filename stamp
 # is the seal instant detect_seal() keys on (gate _STAMP_RE form).
 EVAL189_COMBINED_GLOB = "EVAL_189_TOX_FILTERED_SURFACE_COMBINED_*.json"
+# B69: contingent EVAL-191 Stage-1 preregistration, buildable only
+# after the EVAL-190 terminal seal (verdict-contingent form); required
+# before any post-SEAL fast stop -- successor_ok short-circuits true
+# on gate190 SEALED, so without this probe the campaign stalls at
+# the EVAL-190 verdict with no successor trigger (the B62 trap one
+# rung later). The max EVAL-190 COMBINED filename stamp is the seal
+# instant its window keys on (B65 form).
+EVAL191_STAGE1_GLOB = "EVAL_191_STAGE1_PREREGISTRATION_*.json"
+EVAL190_COMBINED_GLOB = "EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_*.json"
 _SEAL_STAMP_RE = re.compile(r"(\d{8}T\d{6}(?:\d+)?Z)")
 WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 # B60: the watcher imports scripts.eval189_phaseb_gate in-process at
@@ -235,13 +244,19 @@ GATE189_SCRIPT_REL = "scripts/eval189_phaseb_gate.py"
 # semantics via the shared helpers). Without B68 the wrapper would
 # keep reviving the already-sealed EVAL-189 watcher (immediate
 # already_sealed exit) while the Dec-18 EVAL-190 window went unwatched.
+# B69 (2026-12-14): succession must not stop at EVAL-190 either --
+# mirroring B62/B63/B65/B67, fast mode requires the verdict-contingent
+# EVAL-191 Stage-1 preregistration (repo preregistration shape, built
+# inside [gate190 seal stamp, now]) before any post-SEAL fast stop;
+# pre-seal it is not required (building it early is prohibited
+# peeking, and its form depends on the EVAL-190 verdict).
 WATCHER190_SCRIPT = "eval190_scheduled_stage2.py"
 WATCHER190_LOG = ROOT / "research_state" / "EVAL_190_WATCHER_LOG.jsonl"
 WATCHER190_SCRIPT_REL = "scripts/eval190_scheduled_stage2.py"
 GATE190_SCRIPT_REL = "scripts/eval190_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T18:08:39Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T18:08:39Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T19:42:53Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T19:42:53Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -677,6 +692,77 @@ def _e189_seal_stamp(state_dir: Path) -> Optional[str]:
         if found:
             stamps.append(max(found))
     return max(stamps) if stamps else None
+
+
+def _e190_seal_stamp(state_dir: Path) -> Optional[str]:
+    # B69/B65: terminal EVAL-190 seal instant stamp = max per-file
+    # filename stamp over COMBINED artifacts, mirroring
+    # gate190.detect_seal.
+    stamps: List[str] = []
+    try:
+        candidates = sorted(state_dir.glob(EVAL190_COMBINED_GLOB))
+    except OSError:
+        return None
+    for candidate in candidates:
+        found = _SEAL_STAMP_RE.findall(candidate.name)
+        if found:
+            stamps.append(max(found))
+    return max(stamps) if stamps else None
+
+
+def _eval191_stage1_status(
+        gate190_phase: Any,
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        seal_stamp: Optional[str] = None) -> Dict[str, Any]:
+    # B69: once EVAL-190 terminally SEALED, the verdict-contingent
+    # EVAL-191 Stage-1 preregistration is the step-6 deliverable --
+    # successor_ok (B68) short-circuits true on SEALED, so without
+    # this probe every later session COMPLETED_AT_HEAD rc0-stops and
+    # the campaign stalls at the EVAL-190 verdict (the B62 trap one
+    # rung later; the watcher seals unattended). Pre-seal the
+    # artifact is NOT required (building it early is prohibited
+    # peeking, and its form depends on the EVAL-190 verdict).
+    # B63 shape + B65 window, mirroring _eval190_stage1_status
+    # exactly: non-empty prereg_id, non-empty hypothesis, parseable
+    # generated_at inside [seal_stamp, now]; unknown seal stamp
+    # fails closed.
+    target_dir = Path(state_dir) if state_dir is not None \
+        else ROOT / "research_state"
+    if gate190_phase != "SEALED":
+        return {"ok": True, "required": False, "artifacts": [],
+                "gate190_phase": gate190_phase}
+    checked_at = now or datetime.now(timezone.utc)
+    stamp = seal_stamp if seal_stamp is not None \
+        else _e190_seal_stamp(target_dir)
+    seal_dt = _parse_seal_stamp(stamp)
+    if seal_dt is None:
+        return {"ok": False, "required": True, "artifacts": [],
+                "gate190_phase": gate190_phase, "seal_stamp": stamp,
+                "error": "seal_stamp_unknown"}
+    artifacts: List[str] = []
+    try:
+        candidates = sorted(target_dir.glob(EVAL191_STAGE1_GLOB))
+    except OSError:
+        candidates = []
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        prereg_id = payload.get("prereg_id")
+        hypothesis = payload.get("hypothesis")
+        generated_at = parse_iso(payload.get("generated_at"))
+        if (isinstance(prereg_id, str) and bool(prereg_id)
+                and generated_at is not None
+                and seal_dt <= generated_at <= checked_at
+                and isinstance(hypothesis, str) and bool(hypothesis)):
+            artifacts.append(candidate.name)
+    return {"ok": bool(artifacts), "required": True,
+            "artifacts": artifacts, "gate190_phase": gate190_phase,
+            "seal_stamp": stamp}
 
 
 def _eval190_stage1_status(
@@ -1142,7 +1228,8 @@ def classify_fast_state(proofs: Dict[str, Any],
                         eval190_ok: Optional[bool] = None,
                         eval190_stage1_ok: Optional[bool] = None,
                         eval190_replay_ok: Optional[bool] = None,
-                        eval190_successor_ok: Optional[bool] = None) -> Any:
+                        eval190_successor_ok: Optional[bool] = None,
+                        eval191_stage1_ok: Optional[bool] = None) -> Any:
     # B58: proven proofs are worthless as a step-6 deliverable if the
     # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
     # or no longer PASS -- an explicit eval190_ok=False from the fast
@@ -1167,6 +1254,12 @@ def classify_fast_state(proofs: Dict[str, Any],
     # EVAL-190 -- a dead/code-stale watcher190 or a DUE/not-ok-to-stop
     # gate190 is likewise not a stop state; explicit False voids both
     # branches, legacy None callers unchanged.
+    # B69: a terminally SEALED gate190 without the verdict-contingent
+    # EVAL-191 Stage-1 preregistration is likewise not a stop state
+    # (successor_ok short-circuits true on SEALED) -- explicit False
+    # voids both branches; legacy None callers unchanged.
+    if eval191_stage1_ok is False:
+        return "STALE_OR_DIRTY", False
     if eval190_successor_ok is False:
         return "STALE_OR_DIRTY", False
     if eval190_replay_ok is False:
@@ -1553,12 +1646,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             and (gate190.get("phase") == "SEALED"
                  or (watcher190.get("alive")
                      and watcher190.get("code_stale") is not True)))
+        # B69: EVAL-191 succession probe (required iff gate190 SEALED;
+        # successor_ok short-circuits true on SEALED, so this probe is
+        # the only thing standing between the EVAL-190 verdict and a
+        # permanent rc0 stop with no successor campaign).
+        stage1_191 = _eval191_stage1_status(gate190.get("phase"),
+                                            now=checked_now)
         state, fast_ok = classify_fast_state(
             proofs, head, now=checked_now, venv_ok=venv_ok,
             eval190_ok=bool(eval190["ok"]),
             eval190_stage1_ok=bool(stage1["ok"]),
             eval190_replay_ok=bool(replay["ok"]),
-            eval190_successor_ok=successor_ok)
+            eval190_successor_ok=successor_ok,
+            eval191_stage1_ok=bool(stage1_191["ok"]))
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         stop_ok = classify_fast_stop(
@@ -1655,6 +1755,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(bash timeout=1800000), and land it in the "
                 "proof-recording commit; never stop on SEALED + "
                 "preregistration + proven proofs with no replay")
+        elif not fast_ok and not stage1_191["ok"]:
+            next_action = (
+                "EVAL-190 terminally SEALED but no qualifying "
+                "EVAL-191 Stage-1 preregistration exists (B69): "
+                "successor_ok short-circuits true on SEALED, so "
+                "without this build every later session stops rc0 "
+                "and the campaign stalls at the verdict -- build "
+                "the verdict-contingent EVAL-191 Stage-1 "
+                "preregistration NOW per "
+                "research_state/durable_handoff.md (GO -> frozen-"
+                "config fresh-window replication preregistration; "
+                "NO-GO/BLOCKED-terminal -> one next cost-structure "
+                "form grounded in the sealed EVAL-190 evidence; "
+                "never re-tune or reuse the frozen EVAL-190 form), "
+                "carrying a non-empty prereg_id, a non-empty "
+                "hypothesis and a parseable generated_at "
+                "at-or-after the EVAL-190 seal stamp and not in "
+                "the future (B63 shape + B65 window; a placeholder "
+                "{} satisfies nothing), write "
+                "research_state/EVAL_191_STAGE1_PREREGISTRATION_"
+                "<UTC>.json, then run the full wrapper once: "
+                "python3 scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), and land it in the "
+                "proof-recording commit; never stop on SEALED + "
+                "proven proofs with no Stage-1 artifact")
         elif not fast_ok and gate190.get("phase") == "DUE":
             next_action = (
                 "gate190 DUE post-window (B68): block-wait watcher190 "
@@ -1735,7 +1862,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                 "gate189 ok-to-stop, and EVAL-190 "
                                 "successor standing (gate190 "
                                 "ok-to-stop + watcher190 "
-                                "alive-or-SEALED, B68) verified this "
+                                "alive-or-SEALED, B68) and EVAL-191 "
+                                "succession standing-or-not-yet-"
+                                "required (B69) verified this "
                                 "session; proceed to step 6 and stop",
                 "COMPLETED_AT_HEAD": "prior proof-recording commit at "
                                      "HEAD (or a B45 handoff/EVAL-190-audit-"
@@ -1746,7 +1875,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                      "(B46); watcher189 "
                                      "alive-or-SEALED, gate189 "
                                      "ok-to-stop, and EVAL-190 "
-                                     "successor standing (B68) "
+                                     "successor standing (B68) and "
+                                     "EVAL-191 succession standing-"
+                                     "or-not-yet-required (B69) "
                                      "verified this session; "
                                      "do NOT rerun --execute. Proceed "
                                      "to step 6 and stop.",
@@ -1767,6 +1898,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "eval190_stage1": stage1,
             "eval190_stage1_replay_ok": bool(replay["ok"]),
             "eval190_stage1_replay": replay,
+            "eval191_stage1_ok": bool(stage1_191["ok"]),
+            "eval191_stage1": stage1_191,
             "watcher190": watcher190,
             "gate190": gate190,
             "gate190_ok_to_stop": bool(gate190.get("ok_to_stop")),
