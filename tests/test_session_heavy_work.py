@@ -1069,6 +1069,98 @@ def test_eval191_successor_probe_b71():
     assert heavy.GATE191_RC_BY_PHASE == heavy.GATE190_RC_BY_PHASE
 
 
+def test_classify_fast_state_b72_sealed191_without_stage1_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B72: gate191 SEALED (_eval191_successor_status returns ok on
+    # SEALED) with no qualifying EVAL-192 Stage-1 preregistration
+    # (explicit eval192_stage1_ok=False, as fast main() passes it
+    # post-SEAL) voids BOTH fast-ok branches -- pre-fix there was
+    # no EVAL-192 probe at all, so every later session
+    # COMPLETED_AT_HEAD rc0 and the campaign stalled at the
+    # EVAL-191 verdict (the B69 trap two rungs later). True
+    # preserves both; legacy callers passing nothing keep
+    # tree-identity semantics.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval192_stage1_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval192_stage1_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval192_stage1_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval192_stage1_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_eval192_stage1_probe_b72(tmp_path):
+    # Pre-seal: not required (building EVAL-192 early is prohibited
+    # peeking, and its form depends on the EVAL-191 verdict).
+    assert heavy._eval192_stage1_status("WAIT_CAPTURE", tmp_path) == {
+        "ok": True, "required": False, "artifacts": [],
+        "gate191_phase": "WAIT_CAPTURE"}
+    assert heavy._eval192_stage1_status(None, tmp_path)["ok"] is True
+    # SEALED with no preregistration: not ok to stop.
+    sealed = heavy._eval192_stage1_status("SEALED", tmp_path)
+    assert sealed["ok"] is False and sealed["required"] is True
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    bad = tmp_path / "EVAL_192_STAGE1_PREREGISTRATION_20261214T120000Z.json"
+    bad.write_text("not json")
+    assert heavy._eval192_stage1_status(
+        "SEALED", tmp_path, now=_now,
+        seal_stamp="20261214T110000Z")["ok"] is False
+    # B63 shape: placeholder / wrong-shape objects do not count.
+    for broken in (
+            {},
+            {"generated_at": "2026-12-14T12:00:00Z"},
+            {"prereg_id": "EVAL_192_STAGE1",
+             "generated_at": "not-a-date",
+             "hypothesis": "verdict-contingent successor form"},
+            {"prereg_id": "", "generated_at": "2026-12-14T12:00:00Z",
+             "hypothesis": "verdict-contingent successor form"},
+            {"prereg_id": "EVAL_192_STAGE1",
+             "generated_at": "2026-12-14T12:00:00Z", "hypothesis": ""}):
+        bad.write_text(json.dumps(broken))
+        assert heavy._eval192_stage1_status(
+            "SEALED", tmp_path, now=_now,
+            seal_stamp="20261214T110000Z")["ok"] is False
+    # B65 window: before the seal fails, future-dated fails, inside
+    # the window passes.
+    for generated_at in ("2026-12-14T10:59:59Z", "2026-12-14T13:00:01Z"):
+        bad.write_text(json.dumps({
+            "prereg_id": "EVAL_192_STAGE1", "generated_at": generated_at,
+            "hypothesis": "verdict-contingent successor form"}))
+        assert heavy._eval192_stage1_status(
+            "SEALED", tmp_path, now=_now,
+            seal_stamp="20261214T110000Z")["ok"] is False
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_192_STAGE1",
+        "generated_at": "2026-12-14T12:00:00Z",
+        "hypothesis": "verdict-contingent successor form"}))
+    sealed = heavy._eval192_stage1_status(
+        "SEALED", tmp_path, now=_now, seal_stamp="20261214T110000Z")
+    assert sealed["ok"] is True
+    assert sealed["artifacts"] == [bad.name]
+    # Unknown seal stamp fails closed (derived-stamp path).
+    assert heavy._eval192_stage1_status(
+        "SEALED", tmp_path, now=_now)["ok"] is False
+    # Derived seal stamp: max EVAL-191 COMBINED filename stamp (any
+    # <FORM> token; the builder names the terminal artifact
+    # EVAL_191_<FORM>_COMBINED_<UTC>.json, 189/190 pattern).
+    (tmp_path / "EVAL_191_NEXT_FORM_COMBINED_"
+     "20261214T110000Z.json").write_text("{}")
+    sealed = heavy._eval192_stage1_status("SEALED", tmp_path, now=_now)
+    assert sealed["ok"] is True
+    assert sealed["seal_stamp"] == "20261214T110000Z"
+
+
 def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
     proc = tmp_path / "proc"
     entry = proc / str(pid)
