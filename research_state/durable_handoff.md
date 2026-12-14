@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T01:54:00Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T02:29:41Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,17 +8,38 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T01:54:00Z`; still
+- Next session (inferred start `2026-12-14T02:29:41Z`; still
   pre-window, now < `2026-12-14T10:57:14Z`): the only
   remaining wait is the EVAL-189 Stage-2 window
   `2026-12-14T10:57:14Z`. Steps 0-6 pre-window
   deliverable: fast check rc0 `COMPLETED_AT_HEAD`
-  (proofs `2026-12-13T15:42:53Z`, age < 24 h) + live
+  (proofs `2026-12-14T02:24`, age < 24 h) + live
   watcher + EVAL-190 Stage-0 audit standing +
   gate189 `WAIT_CAPTURE`(10) rc10. No manual acquisition
   before Dec-14; no tuning; no substitute campaign (explicit
   directions ARE present: EVAL-189 Stage-2 -> contingent
   EVAL-190, below).
+- BOTTLENECK THIS SESSION — tree is DIRTY: `scripts/session_heavy_work.py`
+  carries uncommitted baseline bumps
+  (`DEFAULT_DRIVER_NOT_BEFORE` / `DEFAULT_AUDIT_NOT_BEFORE` ->
+  `2026-12-14T02:24:47Z` / `02:24:48Z`) from a green run whose
+  proof-recording commit was never landed. B47 whole-tree scan =>
+  dirty_code => step-0 fast check returns rc1 `STALE_OR_DIRTY`.
+  Remedy (mandated, this session): run the ONE full wrapper
+  `python3 scripts/session_heavy_work.py --execute --with-driver
+  --with-runner --restart-watcher-if-dead --bump-baselines` (bash
+  timeout=1800000) once; on green commit the baseline-only wrapper
+  diff + this handoff as a B45/B48 allowlisted proof-recording
+  commit and push origin/main (HEAD == origin/main). Do NOT stop
+  on rc1; do NOT hand-copy step-5 acquire commands; EVAL-189
+  baseline bumps are `60` verbatim from the gate/watcher.
+- Watcher: pid 2875 is DEAD (ps confirms not running); a watcher
+  process pid 5180 is running `scripts/eval189_scheduled_stage2.py`
+  (started `2026-12-14T02:29:20Z`). Re-verify per B44/B55/B59/B60
+  every session: alive, `code_stale:false`, heartbeat fresh, wake
+  `2026-12-14T10:57:14Z`, PRIMARY-path persistent, never a second
+  copy while one is alive. B44 rc1 if dead -> revive PRIMARY-path
+  persistent; B50 never-duplicate if busy.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode, B43+B44+B45+B46+B47+B48+B49+B50+B51+B52+B53+
   B54+B55+B58+B59+B60+B61+B62). Stop ONLY on rc0 +
@@ -50,6 +71,11 @@ TL;DR (read this first, detail below is binding):
   retry fresh dir.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-14T01:54:00Z` (SUPERSEDED by the
+  `2026-12-14T02:29:41Z` message; tree left dirty with
+  uncommitted baseline bumps to `scripts/session_heavy_work.py`
+  (`02:24:47Z`/`02:24:48Z`), watcher pid 2875 dead / new pid
+  5180 fresh — see BOTTLENECK above; full text in git),
   `2026-12-13T15:46:47Z` (SUPERSEDED by the
   `2026-12-14T01:54:00Z` message; B62 SEALED-successor
   probe landed, full wrapper green `2026-12-13T15:45:50Z`,
