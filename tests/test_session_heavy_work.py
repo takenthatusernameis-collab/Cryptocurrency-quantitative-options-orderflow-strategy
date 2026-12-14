@@ -974,6 +974,101 @@ def test_eval191_replay_probe_b70(tmp_path):
     assert sealed["seal_stamp"] == "20261214T110000Z"
 
 
+def test_classify_fast_state_b71_sealed190_replay191_without_successor_never_fast_stops(
+        tmp_path, monkeypatch):
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    # B71: gate190 SEALED + EVAL-191 preregistration/replay stand but
+    # no standing gate191/watcher191 successor (explicit
+    # eval191_successor_ok=False, as fast main() passes it then)
+    # voids BOTH fast-ok branches -- pre-fix there was no EVAL-191
+    # successor probe at all and eval190_successor_ok short-circuits
+    # true on SEALED, so every later session COMPLETED_AT_HEAD rc0
+    # with the EVAL-191 Stage-2 window unwatched (the B68 trap one
+    # rung later). True preserves both; legacy callers unchanged.
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval191_successor_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval191_successor_ok=False) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, _head(), now=_NOW_FIXTURE, eval191_successor_ok=True) == (
+        "FRESH_PROOFS", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE, eval191_successor_ok=True) == (
+        "COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        at_baseline, _head(), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_eval191_successor_probe_b71():
+    # Pre-seal / pre-replay: not required (B69/B70 own the stop;
+    # building EVAL-191 early is prohibited peeking).
+    assert heavy._eval191_successor_status(
+        "WAIT_CAPTURE", True, {}, {})["ok"] is True
+    assert heavy._eval191_successor_status(
+        "WAIT_CAPTURE", True, {}, {})["required"] is False
+    assert heavy._eval191_successor_status(
+        None, True, {}, {})["ok"] is True
+    assert heavy._eval191_successor_status(
+        "SEALED", False, {}, {})["ok"] is True
+    assert heavy._eval191_successor_status(
+        "SEALED", False, {}, {})["required"] is False
+    # Required state: gate191 WAIT_CAPTURE ok-to-stop + live
+    # current-code watcher191 passes; gate191 SEALED passes with no
+    # watcher (terminal, B68 mirror).
+    wait_gate = {"phase": "WAIT_CAPTURE", "rc": 10, "ok_to_stop": True}
+    sealed_gate = {"phase": "SEALED", "rc": 0, "ok_to_stop": True}
+    live_watcher = {"alive": True, "code_stale": False, "process_pid": 7}
+    assert heavy._eval191_successor_status(
+        "SEALED", True, wait_gate, live_watcher)["ok"] is True
+    assert heavy._eval191_successor_status(
+        "SEALED", True, sealed_gate, {})["ok"] is True
+    # Dead watcher191, code-stale watcher191, DUE gate191 (never
+    # ok-to-stop), and a missing gate191 script (error / phase None)
+    # all fail closed.
+    assert heavy._eval191_successor_status(
+        "SEALED", True, wait_gate,
+        {"alive": False, "code_stale": None,
+         "process_pid": None})["ok"] is False
+    assert heavy._eval191_successor_status(
+        "SEALED", True, wait_gate,
+        {"alive": True, "code_stale": True,
+         "process_pid": 7})["ok"] is False
+    assert heavy._eval191_successor_status(
+        "SEALED", True, {"phase": "DUE", "rc": 30, "ok_to_stop": False},
+        live_watcher)["ok"] is False
+    missing = heavy._eval191_successor_status(
+        "SEALED", True,
+        {"phase": None, "rc": None, "ok_to_stop": False,
+         "error": "No such file"}, live_watcher)
+    assert missing["ok"] is False and missing["required"] is True
+    # Gate191 phase/rc contract mirrors EVAL-189/EVAL-190 (B64: DUE
+    # classified but never execute-green, never ok-to-stop).
+    assert heavy.classify_gate191(10, {"phase": "WAIT_CAPTURE"}) is True
+    assert heavy.classify_gate191(0, {"phase": "SEALED"}) is True
+    assert heavy.classify_gate191(30, {"phase": "DUE"}) is True
+    assert heavy.classify_gate191(1, {"phase": "BLOCKED_RECORDED"}) is True
+    assert heavy.classify_gate191(10, {"phase": "SEALED"}) is False
+    assert heavy.gate191_ok_to_stop(10, {"phase": "WAIT_CAPTURE"}) is True
+    assert heavy.gate191_ok_to_stop(0, {"phase": "SEALED"}) is True
+    assert heavy.gate191_ok_to_stop(30, {"phase": "DUE"}) is False
+    assert heavy.gate191_ok_to_stop(
+        1, {"phase": "BLOCKED_RECORDED"}) is False
+    assert heavy.gate191_execute_ok(30, {"phase": "DUE"}) is False
+    assert heavy.gate191_execute_ok(10, {"phase": "WAIT_CAPTURE"}) is True
+    # Watcher191 argv/process exact-token matching mirrors B68.
+    assert heavy.is_watcher191_argv(
+        ["python3", "-u", "scripts/eval191_scheduled_stage2.py"]) is True
+    assert heavy.is_watcher191_argv(
+        ["python3", "-u", "scripts/eval190_scheduled_stage2.py"]) is False
+    assert heavy.WATCHER191_SCRIPT == "eval191_scheduled_stage2.py"
+    assert heavy.GATE191_RC_BY_PHASE == heavy.GATE190_RC_BY_PHASE
+
+
 def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
     proc = tmp_path / "proc"
     entry = proc / str(pid)

@@ -179,6 +179,20 @@ the seal stamp is the max filename stamp of the terminal
 ``main()`` passes ``now``. A pre-seal builder cannot satisfy the
 window (seal stamp is in its future), and a future-dated artifact
 cannot satisfy it before its claimed build instant.
+B71 (2026-12-14): succession ownership stopped at the EVAL-191
+replay. Probed live pre-fix: ``hasattr(_eval191_successor_status)``
+was False, no ``classify_gate191``/``watcher191_status`` existed, and
+``eval190_successor_ok`` short-circuits true on gate190 SEALED -- so
+once the B69 preregistration + B70 replay stand, every later session
+could ``COMPLETED_AT_HEAD`` rc0-stop with no EVAL-191 gate/watcher
+machinery verified and the successor Stage-2 window unwatched (the
+B68 trap one rung later). Fix, mirroring B68 exactly:
+``_eval191_successor_status`` requires, iff gate190 is SEALED and the
+B70 replay stands, gate191 ok-to-stop AND (gate191 SEALED or a live,
+current-code watcher191); the execute path likewise runs the gate191
++ watcher191 steps (revive/replace exactly one watcher191) only in
+that state, so pre-seal runs are unchanged and a dead watcher191 can
+never fast-stop or green-light post-replay.
 """
 
 from __future__ import annotations
@@ -261,9 +275,27 @@ WATCHER190_SCRIPT = "eval190_scheduled_stage2.py"
 WATCHER190_LOG = ROOT / "research_state" / "EVAL_190_WATCHER_LOG.jsonl"
 WATCHER190_SCRIPT_REL = "scripts/eval190_scheduled_stage2.py"
 GATE190_SCRIPT_REL = "scripts/eval190_phaseb_gate.py"
+# B71: EVAL-191 succession ownership, mirroring B68 exactly. Once
+# gate190 is terminally SEALED and the B69 preregistration + B70
+# replay stand, the wrapper owns the EVAL-191 wait: fast mode probes
+# gate191 + watcher191 (dead/code-stale watcher191 or DUE/not-ok
+# gate191 can never fast-stop), and the execute path runs the
+# gate191 + watcher191 steps, reviving/replacing exactly one
+# watcher191 under --restart-watcher-if-dead (B50/B59 semantics).
+# eval190_successor_ok short-circuits true on gate190 SEALED, so
+# without B71 the campaign stalls at the EVAL-191 replay with the
+# successor window unwatched (the B68 trap one rung later). The
+# builder of the EVAL-191 machinery (same session as the B70 replay)
+# must provide scripts/eval191_phaseb_gate.py carrying the frozen
+# WAIT_CAPTURE(10)/SEALED(0)/DUE(30)/BLOCKED_RECORDED(1) contract and
+# scripts/eval191_scheduled_stage2.py as its watcher.
+WATCHER191_SCRIPT = "eval191_scheduled_stage2.py"
+WATCHER191_LOG = ROOT / "research_state" / "EVAL_191_WATCHER_LOG.jsonl"
+WATCHER191_SCRIPT_REL = "scripts/eval191_scheduled_stage2.py"
+GATE191_SCRIPT_REL = "scripts/eval191_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T20:17:36Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T20:17:36Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-14T20:55:27Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-14T20:55:27Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -299,6 +331,10 @@ GATE189_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
 # B68: EVAL-190 gate carries the same phase/rc mapping (its gate mirrors
 # the sealed EVAL-189 gate contract).
 GATE190_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
+                       "BLOCKED_RECORDED": 1}
+# B71: EVAL-191 gate carries the same phase/rc mapping (the builder
+# must mirror the frozen EVAL-189/EVAL-190 gate contract).
+GATE191_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
                        "BLOCKED_RECORDED": 1}
 
 
@@ -341,6 +377,11 @@ def is_watcher190_argv(argv: Sequence[str]) -> bool:
     return _is_watcher_argv_for(argv, WATCHER190_SCRIPT)
 
 
+def is_watcher191_argv(argv: Sequence[str]) -> bool:
+    # B71: exact-token match for the EVAL-191 watcher, same rules.
+    return _is_watcher_argv_for(argv, WATCHER191_SCRIPT)
+
+
 def _find_watcher_process_for(
         proc_root: Path, script: str) -> Optional[int]:
     if not proc_root.is_dir():
@@ -364,6 +405,11 @@ def find_watcher_process(proc_root: Path = Path("/proc")) -> Optional[int]:
 
 def find_watcher190_process(proc_root: Path = Path("/proc")) -> Optional[int]:
     return _find_watcher_process_for(proc_root, WATCHER190_SCRIPT)
+
+
+def find_watcher191_process(proc_root: Path = Path("/proc")) -> Optional[int]:
+    # B71: EVAL-191 successor watcher finder, same rules as B68.
+    return _find_watcher_process_for(proc_root, WATCHER191_SCRIPT)
 
 
 def last_heartbeat(log_path: Path = WATCHER_LOG) -> Optional[Dict[str, Any]]:
@@ -456,6 +502,28 @@ def gate190_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
                 and payload.get("phase") != "DUE")
 
 
+def classify_gate191(rc: int, payload: Dict[str, Any]) -> bool:
+    # B71: same phase/rc contract as the EVAL-189/EVAL-190 gates.
+    phase = payload.get("phase")
+    return phase in GATE191_RC_BY_PHASE and GATE191_RC_BY_PHASE[phase] == rc
+
+
+def gate191_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
+    # B71/B44 mirror: WAIT_CAPTURE (watcher owns the wait) or SEALED only.
+    phase = payload.get("phase")
+    if phase == "WAIT_CAPTURE":
+        return rc == 10
+    if phase == "SEALED":
+        return rc == 0
+    return False
+
+
+def gate191_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
+    # B71/B64 mirror: DUE is classified but never execute-green.
+    return bool(classify_gate191(rc, payload)
+                and payload.get("phase") != "DUE")
+
+
 def classify_fast_stop(fast_ok: bool, watcher_alive: bool,
                        gate_rc: int, gate_payload: Dict[str, Any],
                        watcher_code_stale: Optional[bool] = None) -> bool:
@@ -506,6 +574,28 @@ def fast_gate190_status(
     return {"phase": payload.get("phase"), "rc": rc,
             "classify_ok": classify_gate190(rc, payload),
             "ok_to_stop": gate190_ok_to_stop(rc, payload)}
+
+
+def fast_gate191_status(
+        runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
+    # B71: EVAL-191 successor gate probe for fast mode (no --execute;
+    # WAIT_CAPTURE answers without running the replay runner). Only
+    # invoked once gate190 is SEALED and the B70 replay stands, i.e.
+    # after the EVAL-191 gate script must exist.
+    try:
+        proc = runner(
+            [sys.executable, "scripts/eval191_phaseb_gate.py"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+        rc = int(proc.returncode)
+        payload = json.loads(proc.stdout)
+        if not isinstance(payload, dict):
+            payload = {}
+    except Exception as exc:
+        return {"phase": None, "rc": None, "ok_to_stop": False,
+                "error": str(exc)}
+    return {"phase": payload.get("phase"), "rc": rc,
+            "classify_ok": classify_gate191(rc, payload),
+            "ok_to_stop": gate191_ok_to_stop(rc, payload)}
 
 
 def classify_driver_step(rc: int) -> bool:
@@ -831,6 +921,44 @@ def _eval191_replay_status(
             "seal_stamp": stamp}
 
 
+def _eval191_successor_status(
+        gate190_phase: Any,
+        replay191_ok: Any,
+        gate191: Optional[Dict[str, Any]] = None,
+        watcher191: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    # B71: successor ownership for EVAL-191, mirroring B68's
+    # eval190_successor_ok exactly one rung later. Required iff
+    # gate190 is terminally SEALED AND the B70 Stage-1 replay stands
+    # (before the replay, B69/B70 own the stop; pre-seal ok:true,
+    # required:false -- building EVAL-191 early is prohibited
+    # peeking). Once required: gate191 must be ok-to-stop
+    # (WAIT_CAPTURE rc10 or SEALED rc0; DUE never) AND either gate191
+    # SEALED or a live, current-code watcher191 owns the wait. A
+    # missing/dead/code-stale watcher191, a DUE gate191, or a missing
+    # gate191 script (phase None / not ok-to-stop) all fail closed.
+    gate191 = gate191 or {}
+    watcher191 = watcher191 or {}
+    required = bool(gate190_phase == "SEALED" and replay191_ok is True)
+    if not required:
+        return {"ok": True, "required": False,
+                "gate190_phase": gate190_phase,
+                "gate191_phase": gate191.get("phase")}
+    ok = bool(
+        gate191.get("ok_to_stop")
+        and (gate191.get("phase") == "SEALED"
+             or (watcher191.get("alive")
+                 and watcher191.get("code_stale") is not True)))
+    return {"ok": ok, "required": True,
+            "gate190_phase": gate190_phase,
+            "gate191_phase": gate191.get("phase"),
+            "gate191_rc": gate191.get("rc"),
+            "gate191_ok_to_stop": bool(gate191.get("ok_to_stop")),
+            "gate191_error": gate191.get("error"),
+            "watcher191_alive": bool(watcher191.get("alive")),
+            "watcher191_code_stale": watcher191.get("code_stale"),
+            "watcher191_pid": watcher191.get("process_pid")}
+
+
 def _eval190_stage1_status(
         gate_phase: Any,
         state_dir: Optional[Path] = None,
@@ -1017,6 +1145,16 @@ def watcher190_status(*, log_path: Path = WATCHER190_LOG,
         log_path=log_path, now=now, proc_root=proc_root,
         pid_finder=find_watcher190_process,
         watcher_rel=WATCHER190_SCRIPT_REL, gate_rel=GATE190_SCRIPT_REL)
+
+
+def watcher191_status(*, log_path: Path = WATCHER191_LOG,
+                      now: Optional[datetime] = None,
+                      proc_root: Path = Path("/proc")) -> Dict[str, Any]:
+    # B71: EVAL-191 successor-watcher probe (log/argv/gate epochs).
+    return _watcher_status_impl(
+        log_path=log_path, now=now, proc_root=proc_root,
+        pid_finder=find_watcher191_process,
+        watcher_rel=WATCHER191_SCRIPT_REL, gate_rel=GATE191_SCRIPT_REL)
 
 
 def _child_env() -> Dict[str, str]:
@@ -1296,7 +1434,8 @@ def classify_fast_state(proofs: Dict[str, Any],
                         eval190_replay_ok: Optional[bool] = None,
                         eval190_successor_ok: Optional[bool] = None,
                         eval191_stage1_ok: Optional[bool] = None,
-                        eval191_replay_ok: Optional[bool] = None) -> Any:
+                        eval191_replay_ok: Optional[bool] = None,
+                        eval191_successor_ok: Optional[bool] = None) -> Any:
     # B58: proven proofs are worthless as a step-6 deliverable if the
     # standing EVAL-190 Stage-0 audit the deliverable rests on is gone
     # or no longer PASS -- an explicit eval190_ok=False from the fast
@@ -1328,6 +1467,12 @@ def classify_fast_state(proofs: Dict[str, Any],
     # B70: a preregistration (B69) without a qualifying Stage-1
     # replay output is likewise not a stop state -- explicit False
     # voids both branches; legacy None callers unchanged.
+    # B71: with the replay standing, succession ownership passes to
+    # EVAL-191 -- a dead/code-stale watcher191, a DUE/not-ok gate191,
+    # or a missing gate191 is likewise not a stop state; explicit
+    # False voids both branches, legacy None callers unchanged.
+    if eval191_successor_ok is False:
+        return "STALE_OR_DIRTY", False
     if eval191_replay_ok is False:
         return "STALE_OR_DIRTY", False
     if eval191_stage1_ok is False:
@@ -1556,6 +1701,22 @@ def run_heavy_session(*, with_runner: bool,
     steps.append(gate190)
     oks.append(gate190["ok"])
 
+    # B71: EVAL-191 successor gate step, mirroring B68 one rung later.
+    # Runs only once gate190 is SEALED and the B70 replay stands (the
+    # builder session must have created scripts/eval191_phaseb_gate.py
+    # with the frozen gate contract in that same session); pre-seal /
+    # pre-replay runs are byte-identical to before. DUE is never
+    # execute-green (B64 mirror).
+    gate191 = None
+    if gate190["payload"].get("phase") == "SEALED" \
+            and _eval191_replay_status("SEALED")["ok"]:
+        gate191 = _run_step(
+            "gate191", [py, "scripts/eval191_phaseb_gate.py"], timeout=300)
+        gate191["ok"] = gate191_execute_ok(gate191["rc"],
+                                           gate191["payload"])
+        steps.append(gate191)
+        oks.append(gate191["ok"])
+
     if with_runner:
         runner_step = _run_step(
             "eval189_runner_no_write",
@@ -1637,6 +1798,40 @@ def run_heavy_session(*, with_runner: bool,
     steps.append(watcher190_step)
     oks.append(watcher190_step["ok"])
 
+    # B71: EVAL-191 successor watcher step -- revive/replace exactly
+    # one watcher191 under the same B50/B59 rules, only in the state
+    # where the gate191 step ran; once gate191 is SEALED no watcher
+    # is required (mirrors watcher190 post-seal).
+    if gate191 is not None:
+        status191 = watcher191_status()
+        watcher191_step: Dict[str, Any] = {"name": "watcher191", **status191}
+        gate191_phase = gate191["payload"].get("phase")
+        if restart_if_dead and should_restart_watcher(status191,
+                                                      gate191_phase):
+            stop_pid191 = status191.get("process_pid") \
+                if status191.get("code_stale") is True else None
+            watcher191_step["restart"] = restart_watcher(
+                stop_pid=stop_pid191, watcher_script=WATCHER191_SCRIPT,
+                find_process=find_watcher191_process)
+            time.sleep(3.0)
+            watcher191_step["after_restart"] = watcher191_status()
+            watcher191_step["ok"] = bool(
+                watcher191_step["after_restart"]["alive"]
+                and watcher191_step["after_restart"].get(
+                    "code_stale") is not True)
+        else:
+            if (restart_if_dead and not status191["alive"]
+                    and status191.get("process_pid") is not None
+                    and gate191_phase != "SEALED"):
+                watcher191_step["restart_skipped"] = (
+                    "process_present_heartbeat_stale")
+            watcher191_step["ok"] = bool(
+                (status191["alive"] or gate191_phase == "SEALED")
+                and not (gate191_phase != "SEALED"
+                         and status191.get("code_stale") is True))
+        steps.append(watcher191_step)
+        oks.append(watcher191_step["ok"])
+
     proofs = load_proofs(driver_not_before, audit_not_before)
     overall_ok = bool(all(oks) and proofs["ok"])
     summary: Dict[str, Any] = {
@@ -1663,6 +1858,14 @@ def run_heavy_session(*, with_runner: bool,
             "then python3 scripts/eval190_phaseb_gate.py "
             "--capture-dir data/raw/eval190capN --execute (fresh "
             "eval190capN per retry)")
+    if gate191 is not None and gate191["payload"].get("phase") == "DUE":
+        # B71/B64 mirror for the EVAL-191 successor gate.
+        summary["next_action"] = (
+            "gate191 DUE post-window (B71/B64: DUE is never "
+            "--execute-green): block-wait watcher191 in-session, "
+            "then python3 scripts/eval191_phaseb_gate.py "
+            "--capture-dir data/raw/eval191capN --execute (fresh "
+            "eval191capN per retry)")
     if bump_baselines_flag and overall_ok:
         bump = bump_baselines(
             proofs["driver"].get("updated_at"),
@@ -1729,6 +1932,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # before the preregistration it executes).
         replay_191 = _eval191_replay_status(gate190.get("phase"),
                                             now=checked_now)
+        # B71: EVAL-191 successor probe, mirroring B68 one rung later
+        # (required iff gate190 SEALED and the B70 replay stands;
+        # eval190_successor_ok short-circuits true on SEALED, so this
+        # is the only thing standing between the EVAL-191 replay and
+        # a permanent rc0 stop with the successor window unwatched).
+        # gate191 is probed only when required (its script must exist
+        # by then; pre-seal it legitimately does not).
+        successor191_required = bool(
+            gate190.get("phase") == "SEALED" and replay_191["ok"])
+        watcher191 = watcher191_status(now=checked_now)
+        if successor191_required:
+            gate191 = fast_gate191_status()
+        else:
+            gate191 = {"phase": None, "rc": None, "classify_ok": False,
+                       "ok_to_stop": False, "skipped": "not_required"}
+        successor191 = _eval191_successor_status(
+            gate190.get("phase"), bool(replay_191["ok"]), gate191,
+            watcher191)
         state, fast_ok = classify_fast_state(
             proofs, head, now=checked_now, venv_ok=venv_ok,
             eval190_ok=bool(eval190["ok"]),
@@ -1736,14 +1957,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             eval190_replay_ok=bool(replay["ok"]),
             eval190_successor_ok=successor_ok,
             eval191_stage1_ok=bool(stage1_191["ok"]),
-            eval191_replay_ok=bool(replay_191["ok"]))
+            eval191_replay_ok=bool(replay_191["ok"]),
+            eval191_successor_ok=bool(successor191["ok"]))
         proof_age = proofs_age_seconds(proofs, now=checked_now)
         proofs_too_stale = fast_proofs_too_stale(proofs, now=checked_now)
         stop_ok = classify_fast_stop(
             fast_ok, bool(watcher.get("alive")),
             gate.get("rc") if isinstance(gate.get("rc"), int) else -1,
             {"phase": gate.get("phase")},
-            watcher_code_stale=watcher.get("code_stale")) and successor_ok
+            watcher_code_stale=watcher.get("code_stale")) and successor_ok \
+            and bool(successor191["ok"])
         if not fast_ok and not venv_ok:
             next_action = (
                 "venv deps missing/unimportable (.venv-deps absent or "
@@ -1884,6 +2107,46 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(bash timeout=1800000), and land it in the "
                 "proof-recording commit; never stop on SEALED + "
                 "preregistration + proven proofs with no replay")
+        elif not fast_ok and successor191_required \
+                and gate191.get("phase") == "DUE":
+            next_action = (
+                "gate191 DUE post-window (B71): block-wait "
+                "watcher191 in-session, then "
+                "python3 scripts/eval191_phaseb_gate.py "
+                "--capture-dir data/raw/eval191capN --execute "
+                "(fresh eval191capN per BLOCKED retry); "
+                "COMPLETED_AT_HEAD proofs do not defer a due "
+                "EVAL-191 seal")
+        elif not fast_ok and not successor191["ok"]:
+            next_action = (
+                "EVAL-191 successor not standing (B71): gate190 "
+                "SEALED + EVAL-191 preregistration/replay stand, "
+                "but gate191 phase=%s rc=%s ok_to_stop=%s error=%s, "
+                "watcher191 alive=%s code_stale=%s pid=%s -- a "
+                "dead/stale watcher191 or missing gate191 script "
+                "would leave the EVAL-191 Stage-2 window unwatched "
+                "while proofs fast-stop rc0 (the B68 trap one rung "
+                "later). If scripts/eval191_phaseb_gate.py or "
+                "scripts/eval191_scheduled_stage2.py is missing, "
+                "build that machinery NOW per "
+                "research_state/durable_handoff.md and the frozen "
+                "EVAL-191 preregistration (frozen gate contract: "
+                "WAIT_CAPTURE rc10 / SEALED rc0 / DUE rc30 / "
+                "BLOCKED_RECORDED rc1; sealed captures only, no "
+                "tuning), with tests; then run the full wrapper "
+                "once (its gate191/watcher191 steps verify it and "
+                "revive/replace exactly one watcher191 on current "
+                "code, B50/B59/B60 semantics): python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000), then re-verify; never stop "
+                "on proven proofs with a dead watcher191"
+                % (gate191.get("phase"), gate191.get("rc"),
+                   gate191.get("ok_to_stop"), gate191.get("error"),
+                   watcher191.get("alive"),
+                   watcher191.get("code_stale"),
+                   watcher191.get("process_pid")))
         elif not fast_ok and gate190.get("phase") == "DUE":
             next_action = (
                 "gate190 DUE post-window (B68): block-wait watcher190 "
@@ -1966,7 +2229,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                 "ok-to-stop + watcher190 "
                                 "alive-or-SEALED, B68) and EVAL-191 "
                                 "succession+replay standing-or-not-yet-"
-                                "required (B69/B70) verified this "
+                                "required (B69/B70/B71) verified this "
                                 "session; proceed to step 6 and stop",
                 "COMPLETED_AT_HEAD": "prior proof-recording commit at "
                                      "HEAD (or a B45 handoff/EVAL-190-audit-"
@@ -1979,7 +2242,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                      "ok-to-stop, and EVAL-190 "
                                      "successor standing (B68) and "
                                      "EVAL-191 succession+replay standing-"
-                                     "or-not-yet-required (B69/B70) "
+                                     "or-not-yet-required (B69/B70/B71) "
                                      "verified this session; "
                                      "do NOT rerun --execute. Proceed "
                                      "to step 6 and stop.",
@@ -2004,6 +2267,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "eval191_stage1": stage1_191,
             "eval191_stage1_replay_ok": bool(replay_191["ok"]),
             "eval191_stage1_replay": replay_191,
+            "eval191_successor_ok": bool(successor191["ok"]),
+            "eval191_successor": successor191,
+            "gate191": gate191,
+            "watcher191": watcher191,
             "watcher190": watcher190,
             "gate190": gate190,
             "gate190_ok_to_stop": bool(gate190.get("ok_to_stop")),
