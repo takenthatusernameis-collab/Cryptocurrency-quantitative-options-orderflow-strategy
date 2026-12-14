@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T16:43:06Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T16:45:35Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on
@@ -8,7 +8,7 @@ REAL public data. Paper-only. Never synthetic. Never weaken the
 EVAL-64 floor.
 
 TL;DR (read this first, detail below is binding):
-- Next session (inferred start `2026-12-14T16:43:06Z`; post-window,
+- Next session (inferred start `2026-12-14T16:45:35Z`; post-window,
   `>= 2026-12-14T10:57:14Z`): the EVAL-189 Stage-2 window is OPEN.
   The watcher pid 5180 is DEAD (no acquisition/seal happened at the
   10:57:14Z wake) and `.venv-deps` is ABSENT (fresh checkout — the
@@ -56,7 +56,7 @@ TL;DR (read this first, detail below is binding):
   above, do NOT fast-stop rc0.
 - Watcher: pid 5180 is DEAD (no process; no acquisition/seal at the
   `2026-12-14T10:57:14Z` wake — window now OPEN post-window at
-  `2026-12-14T16:43:06Z`). Bottleneck: dead watcher (B44/B59) blocks
+  `2026-12-14T16:45:35Z`). Bottleneck: dead watcher (B44/B59) blocks
   fast-stop rc0 and the Stage-2 seal. Remedy this session: the full
   wrapper `--restart-watcher-if-dead` does ONE SIGTERM-then-spawn
   persistent restart (never a second live copy while one is alive);
