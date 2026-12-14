@@ -153,6 +153,32 @@ preregistration shape shared by the EVAL-186/EVAL-189
 preregistrations -- non-empty string ``prereg_id``, parseable
 ``generated_at``, non-empty string ``hypothesis``. ``next_action``
 names those fields; legacy classifier callers unchanged.
+B64 (2026-12-14): the full ``--execute`` gate189 step used
+``classify_gate189``, which maps ``DUE`` rc30 ok -- probed pre-fix:
+``classify_gate189(30, {"phase": "DUE"}) == True`` while
+``gate189_ok_to_stop(30, ...) == False`` -- so a canonical wrapper
+run landing post-window with a capture present + runner green could
+go ``overall_ok:true`` rc0 (and bump baselines) while the seal was
+DUE waiting NOW, contradicting B44 prose ("a DUE gate is the one
+case the wrapper does NOT clear") and deferring the in-session seal
+to a later session (the B24 trap). Fix: ``gate189_execute_ok``
+requires the classified pairing AND phase != ``DUE`` for the
+``--execute`` step; ``BLOCKED_RECORDED`` stays green (B42 watcher
+retry loop), ``WAIT_CAPTURE``/``SEALED`` unchanged.
+B65 (2026-12-14): the B62/B63 Stage-1 probe accepted any shaped
+artifact regardless of WHEN it was built -- probed pre-fix: under a
+SEALED gate, a preregistration ``generated_at`` BEFORE the seal
+(early-built/backdated, i.e. built by peeking before the verdict
+existed) and a FUTURE-dated one both returned ``ok:True``, so the
+successor campaign could be pre-satisfied before it was allowed to
+exist and every post-seal session fast-stop rc0. Fix: a qualifying
+artifact must carry ``generated_at`` in ``[seal_stamp, now]`` --
+the seal stamp is the max filename stamp of the terminal
+``EVAL_189_*_COMBINED_*.json`` artifact (the same stamp
+``detect_seal`` uses), unknown seal stamp fails closed; fast
+``main()`` passes ``now``. A pre-seal builder cannot satisfy the
+window (seal stamp is in its future), and a future-dated artifact
+cannot satisfy it before its claimed build instant.
 """
 
 from __future__ import annotations
@@ -181,6 +207,10 @@ EVAL190_JSON = ROOT / "research_state" / "EVAL_190_SEALED_COST_AUDIT.json"
 # after the EVAL-189 terminal seal (handoff); required before any
 # post-SEAL fast stop.
 EVAL190_STAGE1_GLOB = "EVAL_190_STAGE1_PREREGISTRATION_*.json"
+# B65: terminal EVAL-189 COMBINED artifacts; the max filename stamp
+# is the seal instant detect_seal() keys on (gate _STAMP_RE form).
+EVAL189_COMBINED_GLOB = "EVAL_189_TOX_FILTERED_SURFACE_COMBINED_*.json"
+_SEAL_STAMP_RE = re.compile(r"(\d{8}T\d{6}(?:\d+)?Z)")
 WATCHER_SCRIPT_REL = "scripts/eval189_scheduled_stage2.py"
 # B60: the watcher imports scripts.eval189_phaseb_gate in-process at
 # startup (acquisition_command / detect_seal / capture_inventory /
@@ -319,6 +349,20 @@ def gate189_ok_to_stop(rc: int, payload: Dict[str, Any]) -> bool:
     if phase == "SEALED":
         return rc == 0
     return False
+
+
+def gate189_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
+    # B64: the --execute gate189 step must never be green on DUE.
+    # classify_gate189 maps the DUE rc30 pairing ok (it is a correct
+    # gate answer), but a DUE seal is waiting NOW -- overall_ok rc0
+    # would bump baselines and let the session stop with the seal
+    # unexecuted, deferring it to a later session (B24/B44). Every
+    # other classified phase keeps its execute semantics:
+    # WAIT_CAPTURE (watcher owns the wait), SEALED (terminal), and
+    # BLOCKED_RECORDED (B42: watcher fresh-dir retry loop stays
+    # green) are ok; FAILED/WAIT_RUNNER stay not-ok.
+    return bool(classify_gate189(rc, payload)
+                and payload.get("phase") != "DUE")
 
 
 def classify_fast_stop(fast_ok: bool, watcher_alive: bool,
@@ -515,9 +559,42 @@ def _eval190_audit_ok(path: Optional[Path] = None) -> bool:
     return bool(_eval190_audit_status(path)["ok"])
 
 
+def _parse_seal_stamp(value: Any) -> Optional[datetime]:
+    # B65: parse a gate filename stamp (``20261214T120000Z``, the
+    # ``_STAMP_RE`` form allows extra fractional digits before Z).
+    if not isinstance(value, str):
+        return None
+    match = _SEAL_STAMP_RE.search(value)
+    if match is None:
+        return None
+    try:
+        return datetime.strptime(match.group(1)[:15],
+                                 "%Y%m%dT%H%M%S").replace(
+                                     tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _e189_seal_stamp(state_dir: Path) -> Optional[str]:
+    # B65: terminal seal instant stamp = max per-file filename stamp
+    # over COMBINED artifacts, mirroring gate.detect_seal.
+    stamps: List[str] = []
+    try:
+        candidates = sorted(state_dir.glob(EVAL189_COMBINED_GLOB))
+    except OSError:
+        return None
+    for candidate in candidates:
+        found = _SEAL_STAMP_RE.findall(candidate.name)
+        if found:
+            stamps.append(max(found))
+    return max(stamps) if stamps else None
+
+
 def _eval190_stage1_status(
         gate_phase: Any,
-        state_dir: Optional[Path] = None) -> Dict[str, Any]:
+        state_dir: Optional[Path] = None,
+        now: Optional[datetime] = None,
+        seal_stamp: Optional[str] = None) -> Dict[str, Any]:
     # B62: once EVAL-189 terminally SEALED, the contingent EVAL-190
     # Stage-1 preregistration is the step-6 deliverable -- a SEALED
     # gate alone can never fast-stop (the watcher seals unattended,
@@ -528,11 +605,24 @@ def _eval190_stage1_status(
     # repo preregistration shape (non-empty prereg_id, parseable
     # generated_at, non-empty hypothesis -- the EVAL-186/EVAL-189
     # preregistration fields); a placeholder {} satisfies nothing.
+    # B65: the artifact must also be built INSIDE the window
+    # [seal_stamp, now] -- generated_at before the seal means it was
+    # built early (peeking/backdated) and generated_at in the future
+    # means it claims a build instant that has not happened; either
+    # fails. Unknown seal stamp fails closed (never a false ok).
     target_dir = Path(state_dir) if state_dir is not None \
         else ROOT / "research_state"
     if gate_phase != "SEALED":
         return {"ok": True, "required": False, "artifacts": [],
                 "gate_phase": gate_phase}
+    checked_at = now or datetime.now(timezone.utc)
+    stamp = seal_stamp if seal_stamp is not None \
+        else _e189_seal_stamp(target_dir)
+    seal_dt = _parse_seal_stamp(stamp)
+    if seal_dt is None:
+        return {"ok": False, "required": True, "artifacts": [],
+                "gate_phase": gate_phase, "seal_stamp": stamp,
+                "error": "seal_stamp_unknown"}
     artifacts: List[str] = []
     try:
         candidates = sorted(target_dir.glob(EVAL190_STAGE1_GLOB))
@@ -547,12 +637,15 @@ def _eval190_stage1_status(
             continue
         prereg_id = payload.get("prereg_id")
         hypothesis = payload.get("hypothesis")
+        generated_at = parse_iso(payload.get("generated_at"))
         if (isinstance(prereg_id, str) and bool(prereg_id)
-                and parse_iso(payload.get("generated_at")) is not None
+                and generated_at is not None
+                and seal_dt <= generated_at <= checked_at
                 and isinstance(hypothesis, str) and bool(hypothesis)):
             artifacts.append(candidate.name)
     return {"ok": bool(artifacts), "required": True,
-            "artifacts": artifacts, "gate_phase": gate_phase}
+            "artifacts": artifacts, "gate_phase": gate_phase,
+            "seal_stamp": stamp}
 
 
 def watcher_status(*, log_path: Path = WATCHER_LOG,
@@ -1096,7 +1189,9 @@ def run_heavy_session(*, with_runner: bool,
 
     gate189 = _run_step("gate189", [py, "scripts/eval189_phaseb_gate.py"],
                         timeout=300)
-    gate189["ok"] = classify_gate189(gate189["rc"], gate189["payload"])
+    # B64: DUE is classified (a correct gate answer) but never
+    # execute-green -- a due seal must be executed in-session.
+    gate189["ok"] = gate189_execute_ok(gate189["rc"], gate189["payload"])
     steps.append(gate189)
     oks.append(gate189["ok"])
 
@@ -1146,6 +1241,16 @@ def run_heavy_session(*, with_runner: bool,
         "proofs": proofs,
         "overall_ok": overall_ok,
     }
+    if gate189["payload"].get("phase") == "DUE":
+        # B64: name the remedy on the not-green summary so a DUE
+        # landing can never be misread as a completed session.
+        summary["next_action"] = (
+            "gate189 DUE post-window (B64: DUE is never "
+            "--execute-green): block-wait watcher189 in-session, "
+            "then python3 scripts/eval189_phaseb_gate.py "
+            "--capture-dir data/raw/eval189capN --execute (fresh "
+            "eval189capN per retry); then build the contingent "
+            "EVAL-190 Stage-1 in the same session (B62/B63/B65)")
     if bump_baselines_flag and overall_ok:
         bump = bump_baselines(
             proofs["driver"].get("updated_at"),
@@ -1186,7 +1291,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # on the gate phase (required iff SEALED, prohibited before).
         watcher = watcher_status()
         gate = fast_gate189_status()
-        stage1 = _eval190_stage1_status(gate.get("phase"))
+        stage1 = _eval190_stage1_status(gate.get("phase"),
+                                        now=checked_now)
         state, fast_ok = classify_fast_state(
             proofs, head, now=checked_now, venv_ok=venv_ok,
             eval190_ok=bool(eval190["ok"]),
@@ -1249,7 +1355,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "preregistration must carry prereg_id, a parseable "
                 "generated_at and a non-empty hypothesis (B63, the "
                 "EVAL-186/EVAL-189 preregistration shape -- a "
-                "placeholder object does not satisfy the probe)), write "
+                "placeholder object does not satisfy the probe) "
+                "with generated_at at-or-after the EVAL-189 seal "
+                "stamp and not in the future (B65 -- an early-built "
+                "or future-dated artifact does not satisfy the "
+                "probe)), write "
                 "research_state/EVAL_190_STAGE1_PREREGISTRATION_"
                 "<UTC>.json, then run the full wrapper once: "
                 "python3 scripts/session_heavy_work.py --execute "

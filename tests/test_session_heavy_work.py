@@ -1,4 +1,4 @@
-"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59/B62)."""
+"""Tests for scripts/session_heavy_work.py (bottlenecks B1/B32/B33/B38/B39/B40/B42/B43/B44/B45/B46/B50/B58/B59/B62/B64/B65)."""
 
 from __future__ import annotations
 
@@ -92,6 +92,18 @@ def test_classify_gate189_rc_mapping():
     assert heavy.classify_gate189(10, {"phase": "BLOCKED_RECORDED"}) is False
     # A not-green runner must never be masked as progress.
     assert heavy.classify_gate189(20, {"phase": "WAIT_RUNNER"}) is False
+    # B64: DUE classifies (a correct gate answer) but is never
+    # --execute-green -- probed pre-fix classify_gate189(30, DUE)
+    # was True while gate189_ok_to_stop was False, so the full
+    # wrapper could go overall_ok rc0 with a seal DUE waiting now
+    # and defer it to a later session (B24/B44). All other
+    # classified phases keep their execute semantics.
+    assert heavy.gate189_execute_ok(30, {"phase": "DUE"}) is False
+    assert heavy.gate189_execute_ok(10, {"phase": "WAIT_CAPTURE"}) is True
+    assert heavy.gate189_execute_ok(0, {"phase": "SEALED"}) is True
+    assert heavy.gate189_execute_ok(1, {"phase": "BLOCKED_RECORDED"}) is True
+    assert heavy.gate189_execute_ok(1, {"phase": "FAILED"}) is False
+    assert heavy.gate189_execute_ok(20, {"phase": "WAIT_RUNNER"}) is False
 
 
 def test_ensure_venv_present_short_circuit(monkeypatch):
@@ -657,9 +669,48 @@ def test_eval190_stage1_probe_b62(tmp_path):
         "prereg_id": "EVAL_190_STAGE1",
         "generated_at": "2026-12-14T12:00:00Z",
         "hypothesis": "cost-structure form"}))
-    sealed = heavy._eval190_stage1_status("SEALED", tmp_path)
+    sealed = heavy._eval190_stage1_status(
+        "SEALED", tmp_path,
+        now=datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc),
+        seal_stamp="20261214T110000Z")
     assert sealed["ok"] is True
     assert sealed["artifacts"] == [bad.name]
+    # B65: timing window [seal_stamp, now] -- probed pre-fix a
+    # pre-seal-generated (early-built/backdated) and a future-dated
+    # shaped artifact both returned ok:True. Now: unknown seal
+    # stamp fails closed; generated_at before the seal or after
+    # now fails; inside the window passes. Explicit seal_stamp/now
+    # keep the probe deterministic (fast main passes now=...).
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    assert heavy._eval190_stage1_status(
+        "SEALED", tmp_path, now=_now, seal_stamp="20261214T110000Z"
+    )["ok"] is True
+    assert heavy._eval190_stage1_status(
+        "SEALED", tmp_path, now=_now)["ok"] is False
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_190_STAGE1",
+        "generated_at": "2026-12-14T10:59:59Z",
+        "hypothesis": "built before the seal (peeking)"}))
+    assert heavy._eval190_stage1_status(
+        "SEALED", tmp_path, now=_now, seal_stamp="20261214T110000Z"
+    )["ok"] is False
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_190_STAGE1",
+        "generated_at": "2026-12-14T13:00:01Z",
+        "hypothesis": "future-dated"}))
+    assert heavy._eval190_stage1_status(
+        "SEALED", tmp_path, now=_now, seal_stamp="20261214T110000Z"
+    )["ok"] is False
+    # Derived seal stamp: max COMBINED filename stamp in the dir.
+    (tmp_path / "EVAL_189_TOX_FILTERED_SURFACE_COMBINED_"
+     "20261214T110000Z.json").write_text("{}")
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_190_STAGE1",
+        "generated_at": "2026-12-14T12:00:00Z",
+        "hypothesis": "cost-structure form"}))
+    sealed = heavy._eval190_stage1_status("SEALED", tmp_path, now=_now)
+    assert sealed["ok"] is True
+    assert sealed["seal_stamp"] == "20261214T110000Z"
 
 
 def _fake_proc(tmp_path, pid=777, start_epoch=1700003600, btime=1700000000):
