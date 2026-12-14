@@ -641,8 +641,22 @@ def test_eval190_stage1_probe_b62(tmp_path):
     assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
     bad.write_text(json.dumps(["not", "an", "object"]))
     assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
-    # A parseable preregistration object satisfies the probe.
+    # B63: placeholder objects do not count -- probed pre-fix an
+    # empty {} and a generated_at-only object both returned ok:True
+    # under SEALED. A qualifying preregistration carries the repo
+    # shape (prereg_id, parseable generated_at, hypothesis).
+    bad.write_text(json.dumps({}))
+    assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
     bad.write_text(json.dumps({"generated_at": "2026-12-14T12:00:00Z"}))
+    assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_190_STAGE1", "generated_at": "not-a-date",
+        "hypothesis": "cost-structure form"}))
+    assert heavy._eval190_stage1_status("SEALED", tmp_path)["ok"] is False
+    bad.write_text(json.dumps({
+        "prereg_id": "EVAL_190_STAGE1",
+        "generated_at": "2026-12-14T12:00:00Z",
+        "hypothesis": "cost-structure form"}))
     sealed = heavy._eval190_stage1_status("SEALED", tmp_path)
     assert sealed["ok"] is True
     assert sealed["artifacts"] == [bad.name]

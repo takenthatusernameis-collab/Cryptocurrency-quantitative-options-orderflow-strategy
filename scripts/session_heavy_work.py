@@ -142,6 +142,17 @@ fast ``main()`` passes ``eval190_stage1_ok``, explicit False voids
 both fast-ok branches, and ``next_action`` names the Stage-1 build
 (branch on the sealed EVAL-189 verdict per the handoff) plus the
 one full wrapper. Legacy classifier callers unchanged.
+B63 (2026-12-14): the B62 Stage-1 probe accepted ANY parseable JSON
+object -- probed live pre-fix: an empty ``{}`` (and a junk-fields
+object) at the preregistration glob returned ``ok:True`` under a
+SEALED gate, so the successor campaign could be "satisfied" by a
+placeholder file and every later session fast-stop rc0 (the B58
+audit-shape trap recurring at campaign succession). Fix, mirroring
+B58 exactly: a qualifying artifact must carry the repo
+preregistration shape shared by the EVAL-186/EVAL-189
+preregistrations -- non-empty string ``prereg_id``, parseable
+``generated_at``, non-empty string ``hypothesis``. ``next_action``
+names those fields; legacy classifier callers unchanged.
 """
 
 from __future__ import annotations
@@ -513,9 +524,10 @@ def _eval190_stage1_status(
     # so without this probe the next session stops rc0 and the
     # successor campaign never triggers). Pre-seal the artifact is
     # NOT required (building Stage-1 before the seal is prohibited
-    # peeking/building). ok requires >=1 parseable JSON object
-    # matching the preregistration glob; schema beyond that belongs
-    # to the Stage-1 builder, unknown here by construction.
+    # peeking/building). B63: ok requires >=1 artifact carrying the
+    # repo preregistration shape (non-empty prereg_id, parseable
+    # generated_at, non-empty hypothesis -- the EVAL-186/EVAL-189
+    # preregistration fields); a placeholder {} satisfies nothing.
     target_dir = Path(state_dir) if state_dir is not None \
         else ROOT / "research_state"
     if gate_phase != "SEALED":
@@ -531,7 +543,13 @@ def _eval190_stage1_status(
             payload = json.loads(candidate.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(payload, dict):
+        if not isinstance(payload, dict):
+            continue
+        prereg_id = payload.get("prereg_id")
+        hypothesis = payload.get("hypothesis")
+        if (isinstance(prereg_id, str) and bool(prereg_id)
+                and parse_iso(payload.get("generated_at")) is not None
+                and isinstance(hypothesis, str) and bool(hypothesis)):
             artifacts.append(candidate.name)
     return {"ok": bool(artifacts), "required": True,
             "artifacts": artifacts, "gate_phase": gate_phase}
@@ -1227,7 +1245,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "preregistration of the frozen EVAL-189 config; "
                 "NO-GO -> exactly one cost-structure form targeting "
                 "the largest measured loss component in the EVAL-189 "
-                "seal + standing EVAL-190 Stage-0 audit), write "
+                "seal + standing EVAL-190 Stage-0 audit; the "
+                "preregistration must carry prereg_id, a parseable "
+                "generated_at and a non-empty hypothesis (B63, the "
+                "EVAL-186/EVAL-189 preregistration shape -- a "
+                "placeholder object does not satisfy the probe)), write "
                 "research_state/EVAL_190_STAGE1_PREREGISTRATION_"
                 "<UTC>.json, then run the full wrapper once: "
                 "python3 scripts/session_heavy_work.py --execute "
