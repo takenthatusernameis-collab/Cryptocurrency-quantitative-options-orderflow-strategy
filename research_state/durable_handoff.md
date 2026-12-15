@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T17:38:32Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T18:00:15Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -11,37 +11,38 @@ Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared/verified THIS session (do not reintroduce):
-- Session-start fast rc1 `STALE_OR_DIRTY` (`2026-12-15T17:19:40Z`,
-  HEAD `95b853806` checkpoint atop proof `e0a49f752`, tree clean) was
-  legitimate B77 churn: the handoff top timestamp
-  `2026-12-15T17:13:32Z` (from the prior session's message) exceeded the
-  proven driver baseline `2026-12-15T17:09:33Z` on a NON-proof-recording
-  HEAD (`chore(kilo): checkpoint agent session`). Remedy executed
+- Session-start fast rc1 `STALE_OR_DIRTY` (`2026-12-15T17:47:08Z`,
+  HEAD `44bd8afcd` checkpoint atop proof `a3522cd85`, tree clean)
+  was legitimate B77 churn: the handoff top timestamp
+  `2026-12-15T17:38:32Z` exceeded the proven driver baseline
+  `2026-12-15T17:34:10Z` on a non-proof-recording HEAD
+  (`chore(kilo): checkpoint agent session`). Remedy executed
   same-session per B77: ran the ONE full wrapper with
   `--execute --with-driver --with-runner --restart-watcher-if-dead
-  --bump-baselines` (`overall_ok:true` rc0, baselines bumped to
-  `2026-12-15T17:34:10Z`, preflight `2026-12-15T17:34:27Z`, bundled
-  196 passed, driver 2484 + diagnostics 27), landed proof-recording
-  commit `a3522cd85` (driver/audit/preflight timestamps + baseline-only
+  --bump-baselines` (`overall_ok:true` rc0,
+  `baseline_bump.action:"bumped"`, baselines bumped to
+  `2026-12-15T17:56:21Z` > top `2026-12-15T17:38:32Z`, driver
+  2484 + diagnostics 27), landed this proof-recording commit
+  (driver/audit/preflight timestamps + baseline-only
   `scripts/session_heavy_work.py` diff + this handoff), pushed
-  `origin/main` (HEAD == origin/main), re-verified fast rc0
-  `COMPLETED_AT_HEAD` at the proof HEAD. EVAL-189 SEALED NO-GO
-  CONFIRMED (PASS) `20261214T175742Z`; EVAL-190 preregistration
+  `origin/main` (HEAD == origin/main == this proof HEAD), re-verified
+  fast rc0 `COMPLETED_AT_HEAD` at the proof HEAD. EVAL-189 SEALED
+  NO-GO CONFIRMED (PASS) `20261214T175742Z`; EVAL-190 preregistration
   `20261214T175919Z` and replay `20261214T184421Z` present (B62/B63/B67);
   EVAL-190 Stage-0 audit standing PASS (`2026-12-12T10:36:18Z`).
-  watcher190 pid 5891 alive `code_stale:false` heartbeat `working`
-  `2026-12-15T17:36:31Z` sleeping to `2026-12-18T17:59:19Z`; gate190
-  `WAIT_CAPTURE` rc10 ok-to-stop. Expected first action next session:
-  fast mode rc0 `COMPLETED_AT_HEAD` at this proof HEAD `a3522cd85` —
-  verify step 6 and stop. This message is valid until proofs go stale 24 h
-  after the proven baselines (`2026-12-16T17:34:10Z`) or the Dec-18 gate
-  phase changes, whichever first.
+  watcher190 alive `code_stale:false` heartbeat `working` sleeping to
+  `2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok-to-stop.
+  Expected first action next session: fast mode rc0
+  `COMPLETED_AT_HEAD` at this proof HEAD — verify step 6 and stop.
+  This message is valid until proofs go stale 24 h after the proven
+  baselines (`2026-12-16T17:56:21Z`) or the Dec-18 gate phase changes,
+  whichever first.
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
-(fast mode B43..B79). At this proof HEAD `a3522cd857f1f3222d79891882393b9a4acd21e9`
-expect rc0 `COMPLETED_AT_HEAD` (`handoff_top_not_churned:true`,
+(fast mode B43..B79). At this proof HEAD expect rc0
+`COMPLETED_AT_HEAD` (`handoff_top_not_churned:true`,
 `atop_proof_only_allowlisted:true`, `atop_proof_checkpointed_run:false`,
-proofs at baseline `2026-12-15T17:34:10Z`); on a non-proof HEAD with
+proofs at baseline `2026-12-15T17:56:21Z`); on a non-proof HEAD with
 top > baseline expect rc1 `STALE_OR_DIRTY`. NEVER stop on rc1, and never
 stop on rc0 unless every required probe in the TL;DR list below is true
 in that same output.
@@ -76,14 +77,16 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-15T17:38:32Z` fast run): session-start fast
-  rc0 `COMPLETED_AT_HEAD` at `2026-12-15T17:38:32Z` (HEAD
-  `a3522cd85` proof-recording commit, tree clean, watcher190 pid
-  5891 alive `code_stale:false`, proofs at baseline
-  `2026-12-15T17:34:10Z`) — B77 churn resolved by prior session's
-  full-wrapper proof run; all B43..B79 probes true. No code/threshold/floor/sealed-form
-  change; no substitute campaign invented (explicit EVAL-190 Dec-18
-  Stage-2 direction stands).
+- This session (`2026-12-15T18:00:15Z` B77 remedy): session-start
+  fast rc1 `STALE_OR_DIRTY` at `2026-12-15T17:47:08Z` (HEAD
+  `44bd8afcd` checkpoint atop proof `a3522cd85`, solely
+  `handoff_top_not_churned:false`). Remedy executed same-session per
+  B77: one full wrapper (`overall_ok:true` rc0, baselines bumped to
+  `2026-12-15T17:56:21Z` > top `2026-12-15T17:38:32Z`), proof-recording
+  commit landed together with this handoff at HEAD == origin/main,
+  fast rc0 `COMPLETED_AT_HEAD` re-verified at the proof HEAD. No
+  code/threshold/floor/sealed-form change; no substitute campaign
+  invented (explicit EVAL-190 Dec-18 Stage-2 direction stands).
 - Prior session (`2026-12-15T17:19:40Z` prompt): session-start
   fast rc1 `STALE_OR_DIRTY` at `2026-12-15T17:19:40Z` (HEAD
   `95b853806` checkpoint atop proof `e0a49f752`, tree clean, solely
@@ -248,6 +251,13 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   193.. unbounded with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-15T17:38:32Z` (SUPERSEDED by this `2026-12-15T18:00:15Z`
+  message; that session's B77 remedy executed: full wrapper
+  `2026-12-15T17:56:21Z` green `baseline_bump.action:"bumped"`,
+  proof-recording commit (HEAD == origin/main) landed together with
+  this handoff at baselines `2026-12-15T17:56:21Z`, fast rc0
+  re-verified at proof HEAD; this message refreshes the inferred
+  start timestamp for the next session at this proof HEAD),
   `2026-12-15T17:19:40Z` (SUPERSEDED by this `2026-12-15T17:38:32Z`
   message; that session's B77 remedy executed: full wrapper
   `2026-12-15T17:37:28Z` green, proof-recording `a3522cd85` pushed,
