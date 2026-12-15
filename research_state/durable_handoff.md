@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:27:10Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:28:01Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -11,45 +11,36 @@ Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared THIS session (do not reintroduce):
-- `.venv-deps/` was ABSENT (fresh-checkout condition, B1/B55): fast
-  mode printed `venv_ok:false` → rc1 `STALE_OR_DIRTY`. The ONE full
-  wrapper auto-rebuilt `.venv-deps` (`venv` step `action:"rebuilt"`);
-  never manual-bootstrap. On a fresh checkout it is absent again by
-  design — that rc1 is the trigger to run the full wrapper, not an
-  excuse to stop.
-- watcher190 was DEAD — not in /proc (B44/B50): fast mode printed
-  `watcher190_ok:false` / `eval190_successor_ok:false` → rc1. The
-  full wrapper `--restart-watcher-if-dead` revived exactly one
-  watcher190 (pid 5891, `code_stale:false`, heartbeat
-  `watcher_start` `2026-12-15T13:26:31Z`, sleeping to
-  `2026-12-18T17:59:19Z`); never spawn a second live copy. A fresh
-  session environment has no live watcher by construction — same
-  remedy, same session.
-- AGENTS.md prose lagged the B75 generic succession engine already
-  in `scripts/session_heavy_work.py`/tests (rungs 193..209): the B75
-  wrapper sentence was added to AGENTS.md this session, in the same
-  proof-recording commit as the wrapper run that proves the code.
+- No bottleneck present in THIS environment: fast mode rc0
+  `COMPLETED_AT_HEAD` (venv_ok:true, watcher190 alive pid 5891
+  code_stale:false, proofs at baseline `2026-12-15T13:23:11Z` fresh).
+  The prior session (`2026-12-15T13:27:10Z`) already cleared, via the
+  one full wrapper, `.venv-deps/` absent (auto-rebuilt per B1/B55) and
+  watcher190 dead (revived exactly one per B44/B50) and closed the
+  AGENTS B75 prose lag — proof-recording commit `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049`
+  at HEAD == origin/main. On a fresh checkout/environment both recur
+  by design (venv absent, no live watcher) — that rc1 is the trigger
+  to run the full wrapper same-session, not an excuse to stop, and
+  a timestamp-only bump with no same-session full wrapper when rc1
+  is non-compliance.
 
-State this session (`2026-12-15T13:27:10Z`): session-start HEAD
-`248bae381` == origin/main (auto-checkpoint of the superseded
-`2026-12-15T13:02:41Z` handoff atop proof-recording commit
-`51a2d2f28` — that session left the B75 code atop proof UNPROVEN).
-This session ran the ONE full wrapper green on the identical tree:
-`overall_ok:true` rc0, `baseline_bump.action:"bumped"` to
-`2026-12-15T13:23:11Z` (steps 0-6: venv rebuilt; driver rc0 2484
-targeted + 27 diagnostics; EVAL-187 audit `PASS`
-`2026-12-15T13:23:11Z`; bundled pytest 191 passed; gates
-184/185/186 SEALED rc0; step 4 `BLOCKED` / step 5
-`BLOCKED_NO_CAPTURE` — `data/raw/eval185cap` absent, data-presence
-expected, not a verdict change; gate189 SEALED rc0; runner190
---no-write written:null; watcher190 restarted pid 5891; gate190
-`WAIT_CAPTURE` rc10 ok; generic successors 191..209 not-required
-because gate190/gate191 are not SEALED). EVAL-190 Stage-0 audit
-standing PASS (`2026-12-12T10:36:18Z`); Stage-1 preregistration
-`EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z.json` and replay
-`EVAL_190_STAGE1_REPLAY_20261214T184421Z.json` present (B62/B63/B67
-satisfied). This handoff edit + the AGENTS B75 sentence land in the
-proof-recording commit made this session (wrapper does NOT commit).
+State this session (`2026-12-15T13:28:01Z`): session-start HEAD
+`39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` == origin/main (proof-recording:
+driver/audit `2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`).
+This session re-verified fast rc0 `COMPLETED_AT_HEAD` on the identical
+clean tree (all B43..B75 probes true incl. `venv_ok:true`,
+`watcher190_ok:true` pid 5891 `code_stale:false` heartbeat
+`2026-12-15T13:26:31Z`, gate190 `WAIT_CAPTURE` rc10, `generic_successor_ok:true`);
+no full wrapper needed in this environment and none re-run. The prior
+session's one full wrapper remains the proof (`overall_ok:true` rc0,
+baselines bumped `2026-12-15T13:23:11Z`; driver 2484 targeted + 27
+diagnostics; EVAL-187 audit PASS; bundled 191 passed; gates 184/185/186
+SEALED rc0; step4 BLOCKED/step5 BLOCKED_NO_CAPTURE — `data/raw/eval185cap`
+absent expected; gate189 SEALED rc0; runner190 green; 191..209
+not-required pre-gate190-seal). EVAL-190 Stage-0 audit standing PASS
+(`2026-12-12T10:36:18Z`); preregistration `20261214T175919Z` and replay
+`20261214T184421Z` present (B62/B63/B67). This handoff edit lands as a
+B45 allowlisted checkpoint atop the proof commit (wrapper does NOT commit).
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B75). In THIS session's environment expect rc0
@@ -89,17 +80,14 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- Landed this session (`2026-12-15T13:27:10Z` prompt): fast mode
-  returned `STALE_OR_DIRTY` at session start (venv_ok:false,
-  watcher190 dead, tree clean, proofs at baseline
-  `2026-12-14T21:47:39Z`, HEAD `248bae381` atop proof `51a2d2f28`
-  with B75 code atop proof unproven). The one full wrapper ran THIS
-  session proves B55 (venv auto-rebuild) + B50 (watcher190 revived
-  pid 5891, `code_stale:false`) + B75 (generic succession probes
-  193..209 not-required pre-gate190-seal) in a single green run
-  (`overall_ok:true` rc0, baselines bumped `2026-12-15T13:23:11Z`);
-  this handoff + the AGENTS B75 sentence land in its proof-recording
-  commit, same session, same tree.
+- Landed this session (`2026-12-15T13:28:01Z` prompt): fast mode
+  returned rc0 `COMPLETED_AT_HEAD` at session start in this environment
+  (venv present, watcher190 pid 5891 alive `code_stale:false`, proofs
+  at baseline `2026-12-15T13:23:11Z`, HEAD `39d9ed7bb` == origin/main);
+  no code change, no full wrapper re-run needed here. Prior session
+  (`2026-12-15T13:27:10Z`) proved B55+B50+B75 via the one full wrapper
+  (`overall_ok:true` rc0, baselines `2026-12-15T13:23:11Z`) in proof
+  commit `39d9ed7bb`; this handoff refresh is its B45 successor.
 - Anti-avoidance (unchanged, now rung-independent): a green driver
   is NOT completion by itself. Any non-proof-path edit anywhere
   (B47 whole-tree scan), proofs >24h (B46), dead/stale-code watcher
@@ -176,11 +164,14 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-15T13:27:10Z` (this message; bottlenecks cleared THIS
-  session by the one full wrapper `overall_ok:true` rc0: `.venv-deps`
-  absent rebuilt per B1/B55, watcher190 dead revived exactly one
-  pid 5891 per B44/B50, AGENTS B75 prose lag closed; baselines bumped
-  `2026-12-15T13:23:11Z`),
+  `2026-12-15T13:28:01Z` (this message; fast rc0 `COMPLETED_AT_HEAD`
+  verified at HEAD `39d9ed7bb`, watcher190 pid 5891 alive, all probes
+  true; prior session's full-wrapper proof `2026-12-15T13:23:11Z` stands),
+  `2026-12-15T13:27:10Z` (SUPERSEDED by this `2026-12-15T13:28:01Z`
+  message; that session cleared bottlenecks by the one full wrapper
+  `overall_ok:true` rc0: `.venv-deps` rebuilt per B1/B55, watcher190
+  revived pid 5891 per B44/B50, AGENTS B75 prose lag closed; baselines
+  bumped `2026-12-15T13:23:11Z`; full text in git),
   `2026-12-15T13:02:41Z` (SUPERSEDED by this `2026-12-15T13:27:10Z`
   message; that session auto-checkpointed its handoff edit
   (`248bae381`) atop proof `51a2d2f28` without ever running a wrapper
