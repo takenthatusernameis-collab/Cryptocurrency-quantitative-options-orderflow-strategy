@@ -262,6 +262,18 @@ and a HEAD blob carrying no parseable top timestamp sets
 as churned on non-proof HEADs (fail closed; legacy heads without
 the key keep prior semantics, and a proof-recording HEAD stays
 exempt so the one-full-wrapper remedy recovers the state).
+B79 (2026-12-15): B78's first-match parse was bypassable -- probed
+live pre-fix: a decoy OLDER heading line (or an older ISO timestamp
+earlier on the same heading line) before the real newer mint won
+the first match, and a calendar-invalid timestamp
+(``2026-13-45T99:99:99Z``) regex-matched but ``parse_iso``-failed
+into legacy never-churned, so all three fast-stopped rc0. Fix:
+``_handoff_top_ts`` now collects EVERY ISO timestamp on EVERY
+heading line and returns the maximum (fail closed), and a probed
+head (``handoff_top_unparseable`` key present) whose timestamp is
+calendar-invalid is churned in ``_handoff_churned``; legacy heads
+without the key keep B77 semantics and proof-recording HEADs stay
+exempt.
 """
 
 from __future__ import annotations
@@ -396,8 +408,8 @@ WATCHER192_LOG = ROOT / "research_state" / "EVAL_192_WATCHER_LOG.jsonl"
 WATCHER192_SCRIPT_REL = "scripts/eval192_scheduled_stage2.py"
 GATE192_SCRIPT_REL = "scripts/eval192_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T16:29:46Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T16:29:46Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T17:09:33Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T17:09:33Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -2070,17 +2082,33 @@ HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # on non-proof HEADs (``handoff_top_unparseable``; legacy heads
 # without the key, and unparseable scalar values in them, keep
 # prior semantics -- only a blob probed by head_proof_state sets it).
+# B79: first-match was still bypassable (probed live 2026-12-15): a
+# decoy older heading line, or older ISO earlier on the same line,
+# shadowed the real newer mint; and a calendar-invalid timestamp
+# regex-matched but parse_iso-failed into never-churned. The parse
+# now takes the maximum ISO timestamp over every heading line, and
+# a probed calendar-invalid timestamp is churned fail-closed.
 HANDOFF_REL = "research_state/durable_handoff.md"
 HANDOFF_TOP_TS_RE = re.compile(
     r"INITIAL\s+TASK\s+MESSAGE\s+FOR\s+THE\s+NEXT\s+AGENTIC\s+SESSION"
     r"[^\n]*?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)", re.IGNORECASE)
+# B79: heading phrase alone + every ISO timestamp on its line(s);
+# _handoff_top_ts returns the MAX so a decoy older heading/ISO
+# before the real mint can never shadow it (probed live pre-fix).
+HANDOFF_HEADING_RE = re.compile(
+    r"INITIAL\s+TASK\s+MESSAGE\s+FOR\s+THE\s+NEXT\s+AGENTIC\s+SESSION",
+    re.IGNORECASE)
+ISO_TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
 
 def _handoff_top_ts(text: Any) -> Optional[str]:
     if not isinstance(text, str):
         return None
-    match = HANDOFF_TOP_TS_RE.search(text)
-    return match.group(1) if match else None
+    stamps: List[str] = []
+    for match in HANDOFF_HEADING_RE.finditer(text):
+        line = text[match.start():].split("\n", 1)[0]
+        stamps.extend(ISO_TS_RE.findall(line))
+    return max(stamps) if stamps else None
 
 
 def _handoff_top_unparseable(text: Any) -> bool:
@@ -2091,6 +2119,13 @@ def _handoff_churned(head: Dict[str, Any]) -> bool:
     if head.get("subject_proof_recording") is True:
         return False
     if head.get("handoff_top_unparseable") is True:
+        return True
+    # B79: a probed head (key present, set only by head_proof_state)
+    # whose regex-matched timestamp is calendar-invalid fails
+    # closed; legacy heads without the key keep B77 semantics.
+    if head.get("handoff_top_ts") is not None \
+            and "handoff_top_unparseable" in head \
+            and parse_iso(head.get("handoff_top_ts")) is None:
         return True
     top_dt = parse_iso(head.get("handoff_top_ts"))
     driver_dt = parse_iso(head.get("driver_ts"))
@@ -2265,6 +2300,9 @@ def classify_fast_state(proofs: Dict[str, Any],
     # is likewise churned fail-closed on non-proof HEADs via
     # handoff_top_unparseable; legacy heads without that key are
     # unchanged.
+    # B79: a decoy older heading/ISO shadowing the real mint, or a
+    # probed calendar-invalid timestamp, is likewise churned
+    # fail-closed (max-timestamp parse + probed-invalid check).
     if _handoff_churned(head):
         return "STALE_OR_DIRTY", False
     if generic_successor_ok is False:
@@ -3011,7 +3049,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "the proven driver baseline %s on a "
                 "non-proof-recording HEAD (B77 timestamp-only churn "
                 "mint atop proof, incl. the B78 no-parseable-top-"
-                "timestamp fail-closed case): a mint can never "
+                "timestamp and B79 decoy/invalid-timestamp "
+                "fail-closed cases): a mint can never "
                 "fast-stop -- restore a parseable top heading, then "
                 "run the full wrapper once in THIS session so the "
                 "fresh baseline is newer than the top timestamp, "

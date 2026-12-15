@@ -1951,3 +1951,105 @@ def test_handoff_top_ts_b78_bypass_variants_fail_closed(
     assert stripped_blob_head["handoff_top_ts"] is None
     assert stripped_blob_head["handoff_top_unparseable"] is True
     assert heavy._handoff_churned(stripped_blob_head) is True
+
+
+def test_handoff_top_ts_b79_decoy_and_invalid_fail_closed(
+        tmp_path, monkeypatch):
+    # B79: B78's first match was bypassable -- probed live
+    # 2026-12-15: a decoy OLDER heading line before the real newer
+    # mint, an older ISO earlier on the same heading line, and a
+    # calendar-invalid timestamp all fast-stopped rc0 atop proof.
+    # The parse must take the max ISO timestamp over every heading
+    # line, and a probed calendar-invalid timestamp must churn.
+    # Legacy heads without the B78 key keep B77 semantics, genuine
+    # proof-recording HEADs stay exempt, and a legit older-only
+    # heading never false-churns.
+    older = "2026-12-15T10:00:00Z"
+    newer = "2026-12-15T17:00:00Z"
+    decoy_lines = (
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"— {older}\n"
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"— {newer}\n")
+    assert heavy._handoff_top_ts(decoy_lines) == newer
+    decoy_same_line = (
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"{older} (rev) — {newer}\n")
+    assert heavy._handoff_top_ts(decoy_same_line) == newer
+    legit_older = (
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"— {older}\n")
+    assert heavy._handoff_top_ts(legit_older) == older
+    invalid = "2026-13-45T99:99:99Z"
+    invalid_text = (
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"— {invalid}\n")
+    assert heavy._handoff_top_ts(invalid_text) == invalid
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z",
+                                     "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z",
+                               "2026-12-11T16:00:00Z")
+    def atop(**over):
+        return _head(subject_proof_recording=False, proof_commit="abc123",
+                     atop_proof_only_allowlisted=True,
+                     handoff_top_unparseable=False, **over)
+    # Decoy-shadowed mint (newer than the 17:00 baseline) churns
+    # and voids BOTH fast-ok branches.
+    decoy_head = atop(handoff_top_ts=newer)
+    assert heavy._handoff_churned(decoy_head) is True
+    assert heavy.classify_fast_state(
+        at_baseline, decoy_head, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, decoy_head, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    # Probed calendar-invalid timestamp churns fail-closed...
+    assert heavy._handoff_churned(atop(handoff_top_ts=invalid)) is True
+    # ...legacy heads without the B78 key keep B77 semantics.
+    legacy = _head(subject_proof_recording=False, proof_commit="abc123",
+                   atop_proof_only_allowlisted=True,
+                   handoff_top_ts=invalid)
+    assert "handoff_top_unparseable" not in legacy
+    assert heavy._handoff_churned(legacy) is False
+    # Legit older-only probed heading is not churn (older than the
+    # _head driver baseline 2026-12-11T17:00:00Z).
+    assert heavy._handoff_churned(
+        atop(handoff_top_ts="2026-12-11T16:00:00Z")) is False
+    # Genuine proof-recording HEAD stays exempt.
+    assert heavy._handoff_churned(_head(
+        handoff_top_ts=invalid, handoff_top_unparseable=False)) is False
+
+    def runner_for(blob):
+        def runner(cmd, **kw):
+            if "--name-only" in cmd:
+                out = "research_state/durable_handoff.md\n"
+            elif "diff" in cmd:
+                out = ""
+            elif any("--grep" in c for c in cmd):
+                out = "abc123\nproof-recording: driver x\n"
+            elif "log" in cmd:
+                out = "chore(kilo): checkpoint agent session\n"
+            elif "status" in cmd:
+                out = ""
+            elif any("durable_handoff" in c for c in cmd):
+                out = blob
+            elif any("EVAL_67" in c for c in cmd):
+                out = json.dumps({"updated_at": "2026-12-15T16:29:46Z"})
+            elif any("EVAL_187" in c for c in cmd):
+                out = json.dumps({"generated_at": "2026-12-15T16:29:46Z"})
+            else:
+                out = ""
+            return type("P", (), {"returncode": 0, "stdout": out})()
+        return runner
+
+    decoy_blob_head = heavy.head_proof_state(
+        runner=runner_for(decoy_lines))
+    assert decoy_blob_head["handoff_top_ts"] == newer
+    assert decoy_blob_head["handoff_top_unparseable"] is False
+    assert heavy._handoff_churned(decoy_blob_head) is True
+    invalid_blob_head = heavy.head_proof_state(
+        runner=runner_for(invalid_text))
+    assert invalid_blob_head["handoff_top_ts"] == invalid
+    assert invalid_blob_head["handoff_top_unparseable"] is False
+    assert heavy._handoff_churned(invalid_blob_head) is True
