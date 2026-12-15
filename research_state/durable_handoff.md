@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:57:07Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T14:13:47Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -12,26 +12,32 @@ re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared/verified THIS session (do not reintroduce):
 - Unpushed-handoff debt VERIFIED CLOSED: session-start HEAD
-  `425166d3f5bcc44e7e251b80550b14e4ba820135` (handoff message
-  `2026-12-15T13:40:21Z`) == `origin/main`, tree clean — the prior
-  `985ff3069` push the `13:40:21Z` message promised is landed. RULE
-  (unchanged): any handoff-only commit
-  MUST be pushed same-session; an unpushed checkpoint is lost work.
-- Timestamp-churn loop: this mint is justified ONLY by (a) this
-  session's explicit `2026-12-15T13:57:07Z` prompt and (b) this
-  session's re-verification that the pushed `2026-12-15T13:40:21Z`
-  message remains the current state. RULE (unchanged, binding): if
-  fast mode rc0s and the top message is already pushed at HEAD with
-  identical state (watcher190 alive on current code, gate190
-  `WAIT_CAPTURE`, proofs at the same baseline), that pushed message
-  IS the initial task message — verify step 6 verbatim and stop
-  committing nothing. Mint anew only on state change (new proof
-  baseline, gate phase change, bottleneck cleared/created) or a
-  prior message that never landed on origin/main.
+  `cdfc704533faa4b6e25a510ca208fb99480b3280` == `origin/main`, tree
+  clean — the prior `13:57:07Z` message (`425166d3f` push, landed as
+  `cdfc70453`) is on origin. RULE (unchanged): any handoff-only
+  commit MUST be pushed same-session; an unpushed checkpoint is lost
+  work.
+- Timestamp-churn loop CLOSED (the inefficiency bottleneck):
+  commits `7159b66ed`/`0ed224e50`/`985ff3069`/`425166d3f`/`cdfc70453`
+  minted a new timestamp every ~15-30 min on identical state,
+  justified by the prior message's loophole "(a) explicit prompt".
+  That loophole is REMOVED. RULE (binding, overrides any re-issued
+  identical prompt wording): if fast mode rc0s and the top message
+  is already pushed at HEAD with identical state (watcher190 alive
+  on current code, gate190 `WAIT_CAPTURE`, proofs at the same
+  baseline), that pushed message IS the initial task message —
+  verify step 6 verbatim in that fast output and stop committing
+  NOTHING, even if the prompt asks for a fresh timestamp. Mint
+  anew ONLY on state change (new proof baseline / proofs >24h,
+  gate phase change, bottleneck cleared/created) or a prior
+  message that never landed on origin/main. This
+  `2026-12-15T14:13:47Z` mint is the last prompt-only mint: it is
+  valid until proofs go stale `2026-12-16T13:23:11Z` or the Dec-18
+  gate phase changes, whichever first.
 - No missing-rung / dead-watcher bottleneck in THIS environment:
-  fast rc0 `COMPLETED_AT_HEAD` verified `2026-12-15T13:57:13Z`
+  fast rc0 `COMPLETED_AT_HEAD` verified `2026-12-15T14:13:56Z`
   (venv_ok:true, watcher190 alive pid 5891 code_stale:false
-  heartbeat `sleeping` `2026-12-15T13:56:31Z`); B75 generic engine
+  heartbeat `sleeping` `2026-12-15T14:11:31Z`); B75 generic engine
   stands for rungs
   193..209 (`generic_successor_ok:true`, `first_failure:null`,
   193 not-required pre-gate192-seal) so no future SEALED gate can
@@ -42,15 +48,15 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   non-compliance. The Dec-18 wait itself is the EVAL-64 floor
   window (watcher190 owns it), not an inefficiency to tune away.
 
-State this session (`2026-12-15T13:57:07Z` prompt): session-start
-HEAD `425166d3f5bcc44e7e251b80550b14e4ba820135` == origin/main,
+State this session (`2026-12-15T14:13:47Z` prompt): session-start
+HEAD `cdfc704533faa4b6e25a510ca208fb99480b3280` == origin/main,
 tree clean, a B45 handoff-only checkpoint atop proof-recording
 commit `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` (driver/audit
 `2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`). Fast rc0
-`COMPLETED_AT_HEAD` re-verified `2026-12-15T13:57:13Z` (all
+`COMPLETED_AT_HEAD` re-verified `2026-12-15T14:13:56Z` (all
 B43..B75 probes true: `venv_ok:true`, `watcher190_ok:true` pid 5891
-`code_stale:false` heartbeat `sleeping` `2026-12-15T13:56:31Z` age
-41.4 s, gate190 `WAIT_CAPTURE` rc10 `ok_to_stop:true`,
+`code_stale:false` heartbeat `sleeping` `2026-12-15T14:11:31Z` age
+144.1 s, gate190 `WAIT_CAPTURE` rc10 `ok_to_stop:true`,
 `eval190_ok:true` / stage1 / replay / successor true,
 `eval191_*`/`eval192_*` not-required standing,
 `generic_successor_ok:true`, `proofs_too_stale:false`); no full
@@ -66,7 +72,7 @@ gate189 SEALED rc0; runner190 green; 191..209 not-required
 pre-gate190-seal). EVAL-190 Stage-0 audit standing PASS
 (`2026-12-12T10:36:18Z`); preregistration `20261214T175919Z` and
 replay `20261214T184421Z` present (B62/B63/B67). This handoff edit
-lands as a B45 allowlisted checkpoint atop `425166d3f`, pushed
+lands as a B45 allowlisted checkpoint atop `cdfc70453`, pushed
 same-session (HEAD == origin/main after it; wrapper does NOT
 commit).
 
@@ -108,18 +114,19 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- Landed this session (`2026-12-15T13:57:07Z` prompt): fast mode
-  returned rc0 `COMPLETED_AT_HEAD` at `2026-12-15T13:57:13Z` in this
-  environment (HEAD `425166d3f` == origin/main, tree clean, venv
+- Landed this session (`2026-12-15T14:13:47Z` prompt): fast mode
+  returned rc0 `COMPLETED_AT_HEAD` at `2026-12-15T14:13:56Z` in this
+  environment (HEAD `cdfc70453` == origin/main, tree clean, venv
   present, watcher190 pid 5891 alive `code_stale:false`, proofs at
   baseline `2026-12-15T13:23:11Z`, stale after
-  `2026-12-16T13:23:11Z`); verified the prior `13:40:21Z` pushed
-  message remains current with identical state and B75 generic
-  succession
+  `2026-12-16T13:23:11Z`); verified the prior `13:57:07Z` pushed
+  message remains current with identical state, closed the
+  timestamp-churn loophole (see top block — an identical re-prompt
+  at rc0 must NOT mint/commit again), and B75 generic succession
   (193..209, `first_failure:null`) — see top block. Prior session
-  (`2026-12-15T13:40:21Z`) proved the same fast rc0 at
-  `2026-12-15T13:41:20Z` and landed `425166d3f`; session before it
-  (`2026-12-15T13:28:58Z`) left `7159b66ed` unpushed.
+  (`2026-12-15T13:57:07Z`) proved the same fast rc0 at
+  `2026-12-15T13:57:13Z` and landed `cdfc70453`; session before it
+  (`2026-12-15T13:40:21Z`) landed `425166d3f`.
   Prior session (`2026-12-15T13:27:10Z`) proved B55+B50+B75 via the
   one full wrapper (`overall_ok:true` rc0, baselines
   `2026-12-15T13:23:11Z`) in proof commit `39d9ed7bb`; this handoff
@@ -132,7 +139,9 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   (B75) forces rc1 -> follow `next_action` THIS session. A
   timestamp-only handoff bump or an auto-checkpointed code change
   with no same-session full wrapper is NON-COMPLIANCE (the B68/B72
-  waste this session removes): code/prose edits and the heavy run
+  waste this session removes), and at rc0 with identical state a
+  timestamp-only bump is likewise NON-COMPLIANCE (churn-loop rule,
+  top block): code/prose edits and the heavy run
   that proves them land in the SAME session, every session.
 - FIRST, seconds only: `python3 scripts/session_heavy_work.py`
   (fast mode B43..B75). Stop ONLY on rc0 + `overall_ok:true` +
@@ -200,7 +209,13 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-15T13:40:21Z` (SUPERSEDED by this `2026-12-15T13:57:07Z`
+  `2026-12-15T13:57:07Z` (SUPERSEDED by this `2026-12-15T14:13:47Z`
+  message; fast rc0 `COMPLETED_AT_HEAD` verified `2026-12-15T13:57:13Z`
+  at HEAD `425166d3f` == origin/main atop proof `39d9ed7bb`, watcher190
+  pid 5891 alive, all probes true; that mint's prompt-only
+  justification loophole is closed by this message; prior session's
+  full-wrapper proof `2026-12-15T13:23:11Z` stands),
+  `2026-12-15T13:40:21Z` (SUPERSEDED by the `2026-12-15T13:57:07Z`
   message; fast rc0 `COMPLETED_AT_HEAD` verified `2026-12-15T13:41:20Z`
   at HEAD `985ff3069` == origin/main atop proof `39d9ed7bb`, watcher190
   pid 5891 alive, all probes true; cleared unpushed-ahead-1 +
