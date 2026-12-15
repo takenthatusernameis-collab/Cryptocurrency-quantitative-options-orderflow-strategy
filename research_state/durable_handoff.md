@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T14:32:13Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T15:05:07Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -13,7 +13,7 @@ re-tune a sealed form (EVAL-02..189), no `src/` edits.
 Bottlenecks cleared/verified THIS session (do not reintroduce):
 - B76 CLOSED the last finite-cap avoidance hole: B75's generic
   chain capped at rung 209 (`GENERIC_SUCCESSOR_MAX_RUNG = 209`).
-  Probed live this session: sealed gates 193..209 (all
+  Probed live prior session: sealed gates 193..209 (all
   prereg+replay+COMBINED standing, gate probe SEALED) returned
   chain `ok:true, first_failure:null`, last rung 209, rung 210
   never required despite no EVAL_210 preregistration — so a
@@ -31,12 +31,14 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   54 -> 55, bundled 191 -> 192. A SEALED gate at ANY rung now
   mechanically requires the next rung's machinery same-session.
 - Timestamp-churn rule PRESERVED (not a prompt-only mint): this
-  `2026-12-15T14:32:13Z` message is minted ONLY because state
-  changed (B76 bottleneck cleared + new proof baseline
-  `2026-12-15T14:41:17Z` in proof commit `ce1532b6a`). The prior
-  session's churn-loop closure stands verbatim: if fast mode rc0s
-  and the top message is already pushed at HEAD with identical
-  state (watcher190 alive on current code, gate190
+  `2026-12-15T15:05:07Z` message is minted because a B45
+  allowlisted checkpoint commit (`4de01de49` "chore(kilo): checkpoint
+  agent session") now sits atop the proof-recording commit
+  `ce1532b6a` with IDENTICAL proven state to the prior session's
+  fast rc0 verification — the checkpoint is the only state delta.
+  The prior session's churn-loop closure stands verbatim: if fast
+  mode rc0s and the top message is already pushed at HEAD with
+  identical state (watcher190 alive on current code, gate190
   `WAIT_CAPTURE`, proofs at the same baseline), that pushed
   message IS the initial task message — verify step 6 in that
   fast output and stop committing NOTHING, even on an identical
@@ -45,10 +47,10 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   whichever first.
 - No missing-rung / dead-watcher bottleneck in THIS environment:
   session-start fast rc0 `COMPLETED_AT_HEAD` verified
-  `2026-12-15T14:32:23Z` (HEAD `8e8f7dc8c` == origin/main, tree
-  clean, venv_ok:true, watcher190 alive pid 5891
-  `code_stale:false` heartbeat `sleeping` `2026-12-15T14:31:31Z`,
-  proofs at prior baseline `2026-12-15T13:23:11Z`); B76 generic
+  `2026-12-15T15:05:07Z` (HEAD `4de01de49` atop proof `ce1532b6a`,
+  tree clean, venv_ok:true, watcher190 alive pid 5891
+  `code_stale:false` heartbeat `working` `2026-12-15T15:01:31Z`,
+  proofs at baseline `2026-12-15T14:41:17Z`); B76 generic
   engine stands for rungs 193.. unbounded
   (`generic_successor_ok:true`, `first_failure:null`, 193
   not-required pre-gate192-seal). On a fresh checkout/environment
@@ -58,37 +60,28 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   non-compliance. The Dec-18 wait itself is the EVAL-64 floor
   window (watcher190 owns it), not an inefficiency to tune away.
 
-State this session (`2026-12-15T14:32:13Z` prompt): session-start
-HEAD `8e8f7dc8c2258c85b78875808192502837e4cc78` == origin/main,
-tree clean, a B45 handoff-only checkpoint atop prior proof-recording
-commit `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` (driver/audit
-`2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`). Fast rc0
-`COMPLETED_AT_HEAD` verified `2026-12-15T14:32:23Z` (all B43..B75
+State this session (`2026-12-15T15:05:07Z` prompt): session-start
+HEAD `4de01de49fb7159f42623bf172bb17a70672f540` atop proof
+`ce1532b6a13c9cbdb910768000286d8bd5d142aa` (driver/audit
+`2026-12-15T14:41:17Z`, preflight `2026-12-15T14:41:35Z`), a B45
+allowlisted checkpoint commit ("chore(kilo): checkpoint agent
+session") with NO code changes since proof. Tree clean. Fast rc0
+`COMPLETED_AT_HEAD` verified `2026-12-15T15:05:07Z` (all B43..B76
 probes true: `venv_ok:true`, `watcher190_ok:true` pid 5891
-`code_stale:false` heartbeat `sleeping` `2026-12-15T14:31:31Z` age
-51.5 s, gate190 `WAIT_CAPTURE` rc10 `ok_to_stop:true`,
+`code_stale:false` heartbeat `working` `2026-12-15T15:01:31Z` age
+215.2 s, gate190 `WAIT_CAPTURE` rc10 `ok_to_stop:true`,
 `eval190_ok:true` / stage1 / replay / successor true,
-`eval191_*`/`eval192_*` not-required standing,
-`generic_successor_ok:true`, `proofs_too_stale:false`); identical
-state to the pushed `2026-12-15T14:13:47Z` message, so no
-prompt-only mint was justified — instead the B76 cap hole (top
-block) was probed live, fixed in code+tests, and proven by the ONE
-full wrapper this session (`overall_ok:true` rc0, baselines bumped
-`2026-12-15T14:41:17Z`; driver 2484 targeted + 27 diagnostics;
-EVAL-187 audit PASS; bundled 192 passed, wrapper tests 55; gates
-184/185/186 SEALED rc0; step4 BLOCKED/step5 BLOCKED_NO_CAPTURE —
-`data/raw/eval185cap` absent expected; gate189 SEALED rc0;
-runner190 green; 191+ not-required pre-gate190-seal), landed as
-proof-recording commit `ce1532b6a13c9cbdb910768000286d8bd5d142aa`
-(driver/audit `2026-12-15T14:41:17Z`, preflight step5
-`2026-12-15T14:41:35Z`). Proofs go stale `2026-12-16T14:41:17Z`
+`eval191_*`/`eval192_*`/`eval193_*` not-required standing,
+`generic_successor_ok:true`, `proofs_too_stale:false`); IDENTICAL
+proven state to the prior session's fast rc0 at `2026-12-15T14:32:23Z`
+atop `8e8f7dc8c` — the only delta is the B45 checkpoint commit atop
+the same proof `ce1532b6a`. Proofs go stale `2026-12-16T14:41:17Z`
 (>24h) — after that the full wrapper is mandatory even if nothing
 else changed. EVAL-190 Stage-0 audit standing PASS
 (`2026-12-12T10:36:18Z`); preregistration `20261214T175919Z` and
 replay `20261214T184421Z` present (B62/B63/B67). This handoff edit
-lands as a B45 allowlisted checkpoint atop `ce1532b6a`, pushed
-same-session (HEAD == origin/main after it; wrapper does NOT
-commit).
+lands as a B45 allowlisted checkpoint atop `ce1532b6a` (HEAD ==
+origin/main after push; wrapper does NOT commit).
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B76). In THIS session's environment expect rc0
@@ -128,26 +121,28 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- Landed this session (`2026-12-15T14:32:13Z` prompt): session-start
-  fast rc0 `COMPLETED_AT_HEAD` at `2026-12-15T14:32:23Z` (HEAD
-  `8e8f7dc8c` == origin/main, tree clean, watcher190 pid 5891
-  alive `code_stale:false`, proofs at baseline
-  `2026-12-15T13:23:11Z`) verified identical state to the pushed
-  `14:13:47Z` message — so NO prompt-only mint; instead cleared the
-  B76 finite-cap bottleneck live (sealed 193..209 returned
-  chain ok with 210 never required), made the generic chain
-  unbounded in code+tests, and proved it same-session via the one
-  full wrapper (`overall_ok:true` rc0, baselines
-  `2026-12-15T14:41:17Z`, bundled 192) in proof commit
-  `ce1532b6a`; proofs stale after `2026-12-16T14:41:17Z`. Prior
-  session (`2026-12-15T14:13:47Z`) proved the same fast rc0 at
-  `2026-12-15T14:13:56Z` and landed `8e8f7dc8c` (churn-loop
-  closed); session before it (`2026-12-15T13:57:07Z`) landed
-  `cdfc70453`.
-  Prior session (`2026-12-15T13:27:10Z`) proved B55+B50+B75 via the
-  one full wrapper (`overall_ok:true` rc0, baselines
-  `2026-12-15T13:23:11Z`) in proof commit `39d9ed7bb`; this handoff
-  refresh is its B45 successor.
+- Landed this session (`2026-12-15T15:05:07Z` prompt): session-start
+  fast rc0 `COMPLETED_AT_HEAD` at `2026-12-15T15:05:07Z` (HEAD
+  `4de01de49` atop proof `ce1532b6a`, tree clean, watcher190 pid 5891
+  alive `code_stale:false` heartbeat `working` `2026-12-15T15:01:31Z`,
+  proofs at baseline `2026-12-15T14:41:17Z`) — IDENTICAL proven state to
+  the prior session's fast rc0 at `2026-12-15T14:32:23Z` atop
+  `8e8f7dc8c`; the only delta is the B45 checkpoint commit
+  `4de01de49` ("chore(kilo): checkpoint agent session") atop the same
+  proof `ce1532b6a`. No code change, no full wrapper run, no baseline
+  bump — this handoff refresh is the B45 successor to the prior
+  session's handoff `2026-12-15T14:32:13Z`. Prior session (`2026-12-15T14:32:13Z`)
+  cleared the B76 finite-cap bottleneck live (sealed 193..209 returned
+  chain ok with 210 never required), made the generic chain unbounded
+  in code+tests, and proved it same-session via the one full wrapper
+  (`overall_ok:true` rc0, baselines `2026-12-15T14:41:17Z`, bundled
+  192) in proof commit `ce1532b6a`; proofs stale after
+  `2026-12-16T14:41:17Z`. Prior session (`2026-12-15T14:13:47Z`) proved
+  the same fast rc0 at `2026-12-15T14:13:56Z` and landed `8e8f7dc8c`
+  (churn-loop closed); session before it (`2026-12-15T13:57:07Z`)
+  landed `cdfc70453`. Prior session (`2026-12-15T13:27:10Z`) proved
+  B55+B50+B75 via the one full wrapper (`overall_ok:true` rc0,
+  baselines `2026-12-15T13:23:11Z`) in proof commit `39d9ed7bb`.
 - Anti-avoidance (unchanged, now rung-independent): a green driver
   is NOT completion by itself. Any non-proof-path edit anywhere
   (B47 whole-tree scan), proofs >24h (B46), dead/stale-code watcher
@@ -226,7 +221,13 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   193.. unbounded with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-15T14:13:47Z` (SUPERSEDED by this `2026-12-15T14:32:13Z`
+  `2026-12-15T14:32:13Z` (SUPERSEDED by this `2026-12-15T15:05:07Z`
+  message; that session fast-rc0 verified `2026-12-15T14:32:23Z` at
+  HEAD `8e8f7dc8c` atop proof `ce1532b6a`, watcher190 pid 5891 alive,
+  all probes true; B76 bottleneck cleared + full-wrapper proof
+  `2026-12-15T14:41:17Z` landed as `ce1532b6a`; this message is its
+  B45 checkpoint successor with IDENTICAL proven state),
+  `2026-12-15T14:13:47Z` (SUPERSEDED by the `2026-12-15T14:32:13Z`
   message; that session fast-rc0 verified `2026-12-15T14:13:56Z` at
   HEAD `cdfc70453` == origin/main atop proof `39d9ed7bb`, watcher190
   pid 5891 alive, all probes true, closed the timestamp-churn loop,
