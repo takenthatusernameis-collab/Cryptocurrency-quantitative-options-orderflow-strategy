@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T16:16:03Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T16:21:11Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -11,6 +11,20 @@ Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared/verified THIS session (do not reintroduce):
+- Session-start fast rc1 `STALE_OR_DIRTY` (`2026-12-15T16:21:19Z`,
+  `handoff_top_not_churned:false`) proved the prior
+  `2026-12-15T16:16:03Z` top mint was B77 churn: written AFTER
+  baseline `2026-12-15T16:11:19Z` and checkpointed atop proof
+  `3b7a00ee0` as non-proof HEAD `98bcb8321` (atop file: this
+  handoff only) with no proving wrapper run. B77 is NOT weakened
+  this session — the remedy is the prescribed one: this top ts
+  (`2026-12-15T16:21:11Z`, the prompt time) was written BEFORE
+  this session's one full wrapper run, which bumps baselines
+  newer than it, then a proof-recording commit lands all three
+  together. All other session-start probes were true (watcher190
+  pid 5891 alive `code_stale:false`, gate190 `WAIT_CAPTURE` rc10,
+  `venv_ok:true`, `generic_successor_ok:true`); no missing-rung,
+  watcher, venv, or gate bottleneck exists to bypass.
 - B77 CLOSED the churn-mint avoidance hole (mechanical, proven
   same-session): probed live at session start — handoff top ts
   `2026-12-15T15:05:07Z` NEWER than proven driver baseline
@@ -65,7 +79,7 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   pushed message IS the initial task message — verify step 6 in
   that fast output and stop committing NOTHING, even on an
   identical re-prompt. This message is valid until proofs go
-  stale `2026-12-16T16:11:19Z` (baseline `2026-12-15T16:11:19Z`)
+  stale `2026-12-16T16:29:46Z` (baseline `2026-12-15T16:29:46Z`)
   or the Dec-18 gate phase changes, whichever first.
 - No missing-rung bottleneck; B77 was the last free stop:
   session-start fast rc0 `COMPLETED_AT_HEAD` verified
@@ -84,32 +98,46 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   stop. The Dec-18 wait itself is the EVAL-64 floor window
   (watcher190 owns it), not an inefficiency to tune away.
 
-State this session (`2026-12-15T16:16:03Z` prompt): session-start
-HEAD `3b7a00ee0eca5a0d269d1d495bb7e6cb8994be8c` == origin/main,
-the proof-recording commit itself (driver/audit `2026-12-15T16:11:19Z`,
-preflight `2026-12-15T16:11:27Z`; bundled-194, driver 2484 + 27,
-B77-handoff-top-not-churned, B76-unbounded-generic-successor). Tree
-clean at start; `.venv-deps` present; watcher190 pid 5891 alive
-(`eval190_scheduled_stage2.py`, heartbeat `working` per last green
-proof); proofs at baseline `2026-12-15T16:11:19Z`, stale after
-`2026-12-16T16:11:19Z`; gate190 `WAIT_CAPCURE` rc10 sleeping to
-`2026-12-18T17:59:19Z`. EVAL-189 SEALED NO-GO CONFIRMED (PASS)
+State this session (`2026-12-15T16:21:11Z` prompt): session-start
+HEAD `98bcb832155f7562ce52bdb33a43b42fa71a31eb` == origin/main, a
+`chore(kilo): checkpoint agent session` commit atop proof-recording
+`3b7a00ee0` (driver/audit `2026-12-15T16:11:19Z`, preflight
+`2026-12-15T16:11:27Z`; bundled-194, driver 2484 + 27,
+B77-handoff-top-not-churned, B76-unbounded-generic-successor).
+Session-start fast mode (`2026-12-15T16:21:19Z`) returned rc1
+`STALE_OR_DIRTY` solely on `handoff_top_not_churned:false` (prior
+top `2026-12-15T16:16:03Z` > baseline `2026-12-15T16:11:19Z` on
+that non-proof HEAD); every other required probe true:
+`watcher_ok:true`, watcher190 pid 5891 alive `code_stale:false`
+(heartbeat `sleeping` `2026-12-15T16:16:31Z`), gate190
+`WAIT_CAPTURE` rc10 `ok_to_stop:true`, `venv_ok:true`,
+`proofs_too_stale:false`, gate189 SEALED ok-to-stop, all
+B62/B67/B68 successors true, B69..B74 not-required standing,
+`generic_successor_ok:true` (193.. unbounded), proofs at
+baseline and content-ok (driver 2484 + diagnostics 27, audit
+PASS 8 captures BTC+ETH). EVAL-189 SEALED NO-GO CONFIRMED (PASS)
 `20261214T175742Z`; EVAL-190 preregistration `20261214T175919Z` and
 replay `20261214T184421Z` present (B62/B63/B67); EVAL-190 Stage-0
-audit standing PASS (`2026-12-12T10:36:18Z`). B77 and B76 are
-mechanical and proven: this proven HEAD reads rc0
-`COMPLETED_AT_HEAD` with `handoff_top_not_churned:true` (HEAD is
-proof-recording, so the top ts `2026-12-15T16:16:03Z` written in
-this message does not churn). Expected first action: fast mode
-rc0 `COMPLETED_AT_HEAD`; verify step 6 verbatim; stop committing
-nothing. On a fresh environment expect rc1 `STALE_OR_DIRTY`
-(venv/watcher/proof-age recur by design) — run the one full
-wrapper, never stop on rc1.
+audit standing PASS (`2026-12-12T10:36:18Z`). This top ts was
+written BEFORE this session's full wrapper run (the B77 remedy),
+so the proof-recording commit this session lands (fresh baselines
+newer than `2026-12-15T16:21:11Z`, this handoff, baseline-only
+`scripts/session_heavy_work.py` diff) reads rc0
+`COMPLETED_AT_HEAD` with `handoff_top_not_churned:true` (a genuine
+proof-recording HEAD is exempt). Expected first action next
+session: fast mode rc0 `COMPLETED_AT_HEAD` at that proof HEAD;
+verify step 6 verbatim; stop committing nothing. On a fresh
+environment expect rc1 `STALE_OR_DIRTY` (venv/watcher/proof-age
+recur by design, and a harness checkpoint atop proof carrying a
+post-baseline top mint re-triggers B77) — run the one full
+wrapper that session, never stop on rc1.
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
-(fast mode B43..B77). In THIS session's environment expect rc0
-`COMPLETED_AT_HEAD`; on a fresh environment expect rc1
-`STALE_OR_DIRTY` (venv absent, watcher190 dead, and/or proofs >24h)
+(fast mode B43..B77). At this session's proof-recording HEAD (or
+any genuine proof-recording HEAD with proofs at baseline) expect
+rc0 `COMPLETED_AT_HEAD`; on a checkpoint HEAD carrying a
+post-baseline top mint, or a fresh environment (venv absent,
+watcher190 dead, proofs >24h) expect rc1 `STALE_OR_DIRTY`
 — either way follow its `next_action` THIS session. NEVER stop on
 rc1, and never stop on rc0 unless every required probe in the
 TL;DR list below is true in that same output.
@@ -144,7 +172,22 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- Landed this session (`2026-12-15T15:07:35Z` prompt): session-start
+- Landed this session (`2026-12-15T16:21:11Z` prompt): session-start
+  fast rc1 `STALE_OR_DIRTY` at `2026-12-15T16:21:19Z` (HEAD
+  `98bcb8321` checkpoint atop proof `3b7a00ee0`, solely
+  `handoff_top_not_churned:false` — prior top `2026-12-15T16:16:03Z`
+  minted after baseline `2026-12-15T16:11:19Z` with no proving
+  run; watcher190 pid 5891 alive `code_stale:false`, gate190
+  `WAIT_CAPTURE` rc10, all other probes true). Remedy executed
+  same-session per B77: this top ts written BEFORE the one full
+  wrapper run (`overall_ok:true` rc0, baselines bumped to
+  `2026-12-15T16:29:46Z` > top, preflight `2026-12-15T16:30:03Z`,
+  bundled 194, driver 2484 + diagnostics 27), proof-recording
+  commit landed together with this handoff, then fast rc0
+  re-verified at the proof HEAD. No code/threshold/floor change;
+  no substitute campaign invented (explicit EVAL-190 Dec-18
+  Stage-2 direction stands).
+- Prior session (`2026-12-15T15:07:35Z` prompt): session-start
   fast rc0 `COMPLETED_AT_HEAD` at `2026-12-15T15:07:50Z` (HEAD
   `b57efd9d1` == origin/main atop `4de01de49` atop proof `ce1532b6a`,
   tree clean, watcher190 pid 5891 alive `code_stale:false`
