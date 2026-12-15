@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T18:00:15Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T18:09:43Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -77,16 +77,19 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-15T18:00:15Z` B77 remedy): session-start
-  fast rc1 `STALE_OR_DIRTY` at `2026-12-15T17:47:08Z` (HEAD
-  `44bd8afcd` checkpoint atop proof `a3522cd85`, solely
-  `handoff_top_not_churned:false`). Remedy executed same-session per
-  B77: one full wrapper (`overall_ok:true` rc0, baselines bumped to
-  `2026-12-15T17:56:21Z` > top `2026-12-15T17:38:32Z`), proof-recording
-  commit landed together with this handoff at HEAD == origin/main,
-  fast rc0 `COMPLETED_AT_HEAD` re-verified at the proof HEAD. No
-  code/threshold/floor/sealed-form change; no substitute campaign
-  invented (explicit EVAL-190 Dec-18 Stage-2 direction stands).
+- This session (`2026-12-15T18:09:43Z` refresh at identical proven
+  state): fast rc0 `COMPLETED_AT_HEAD` re-verified at proof HEAD
+  `41ad3063e` == origin/main — tree clean, watcher190 alive
+  `code_stale:false` sleeping to `2026-12-18T17:59:19Z`, gate190
+  `WAIT_CAPTURE` rc10 ok-to-stop, gate189 `SEALED` rc0 ok, proofs at
+  baseline `2026-12-15T17:56:21Z` (not stale), venv_ok:true,
+  eval190_ok:true, eval190_successor_ok:true,
+  handoff_top_not_churned:true, overall_ok:true. B45 allowlisted
+  handoff-only refresh at the proof HEAD — no new code/threshold/floor
+  change, no heavy work required (already proven this tree within
+  24 h), no bottleneck, no substitute campaign invented (explicit
+  EVAL-190 Dec-18 Stage-2 direction stands; B69..B74/B75 succession
+  probes not-required pre-seal190).
 - Prior session (`2026-12-15T17:19:40Z` prompt): session-start
   fast rc1 `STALE_OR_DIRTY` at `2026-12-15T17:19:40Z` (HEAD
   `95b853806` checkpoint atop proof `e0a49f752`, tree clean, solely
@@ -258,6 +261,17 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   this handoff at baselines `2026-12-15T17:56:21Z`, fast rc0
   re-verified at proof HEAD; this message refreshes the inferred
   start timestamp for the next session at this proof HEAD),
+  `2026-12-15T18:00:15Z` (SUPERSEDED by this `2026-12-15T18:09:43Z`
+  message; fast rc0 `COMPLETED_AT_HEAD` re-verified at proof HEAD
+  `41ad3063e` == origin/main at identical proven state — tree clean,
+  watcher190 alive `code_stale:false` sleeping to `2026-12-18T17:59:19Z`,
+  gate190 `WAIT_CAPTURE` rc10 ok-to-stop, gate189 `SEALED` rc0 ok,
+  proofs at baseline `2026-12-15T17:56:21Z` (not stale), EVAL-190
+  successor standing, B69..B74/B75 probes not-required; B45 allowlisted
+  handoff-only refresh at the proof HEAD, no new heavy work, no
+  bottleneck, no substitute campaign invented (explicit EVAL-190
+  Dec-18 Stage-2 direction stands). This message refreshes the inferred
+  start timestamp for the next session at identical proven state),
   `2026-12-15T17:19:40Z` (SUPERSEDED by this `2026-12-15T17:38:32Z`
   message; that session's B77 remedy executed: full wrapper
   `2026-12-15T17:37:28Z` green, proof-recording `a3522cd85` pushed,
