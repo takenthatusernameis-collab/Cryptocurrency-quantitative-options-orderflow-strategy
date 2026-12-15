@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:28:58Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:37:56Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -11,27 +11,51 @@ Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared THIS session (do not reintroduce):
-- No bottleneck present in THIS environment: fast mode rc0
-  `COMPLETED_AT_HEAD` (venv_ok:true, watcher190 alive pid 5891
-  code_stale:false, proofs at baseline `2026-12-15T13:23:11Z` fresh).
-  The prior session (`2026-12-15T13:28:01Z`) already verified fast rc0
-  on the identical clean tree; the B45 handoff-only checkpoint
-  `0ed224e5034fdb600b61a9daed662aa5624736fb` atop proof commit
-  `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` lands this message.
+- Unpushed handoff debt removed: session-start HEAD `7159b66ed`
+  (handoff-only, message `2026-12-15T13:28:58Z`) sat AHEAD 1 of
+  `origin/main` (`0ed224e50`) — a fresh checkout would never see that
+  message and the next session would waste its turn rediscovering
+  HEAD != origin/main. This session folds it into a same-session push
+  (HEAD == origin/main after this commit). RULE: any handoff-only
+  commit MUST be pushed same-session; an unpushed checkpoint is lost
+  work, not a handoff.
+- Timestamp-churn loop removed: sessions at `13:02:41Z`, `13:27:10Z`,
+  `13:28:01Z`, `13:28:58Z` each minted a fresh handoff timestamp on an
+  identical tree/state (fast rc0, watcher190 alive, proofs at baseline)
+  — pure churn with zero campaign progress. RULE: if fast mode rc0s
+  and the top message below is already pushed at HEAD with identical
+  state (watcher190 alive on current code, gate190 `WAIT_CAPTURE`,
+  proofs at the same baseline), that pushed message IS the initial
+  task message — verify step 6 verbatim and stop committing nothing
+  (TL;DR). Mint a new timestamped message only when state changed
+  (new proof baseline, gate phase change, bottleneck cleared/created)
+  or the prior message never landed on origin/main.
+- No other bottleneck present in THIS environment: fast mode rc0
+  `COMPLETED_AT_HEAD` verified `2026-12-15T13:39:16Z` (venv_ok:true,
+  watcher190 alive pid 5891 code_stale:false heartbeat `sleeping`
+  `2026-12-15T13:36:31Z`, proofs at baseline `2026-12-15T13:23:11Z`
+  age 964 s). The prior sessions already verified fast rc0 on the
+  identical clean tree; the B45 handoff-only checkpoints atop proof
+  commit `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` land these messages.
   On a fresh checkout/environment both recur by design (venv absent,
   no live watcher) — that rc1 is the trigger to run the full wrapper
   same-session, not an excuse to stop, and a timestamp-only bump
   with no same-session full wrapper when rc1 is non-compliance.
 
-State this session (`2026-12-15T13:28:58Z`): session-start HEAD
-`0ed224e5034fdb600b61a9daed662aa5624736fb` == origin/main (B45 handoff
-checkpoint atop proof-recording commit `39d9ed7bb` with driver/audit
-`2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`). This session
-re-verified fast rc0 `COMPLETED_AT_HEAD` on the identical clean tree
-(all B43..B75 probes true incl. `venv_ok:true`, `watcher190_ok:true`
-pid 5891 `code_stale:false` heartbeat `2026-12-15T13:26:31Z`,
-gate190 `WAIT_CAPTURE` rc10, `generic_successor_ok:true`); no full
-wrapper needed in this environment and none re-run. The proof-recording
+State this session (`2026-12-15T13:37:56Z`): session-start HEAD
+`7159b66ed26f4da51bfec37535f86e55812c53d3` AHEAD 1 of origin/main
+`0ed224e5034fdb600b61a9daed662aa5624736fb` (both B45 handoff-only
+checkpoints atop proof-recording commit `39d9ed7bb` with driver/audit
+`2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`); tree clean.
+This session re-verified fast rc0 `COMPLETED_AT_HEAD` at
+`2026-12-15T13:39:16Z` on the identical clean tree (all B43..B75 probes
+true incl. `venv_ok:true`, `watcher190_ok:true` pid 5891
+`code_stale:false` heartbeat `sleeping` `2026-12-15T13:36:31Z` age
+164.1 s, gate190 `WAIT_CAPTURE` rc10, `generic_successor_ok:true`,
+`proofs_too_stale:false` age 964.1 s); no full wrapper needed in this
+environment and none re-run. This handoff edit + the previously
+unpushed `7159b66ed` land together via same-session push below
+(HEAD == origin/main), closing the ahead-1 debt. The proof-recording
 commit `39d9ed7bb`'s full wrapper remains the proof (`overall_ok:true`
 rc0, baselines bumped `2026-12-15T13:23:11Z`; driver 2484 targeted +
 27 diagnostics; EVAL-187 audit PASS; bundled 191 passed; gates
@@ -81,14 +105,19 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- Landed this session (`2026-12-15T13:28:01Z` prompt): fast mode
-  returned rc0 `COMPLETED_AT_HEAD` at session start in this environment
-  (venv present, watcher190 pid 5891 alive `code_stale:false`, proofs
-  at baseline `2026-12-15T13:23:11Z`, HEAD `39d9ed7bb` == origin/main);
-  no code change, no full wrapper re-run needed here. Prior session
-  (`2026-12-15T13:27:10Z`) proved B55+B50+B75 via the one full wrapper
-  (`overall_ok:true` rc0, baselines `2026-12-15T13:23:11Z`) in proof
-  commit `39d9ed7bb`; this handoff refresh is its B45 successor.
+- Landed this session (`2026-12-15T13:37:56Z` prompt): fast mode
+  returned rc0 `COMPLETED_AT_HEAD` at `2026-12-15T13:39:16Z` in this
+  environment (venv present, watcher190 pid 5891 alive
+  `code_stale:false`, proofs at baseline `2026-12-15T13:23:11Z`);
+  cleared the ahead-1 unpushed-handoff bottleneck (`7159b66ed`) and
+  the timestamp-churn loop (see top block) — both rules above are
+  binding. Prior session (`2026-12-15T13:28:58Z`) proved the same
+  fast rc0 and left `7159b66ed` unpushed; session before it (prompt
+  `2026-12-15T13:28:01Z`) verified at HEAD `39d9ed7bb` == origin/main.
+  Prior session (`2026-12-15T13:27:10Z`) proved B55+B50+B75 via the
+  one full wrapper (`overall_ok:true` rc0, baselines
+  `2026-12-15T13:23:11Z`) in proof commit `39d9ed7bb`; this handoff
+  refresh is its B45 successor.
 - Anti-avoidance (unchanged, now rung-independent): a green driver
   is NOT completion by itself. Any non-proof-path edit anywhere
   (B47 whole-tree scan), proofs >24h (B46), dead/stale-code watcher
@@ -165,8 +194,14 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-15T13:28:58Z` (this message; fast rc0 `COMPLETED_AT_HEAD`
-  verified at HEAD `0ed224e50` atop proof `39d9ed7bb`, watcher190 pid 5891 alive, all probes
+  `2026-12-15T13:37:56Z` (this message; fast rc0 `COMPLETED_AT_HEAD`
+  verified `2026-12-15T13:39:16Z` at HEAD `7159b66ed` ahead-1 unpushed
+  atop proof `39d9ed7bb`, watcher190 pid 5891 alive, all probes true;
+  cleared unpushed-ahead-1 + timestamp-churn bottlenecks, pushed
+  same-session; prior session's full-wrapper proof `2026-12-15T13:23:11Z`
+  stands),
+  `2026-12-15T13:28:58Z` (SUPERSEDED by the `2026-12-15T13:28:01Z`
+  message; fast rc0 `COMPLETED_AT_HEAD` verified at HEAD `0ed224e50` atop proof `39d9ed7bb`, watcher190 pid 5891 alive, all probes
   true; prior session's full-wrapper proof `2026-12-15T13:23:11Z` stands),
   `2026-12-15T13:28:01Z` (SUPERSEDED by this `2026-12-15T13:28:58Z`
   message; fast rc0 `COMPLETED_AT_HEAD` verified at HEAD `39d9ed7bb`, watcher190 pid 5891 alive, all probes
