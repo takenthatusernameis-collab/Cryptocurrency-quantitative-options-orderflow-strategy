@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T15:11:18Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T15:59:32Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -84,26 +84,27 @@ Bottlenecks cleared/verified THIS session (do not reintroduce):
   stop. The Dec-18 wait itself is the EVAL-64 floor window
   (watcher190 owns it), not an inefficiency to tune away.
 
-State this session (`2026-12-15T15:07:35Z` prompt): session-start
-HEAD `b57efd9d1fcc27d57f4864e156529fc03ff79cc0` == origin/main
-atop B45 checkpoint `4de01de49` atop proof `ce1532b6a`
-(driver/audit `2026-12-15T14:41:17Z`). Tree clean at start;
-`.venv-deps` present; watcher190 pid 5891 alive. Session-start
-fast rc0 `COMPLETED_AT_HEAD` verified `2026-12-15T15:07:50Z` —
-identical proven state to the prior session EXCEPT the live B77
-probe (top ts `2026-12-15T15:05:07Z` > baseline
-`2026-12-15T14:41:17Z`, yet rc0). B77 implemented this session
-(code+tests; targeted wrapper+resume 69 passed; with B77 code
-the identical HEAD reads `STALE_OR_DIRTY`,
-`handoff_top_not_churned:false`, B77 remedy named). EVAL-190
-Stage-0 audit standing PASS (`2026-12-12T10:36:18Z`);
-preregistration `20261214T175919Z` and replay
-`20261214T184421Z` present (B62/B63/B67). This session lands
-B77 via the one full wrapper + a proof-recording commit by the
-agent (this top timestamp written BEFORE that run; new
-baselines `2026-12-15T15:20:34Z`, proofs stale after
-`2026-12-16T15:20:34Z`; wrapper does NOT commit; HEAD ==
-origin/main after push).
+State this session (`2026-12-15T15:59:32Z` prompt): session-start
+HEAD `add227acf5805ad35714a8196dbc772125918477` == origin/main,
+the proof-recording commit itself (driver/audit `2026-12-15T15:20:34Z`,
+preflight `2026-12-15T15:20:51Z`; bundled-194, driver 2484 + 27,
+B77-handoff-top-not-churned, B76-unbounded-generic-successor). Tree
+clean at start; `.venv-deps` present; watcher190 pid 5891 alive
+(`eval190_scheduled_stage2.py`, heartbeat `working` per last green
+proof); proofs at baseline `2026-12-15T15:20:34Z`, stale after
+`2026-12-16T15:20:34Z`; gate190 `WAIT_CAPCURE` rc10 sleeping to
+`2026-12-18T17:59:19Z`. EVAL-189 SEALED NO-GO CONFIRMED (PASS)
+`20261214T175742Z`; EVAL-190 preregistration `20261214T175919Z` and
+replay `20261214T184421Z` present (B62/B63/B67); EVAL-190 Stage-0
+audit standing PASS (`2026-12-12T10:36:18Z`). B77 and B76 are
+mechanical and proven: the identical proven HEAD reads rc0
+`COMPLETED_AT_HEAD` with `handoff_top_not_churned:true` (HEAD is
+proof-recording, so the top ts `2026-12-15T15:59:32Z` written in
+this message does not churn). Expected first action: fast mode
+rc0 `COMPLETED_AT_HEAD`; verify step 6 verbatim; stop committing
+nothing. On a fresh environment expect rc1 `STALE_OR_DIRTY`
+(venv/watcher/proof-age recur by design) — run the one full
+wrapper, never stop on rc1.
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B77). In THIS session's environment expect rc0
@@ -254,6 +255,12 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   HEAD `b57efd9d1` (checkpoint of `4de01de49`) atop proof
   `ce1532b6a` was re-verified `2026-12-15T15:07:50Z` by this
   session before B77 landed),
+  `2026-12-15T15:11:18Z` (SUPERSEDED by this `2026-12-15T15:59:32Z`
+  message; that session's B77+B76 code landed as proof-recording
+  `add227acf` `2026-12-15T15:24:31Z` with bundled-194/driver-2484+27
+  green, watcher190 pid 5891 alive, gate190 `WAIT_CAPCURE`, proofs at
+  baseline `2026-12-15T15:20:34Z`; this message refreshes the inferred
+  start timestamp for the next session at identical proven state),
   `2026-12-15T14:32:13Z` (SUPERSEDED by this `2026-12-15T15:11:18Z`
   message; that session fast-rc0 verified `2026-12-15T14:32:23Z` at
   HEAD `8e8f7dc8c` atop proof `ce1532b6a`, watcher190 pid 5891 alive,
