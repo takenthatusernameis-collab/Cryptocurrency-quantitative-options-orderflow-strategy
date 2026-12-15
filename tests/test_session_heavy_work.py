@@ -1857,3 +1857,97 @@ def test_handoff_top_ts_b77_parsing_and_head_blob():
     assert head["handoff_top_ts"] == "2026-12-15T15:05:07Z"
     assert head["subject_proof_recording"] is False
     assert heavy._handoff_churned(head) is True
+
+
+def test_handoff_top_ts_b78_bypass_variants_fail_closed(
+        tmp_path, monkeypatch):
+    # B78: B77's [^0-9]{0,10} gap returned None for a heading with
+    # inserted words, lowercase text, or a year mention before the
+    # timestamp, and for a heading whose timestamp was deleted --
+    # legacy never-churned semantics then fast-stopped a churn mint
+    # atop proof rc0 (probed live 2026-12-15). Heading-line variants
+    # must parse; a blob with no parseable top timestamp must fail
+    # closed on non-proof HEADs. Legacy heads without the B78 key
+    # and genuine proof-recording HEADs keep prior semantics.
+    ts = "2026-12-15T16:33:42Z"
+    for text in (
+            f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+            f"(UPDATED) — {ts}\n",
+            f"## Initial task message for the next agentic session "
+            f"— {ts}\n",
+            f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+            f"2026 EDITION — {ts}\n",
+            f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION"
+            f" - REVISED - {ts}\n"):
+        assert heavy._handoff_top_ts(text) == ts
+        assert heavy._handoff_top_unparseable(text) is False
+    stripped = "## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION\n"
+    assert heavy._handoff_top_ts(stripped) is None
+    assert heavy._handoff_top_unparseable(stripped) is True
+    assert heavy._handoff_top_unparseable("no header here") is True
+    assert heavy._handoff_top_unparseable(None) is True
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z",
+                                     "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z",
+                               "2026-12-11T16:00:00Z")
+    def atop(**over):
+        return _head(subject_proof_recording=False, proof_commit="abc123",
+                     atop_proof_only_allowlisted=True, **over)
+    # Reformatted mint (inserted words, newer top) is churned.
+    assert heavy._handoff_churned(atop(
+        handoff_top_ts="2026-12-11T18:00:00Z",
+        handoff_top_unparseable=False)) is True
+    # Stripped timestamp fails closed and voids BOTH branches.
+    stripped_head = atop(handoff_top_ts=None, handoff_top_unparseable=True)
+    assert heavy._handoff_churned(stripped_head) is True
+    assert heavy.classify_fast_state(
+        at_baseline, stripped_head, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, stripped_head, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    # Legacy heads without the B78 key keep B77 semantics.
+    assert heavy._handoff_churned(atop(handoff_top_ts=None)) is False
+    assert heavy.classify_fast_state(
+        at_baseline, atop(handoff_top_ts=None), now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+    # A genuine proof-recording HEAD stays exempt (the wrapper
+    # remedy lands such a commit with a parseable heading).
+    assert heavy._handoff_churned(_head(
+        handoff_top_ts=None, handoff_top_unparseable=True)) is False
+
+    def runner_for(blob):
+        def runner(cmd, **kw):
+            if "--name-only" in cmd:
+                out = "research_state/durable_handoff.md\n"
+            elif "diff" in cmd:
+                out = ""
+            elif any("--grep" in c for c in cmd):
+                out = "abc123\nproof-recording: driver x\n"
+            elif "log" in cmd:
+                out = "chore(kilo): checkpoint agent session\n"
+            elif "status" in cmd:
+                out = ""
+            elif any("durable_handoff" in c for c in cmd):
+                out = blob
+            elif any("EVAL_67" in c for c in cmd):
+                out = json.dumps({"updated_at": "2026-12-15T16:29:46Z"})
+            elif any("EVAL_187" in c for c in cmd):
+                out = json.dumps({"generated_at": "2026-12-15T16:29:46Z"})
+            else:
+                out = ""
+            return type("P", (), {"returncode": 0, "stdout": out})()
+        return runner
+
+    variant_head = heavy.head_proof_state(runner=runner_for(
+        f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+        f"(UPDATED) — {ts}\n"))
+    assert variant_head["handoff_top_ts"] == ts
+    assert variant_head["handoff_top_unparseable"] is False
+    assert heavy._handoff_churned(variant_head) is True
+    stripped_blob_head = heavy.head_proof_state(
+        runner=runner_for(stripped))
+    assert stripped_blob_head["handoff_top_ts"] is None
+    assert stripped_blob_head["handoff_top_unparseable"] is True
+    assert heavy._handoff_churned(stripped_blob_head) is True

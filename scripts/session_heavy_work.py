@@ -248,6 +248,20 @@ steps (reviving/replacing exactly one watcher192) only in that
 required state, so pre-seal runs are unchanged. B73+B74 land in the
 same session as the B72 proof run: proving all three in one full
 wrapper removes two redundant one-B-per-session wrapper cycles.
+B78 (2026-12-15): B77's handoff-top parse was bypassable -- probed
+live pre-fix: ``_handoff_top_ts`` returned None for a heading with
+inserted words (``SESSION (UPDATED) -- <ts>``), lowercase text, or a
+year mention before the timestamp, and likewise for a heading whose
+timestamp was deleted entirely; ``_handoff_churned`` then kept its
+legacy never-churned semantics, so a churn mint reformatted or
+stripped atop proof fast-stopped rc0 (the B52 prefix-regex trap
+recurring at B77). Fix: the heading regex is case-insensitive and
+spans the rest of the heading line to the first full ISO timestamp,
+and a HEAD blob carrying no parseable top timestamp sets
+``handoff_top_unparseable:true`` which ``_handoff_churned`` treats
+as churned on non-proof HEADs (fail closed; legacy heads without
+the key keep prior semantics, and a proof-recording HEAD stays
+exempt so the one-full-wrapper remedy recovers the state).
 """
 
 from __future__ import annotations
@@ -2043,14 +2057,23 @@ HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # repeat forever (each harness checkpoint atop proof supplied the
 # next mint's justification). Such a state can never fast-stop: the
 # remedy is the one full wrapper in the minting session (its fresh
-# baseline is then newer than the top timestamp). Unknown/unparseable
-# timestamps keep legacy semantics (never churned), and a genuine
+# baseline is then newer than the top timestamp). A genuine
 # proof-recording HEAD is exempt (its handoff was written before the
 # wrapper run it records).
+# B78: B77 parsed the heading with a ``[^0-9]{0,10}`` gap -- probed
+# live 2026-12-15: inserting ``(UPDATED)``, lowercasing the heading,
+# a year mention before the timestamp, or deleting the timestamp
+# entirely all returned None and kept legacy never-churned
+# semantics, so a reformatted/stripped churn mint fast-stopped rc0.
+# The regex now spans the heading line case-insensitively, and a
+# HEAD blob with no parseable top timestamp is churned fail-closed
+# on non-proof HEADs (``handoff_top_unparseable``; legacy heads
+# without the key, and unparseable scalar values in them, keep
+# prior semantics -- only a blob probed by head_proof_state sets it).
 HANDOFF_REL = "research_state/durable_handoff.md"
 HANDOFF_TOP_TS_RE = re.compile(
-    r"INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION[^0-9]{0,10}"
-    r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)")
+    r"INITIAL\s+TASK\s+MESSAGE\s+FOR\s+THE\s+NEXT\s+AGENTIC\s+SESSION"
+    r"[^\n]*?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)", re.IGNORECASE)
 
 
 def _handoff_top_ts(text: Any) -> Optional[str]:
@@ -2060,9 +2083,15 @@ def _handoff_top_ts(text: Any) -> Optional[str]:
     return match.group(1) if match else None
 
 
+def _handoff_top_unparseable(text: Any) -> bool:
+    return _handoff_top_ts(text) is None
+
+
 def _handoff_churned(head: Dict[str, Any]) -> bool:
     if head.get("subject_proof_recording") is True:
         return False
+    if head.get("handoff_top_unparseable") is True:
+        return True
     top_dt = parse_iso(head.get("handoff_top_ts"))
     driver_dt = parse_iso(head.get("driver_ts"))
     return top_dt is not None and driver_dt is not None \
@@ -2231,6 +2260,11 @@ def classify_fast_state(proofs: Dict[str, Any],
     # baseline on a non-proof HEAD (timestamp-only churn mint atop
     # proof, _handoff_churned) voids both branches; legacy heads
     # without handoff_top_ts keep prior semantics.
+    # B78: a HEAD blob with no parseable top timestamp (heading
+    # reformatted past the old 10-char gap, or timestamp stripped)
+    # is likewise churned fail-closed on non-proof HEADs via
+    # handoff_top_unparseable; legacy heads without that key are
+    # unchanged.
     if _handoff_churned(head):
         return "STALE_OR_DIRTY", False
     if generic_successor_ok is False:
@@ -2362,6 +2396,9 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
                     and _baseline_only_script_diff(script_diff))
     # B77: HEAD-blob handoff top timestamp (optional -- a missing or
     # unreadable handoff blob yields None, never available:False).
+    # B78: such a blob also sets handoff_top_unparseable (fail
+    # closed on non-proof HEADs; legacy callers without the key
+    # keep B77 semantics).
     handoff_raw = _git_text(runner, ["show", f"HEAD:{HANDOFF_REL}"])
     try:
         driver_ts = json.loads(driver_raw).get("updated_at")
@@ -2385,6 +2422,7 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "atop_proof_only_allowlisted": atop_ok,
         "atop_proof_checkpointed_run": atop_checkpoint,
         "handoff_top_ts": _handoff_top_ts(handoff_raw),
+        "handoff_top_unparseable": _handoff_top_unparseable(handoff_raw),
     }
 
 
@@ -2969,10 +3007,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 % (proof_age, COMPLETED_MAX_PROOF_AGE_SECONDS))
         elif not fast_ok and _handoff_churned(head):
             next_action = (
-                "handoff top initial-message timestamp %s is NEWER "
-                "than the proven driver baseline %s on a "
+                "handoff top initial-message timestamp %s against "
+                "the proven driver baseline %s on a "
                 "non-proof-recording HEAD (B77 timestamp-only churn "
-                "mint atop proof): a mint can never fast-stop -- "
+                "mint atop proof, incl. the B78 no-parseable-top-"
+                "timestamp fail-closed case): a mint can never "
+                "fast-stop -- restore a parseable top heading, then "
                 "run the full wrapper once in THIS session so the "
                 "fresh baseline is newer than the top timestamp, "
                 "then land a proof-recording commit: python3 "
@@ -3410,6 +3450,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                          and watcher190.get("code_stale") is True)),
             "eval190_successor_ok": bool(successor_ok),
             "handoff_top_ts": head.get("handoff_top_ts"),
+            "handoff_top_unparseable": bool(
+                head.get("handoff_top_unparseable")),
             "handoff_top_not_churned": not _handoff_churned(head),
             "head": head,
             "session_state": state,
