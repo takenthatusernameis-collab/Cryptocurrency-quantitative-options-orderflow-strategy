@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T18:13:54Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T18:26:30Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -11,43 +11,42 @@ Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
 Bottlenecks cleared/verified THIS session (do not reintroduce):
-- Session-start fast rc1 `STALE_OR_DIRTY` (`2026-12-15T18:11:18Z`,
-  HEAD `56d27569` checkpoint atop proof `41ad3063e`, tree clean) was
-  SOLELY `handoff_top_not_churned:false` (top `2026-12-15T18:09:43Z`
-  > baseline `2026-12-15T17:56:21Z` on a non-proof HEAD); every other
-  probe was true (watcher190 alive `code_stale:false`, gate190
-  `WAIT_CAPTURE` rc10, proofs fresh/at-baseline, all successor
-  probes standing). Root cause is the B77/B45 loop: B77 voided the
-  B45 allowlisted atop-proof exemption whenever the required
-  handoff timestamp was refreshed, and the harness auto-checkpoint
-  after every minting session converts the proof HEAD into a
-  checkpoint HEAD — so EVERY session after a handoff refresh was
-  forced into a redundant full wrapper re-proving an identical
-  executed tree (see the hourly rc1/remedy cycle in TL;DR below).
-  B80 implemented same-session (`scripts/session_heavy_work.py` +
-  `tests/test_session_heavy_work.py` + AGENTS.md): a parseable newer
-  top timestamp on a clean B45-allowlisted/B48-checkpointed
-  atop-proof HEAD with `proof_commit` present (executed code
-  identical to the proven tree) is NOT churned. Anti-avoidance
-  preserved: non-allowlisted atop heads, dirty trees, missing
-  `proof_commit`, and unparseable/calendar-invalid headings
-  (B78/B79 fail-closed) stay churned; any code edit, stale proofs
-  (>24 h), dead/stale watcher, or missing required successor rung
-  still forces the full wrapper. Targeted wrapper tests 60 passed.
-  This top ts was written BEFORE the one full wrapper run below
-  (genuinely required: B80 is a code change, proven same-session);
-  baselines/final stamps are recorded in TL;DR after that run.
-  EVAL-189 SEALED NO-GO CONFIRMED (PASS) `20261214T175742Z`;
-  EVAL-190 preregistration `20261214T175919Z` and replay
-  `20261214T184421Z` present (B62/B63/B67); EVAL-190 Stage-0 audit
-  standing PASS (`2026-12-12T10:36:18Z`). watcher190 alive
-  `code_stale:false` sleeping to `2026-12-18T17:59:19Z`; gate190
-  `WAIT_CAPTURE` rc10 ok-to-stop. Expected first action next
-  session: fast mode rc0 `COMPLETED_AT_HEAD` at this proof HEAD —
-  verify step 6 and stop. This message is valid until proofs go
-  stale 24 h after the proven baselines (`2026-12-15T18:21:53Z`;
-  stale after `2026-12-16T18:21:53Z`) or the Dec-18 gate phase
-  changes, whichever first.
+- Session-start fast rc0 `COMPLETED_AT_HEAD` (`2026-12-15T18:26:36Z`,
+  HEAD `7e22c44d7` proof-recording == origin/main, tree clean):
+  overall_ok:true, watcher190 alive pid 5891 `code_stale:false`
+  (heartbeat `working` `2026-12-15T18:26:31Z`, sleeping to
+  `2026-12-18T17:59:19Z`), gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
+  gate189 `SEALED` rc0, proofs at baseline `2026-12-15T18:21:53Z`
+  (age 282 s, not stale), venv_ok:true, eval190_ok:true,
+  eval190_stage1_ok:true, eval190_stage1_replay_ok:true,
+  eval190_successor_ok:true, B69..B74 probes not-required standing,
+  generic_successor_ok:true (rungs 193.. unbounded, B76),
+  handoff_top_not_churned:true. This refresh is the exact B80
+  shape: a handoff-only (B45-allowlisted) prose checkpoint atop
+  proof `7e22c44d7` with `proof_commit` present and executed code
+  identical to the proven tree fast-stops rc0 next session — no
+  redundant full wrapper re-proving an identical tree (the hourly
+  rc1/remedy loop B80 removed last session, now live-verified).
+  Anti-avoidance preserved: non-allowlisted atop heads, dirty
+  trees, missing `proof_commit`, unparseable/calendar-invalid
+  headings (B78/B79 fail-closed) stay churned; any code edit,
+  proofs >24 h, dead/stale watcher, or missing required successor
+  rung still forces the full wrapper. No code/threshold/floor
+  change this session; no bottleneck found remaining; no
+  redundant full wrapper run (identical proven tree, proofs
+  fresh — B45/B80 compliant stop, committing nothing beyond the
+  harness checkpoint). EVAL-189 SEALED NO-GO CONFIRMED (PASS)
+  `20261214T175742Z`; EVAL-190 preregistration `20261214T175919Z`
+  and replay `20261214T184421Z` present (B62/B63/B67); EVAL-190
+  Stage-0 audit standing PASS (`2026-12-12T10:36:18Z`).
+  watcher190 owns Stage-2 (Dec-18): never manual-acquire
+  pre-floor, never tune frozen config/thresholds, never
+  idle-wait in-session. Expected first action next session:
+  fast mode rc0 `COMPLETED_AT_HEAD` at this checkpoint atop
+  proof `7e22c44d7` — verify step 6 and stop. This message is
+  valid until proofs go stale 24 h after the proven baselines
+  (`2026-12-15T18:21:53Z`; stale after `2026-12-16T18:21:53Z`)
+  or the Dec-18 gate phase changes, whichever first.
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B80). At this proof HEAD expect rc0
@@ -91,7 +90,26 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-15T18:13:54Z` prompt, B80 bottleneck
+- This session (`2026-12-15T18:26:30Z` prompt): session-start
+  fast rc0 `COMPLETED_AT_HEAD` at `2026-12-15T18:26:36Z` (HEAD
+  `7e22c44d7` proof-recording == origin/main, tree clean;
+  watcher190 pid 5891 alive `code_stale:false` heartbeat
+  `working` `2026-12-15T18:26:31Z` sleeping to
+  `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10, gate189
+  `SEALED` rc0, proofs at baseline `2026-12-15T18:21:53Z`,
+  venv_ok + all successor probes standing,
+  handoff_top_not_churned:true, overall_ok:true). B80
+  live-verified: this handoff-only B45-allowlisted refresh atop
+  proof (executed code identical, `proof_commit` present) is
+  the shape B80 exempts from B77 churn, so the next session
+  fast-stops rc0 atop this checkpoint instead of the redundant
+  full-wrapper loop. No code/threshold/floor change, no
+  redundant full run (identical proven tree within 24 h), no
+  bottleneck found remaining, no substitute campaign invented
+  (explicit EVAL-190 Dec-18 Stage-2 direction stands;
+  B69..B74/B75 probes not-required pre-seal190). Proofs stale
+  after `2026-12-16T18:21:53Z`.
+- Prior session (`2026-12-15T18:13:54Z` prompt, B80 bottleneck
   removal): session-start fast rc1 `STALE_OR_DIRTY` at
   `2026-12-15T18:11:18Z` (HEAD `56d27569` checkpoint atop proof
   `41ad3063e`, tree clean, SOLELY `handoff_top_not_churned:false` —
