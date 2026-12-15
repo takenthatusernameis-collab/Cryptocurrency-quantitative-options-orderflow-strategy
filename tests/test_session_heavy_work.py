@@ -1784,8 +1784,11 @@ def test_classify_fast_state_b77_handoff_churn_never_fast_stops(
     fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
     atop_ok = _head(subject_proof_recording=False, proof_commit="abc123",
                     atop_proof_only_allowlisted=True)
+    # B80: the churned fixture is now a NON-allowlisted atop head --
+    # an allowlisted atop-proof checkpoint with a parseable newer
+    # top timestamp is exempt (see the B80 test below).
     churned = _head(subject_proof_recording=False, proof_commit="abc123",
-                    atop_proof_only_allowlisted=True,
+                    atop_proof_only_allowlisted=False,
                     handoff_top_ts="2026-12-11T18:00:00Z")
     assert heavy.classify_fast_state(
         at_baseline, churned, now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
@@ -1856,6 +1859,9 @@ def test_handoff_top_ts_b77_parsing_and_head_blob():
     assert head["available"] is True
     assert head["handoff_top_ts"] == "2026-12-15T15:05:07Z"
     assert head["subject_proof_recording"] is False
+    # B80: pin this blob churn case to a non-allowlisted atop head
+    # (the fake runner's empty diff otherwise reads allowlisted).
+    head["atop_proof_only_allowlisted"] = False
     assert heavy._handoff_churned(head) is True
 
 
@@ -1892,11 +1898,18 @@ def test_handoff_top_ts_b78_bypass_variants_fail_closed(
     fresh = heavy.load_proofs("2026-12-11T16:00:00Z",
                                "2026-12-11T16:00:00Z")
     def atop(**over):
-        return _head(subject_proof_recording=False, proof_commit="abc123",
-                     atop_proof_only_allowlisted=True, **over)
+        # B80: churn fixtures override to a non-allowlisted atop
+        # head (an allowlisted atop-proof head with a parseable
+        # newer top is exempt); legacy/at-baseline fixtures keep
+        # the allowlisted default so at_proof_commit still holds.
+        base = dict(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True)
+        base.update(over)
+        return _head(**base)
     # Reformatted mint (inserted words, newer top) is churned.
     assert heavy._handoff_churned(atop(
         handoff_top_ts="2026-12-11T18:00:00Z",
+        atop_proof_only_allowlisted=False,
         handoff_top_unparseable=False)) is True
     # Stripped timestamp fails closed and voids BOTH branches.
     stripped_head = atop(handoff_top_ts=None, handoff_top_unparseable=True)
@@ -1943,6 +1956,9 @@ def test_handoff_top_ts_b78_bypass_variants_fail_closed(
     variant_head = heavy.head_proof_state(runner=runner_for(
         f"## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
         f"(UPDATED) — {ts}\n"))
+    # B80: pin this blob churn case to a non-allowlisted atop head
+    # (the fake runner's empty diff otherwise reads allowlisted).
+    variant_head["atop_proof_only_allowlisted"] = False
     assert variant_head["handoff_top_ts"] == ts
     assert variant_head["handoff_top_unparseable"] is False
     assert heavy._handoff_churned(variant_head) is True
@@ -1991,12 +2007,19 @@ def test_handoff_top_ts_b79_decoy_and_invalid_fail_closed(
     fresh = heavy.load_proofs("2026-12-11T16:00:00Z",
                                "2026-12-11T16:00:00Z")
     def atop(**over):
-        return _head(subject_proof_recording=False, proof_commit="abc123",
-                     atop_proof_only_allowlisted=True,
-                     handoff_top_unparseable=False, **over)
+        # B80: churn fixtures override to a non-allowlisted atop
+        # head (an allowlisted atop-proof head with a parseable
+        # newer top is exempt); the invalid case stays churned
+        # via B79 anyway.
+        base = dict(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True,
+                    handoff_top_unparseable=False)
+        base.update(over)
+        return _head(**base)
     # Decoy-shadowed mint (newer than the 17:00 baseline) churns
     # and voids BOTH fast-ok branches.
-    decoy_head = atop(handoff_top_ts=newer)
+    decoy_head = atop(handoff_top_ts=newer,
+                      atop_proof_only_allowlisted=False)
     assert heavy._handoff_churned(decoy_head) is True
     assert heavy.classify_fast_state(
         at_baseline, decoy_head, now=_NOW_FIXTURE) == (
@@ -2045,6 +2068,9 @@ def test_handoff_top_ts_b79_decoy_and_invalid_fail_closed(
 
     decoy_blob_head = heavy.head_proof_state(
         runner=runner_for(decoy_lines))
+    # B80: pin this blob churn case to a non-allowlisted atop head
+    # (the fake runner's empty diff otherwise reads allowlisted).
+    decoy_blob_head["atop_proof_only_allowlisted"] = False
     assert decoy_blob_head["handoff_top_ts"] == newer
     assert decoy_blob_head["handoff_top_unparseable"] is False
     assert heavy._handoff_churned(decoy_blob_head) is True
@@ -2053,3 +2079,72 @@ def test_handoff_top_ts_b79_decoy_and_invalid_fail_closed(
     assert invalid_blob_head["handoff_top_ts"] == invalid
     assert invalid_blob_head["handoff_top_unparseable"] is False
     assert heavy._handoff_churned(invalid_blob_head) is True
+
+
+def test_handoff_churn_b80_allowlisted_atop_proof_exempt(
+        tmp_path, monkeypatch):
+    # B80: B77 voided the B45 allowlisted atop-proof exemption
+    # whenever the handoff top timestamp was refreshed after the
+    # proven baseline, forcing a redundant full wrapper in the
+    # session after every handoff refresh (probed live
+    # 2026-12-15: consecutive rc1 sessions whose ONLY failure was
+    # handoff_top_not_churned on an allowlisted checkpoint).
+    # A parseable newer top on a clean B45/B48 atop-proof HEAD
+    # (proof_commit present, executed code identical to the proven
+    # tree) is not churned; non-allowlisted atop heads, missing
+    # proof_commit, dirty trees, and the B78/B79 unparseable /
+    # calendar-invalid fail-closed cases stay churned.
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z",
+                                    "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z",
+                              "2026-12-11T16:00:00Z")
+
+    def atop(**over):
+        base = dict(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True,
+                    handoff_top_unparseable=False)
+        base.update(over)
+        return _head(**base)
+
+    newer = atop(handoff_top_ts="2026-12-11T18:00:00Z")
+    assert heavy._handoff_churned(newer) is False
+    assert heavy.classify_fast_state(
+        at_baseline, newer, now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+    assert heavy.classify_fast_state(
+        fresh, newer, now=_NOW_FIXTURE) == ("FRESH_PROOFS", True)
+    # B48 checkpointed run (baseline-only wrapper diff) likewise.
+    ckpt = atop(handoff_top_ts="2026-12-11T18:00:00Z",
+                atop_proof_only_allowlisted=False,
+                atop_proof_checkpointed_run=True)
+    assert heavy._handoff_churned(ckpt) is False
+    assert heavy.classify_fast_state(
+        at_baseline, ckpt, now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+    # Non-allowlisted atop head with a newer top stays churned.
+    bad = atop(handoff_top_ts="2026-12-11T18:00:00Z",
+               atop_proof_only_allowlisted=False)
+    assert heavy._handoff_churned(bad) is True
+    assert heavy.classify_fast_state(
+        at_baseline, bad, now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
+    # Missing proof_commit voids the exemption.
+    assert heavy._handoff_churned(atop(
+        handoff_top_ts="2026-12-11T18:00:00Z", proof_commit=None)) is True
+    # Dirty code voids the exemption (and fast-stop regardless).
+    dirty = atop(handoff_top_ts="2026-12-11T18:00:00Z", dirty_code=True)
+    assert heavy._handoff_churned(dirty) is True
+    assert heavy.classify_fast_state(
+        at_baseline, dirty, now=_NOW_FIXTURE) == (
+        "STALE_OR_DIRTY", False)
+    # B78/B79 fail-closed cases stay churned even atop proof.
+    assert heavy._handoff_churned(atop(
+        handoff_top_ts=None, handoff_top_unparseable=True)) is True
+    assert heavy._handoff_churned(atop(
+        handoff_top_ts="2026-13-45T99:99:99Z")) is True
+    # Legacy heads without the atop keys keep B77 semantics.
+    legacy = _head(subject_proof_recording=False, proof_commit="abc123",
+                   handoff_top_ts="2026-12-11T18:00:00Z",
+                   handoff_top_unparseable=False)
+    assert "atop_proof_only_allowlisted" not in legacy
+    assert heavy._handoff_churned(legacy) is True

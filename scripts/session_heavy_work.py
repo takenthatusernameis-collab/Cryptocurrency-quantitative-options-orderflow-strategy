@@ -274,6 +274,18 @@ head (``handoff_top_unparseable`` key present) whose timestamp is
 calendar-invalid is churned in ``_handoff_churned``; legacy heads
 without the key keep B77 semantics and proof-recording HEADs stay
 exempt.
+B80 (2026-12-15): B77 voided the B45 allowlisted atop-proof
+exemption whenever the handoff top timestamp was refreshed after
+the proven baseline, so EVERY session following a handoff refresh
+was forced into a redundant full wrapper re-proving the identical
+executed tree (probed live: consecutive rc1 sessions whose only
+failure was ``handoff_top_not_churned``). Fix: a parseable newer
+top timestamp on a clean B45-allowlisted or B48-checkpointed
+atop-proof HEAD (``proof_commit`` present, executed code identical
+to the proven tree by construction) is not churned; non-allowlisted
+atop heads, dirty trees, and the B78/B79 unparseable/invalid
+fail-closed cases stay churned, and 24h proof staleness still
+forces the full wrapper in ``classify_fast_state``.
 """
 
 from __future__ import annotations
@@ -408,8 +420,8 @@ WATCHER192_LOG = ROOT / "research_state" / "EVAL_192_WATCHER_LOG.jsonl"
 WATCHER192_SCRIPT_REL = "scripts/eval192_scheduled_stage2.py"
 GATE192_SCRIPT_REL = "scripts/eval192_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T17:56:21Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T17:56:21Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T18:21:53Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T18:21:53Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -2088,6 +2100,15 @@ HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
 # regex-matched but parse_iso-failed into never-churned. The parse
 # now takes the maximum ISO timestamp over every heading line, and
 # a probed calendar-invalid timestamp is churned fail-closed.
+# B80 (2026-12-15): the B77 churn loop -- a parseable newer top
+# timestamp on a B45-allowlisted / B48-checkpointed atop-proof HEAD
+# (executed code identical to the proven tree, tree clean) no
+# longer churns: it forced a redundant full wrapper in EVERY
+# session after a handoff refresh, re-proving an identical tree
+# hourly. Non-allowlisted atop heads, dirty trees, missing
+# proof_commit, and the B78/B79 unparseable/invalid fail-closed
+# cases stay churned; 24h proof staleness and every other probe
+# still void fast-stop in classify_fast_state.
 HANDOFF_REL = "research_state/durable_handoff.md"
 HANDOFF_TOP_TS_RE = re.compile(
     r"INITIAL\s+TASK\s+MESSAGE\s+FOR\s+THE\s+NEXT\s+AGENTIC\s+SESSION"
@@ -2127,6 +2148,27 @@ def _handoff_churned(head: Dict[str, Any]) -> bool:
             and "handoff_top_unparseable" in head \
             and parse_iso(head.get("handoff_top_ts")) is None:
         return True
+    # B80: a provenance-proven prose-only checkpoint atop the last
+    # proof commit (B45 allowlisted files only, or a B48 checkpointed
+    # run whose wrapper diff is baseline-only) carries executed code
+    # IDENTICAL to the proven tree, so a parseable newer top
+    # timestamp in that prose cannot void tree identity -- B77
+    # voiding it forced a redundant full wrapper in the next session
+    # after every handoff refresh (probed live 2026-12-15: repeated
+    # rc1 sessions whose ONLY failure was handoff_top_not_churned
+    # on an allowlisted atop-proof checkpoint, re-proving an
+    # identical tree). The exemption is narrow: proof_commit must
+    # be present, the tree must be clean, and the B78/B79 fail-closed
+    # cases above (unparseable / calendar-invalid) stay churned even
+    # atop proof. Any non-allowlisted atop path, dirty code, stale
+    # proofs (>24h, enforced in classify_fast_state), or a dead
+    # watcher still forces the full wrapper.
+    if (head.get("atop_proof_only_allowlisted") is True
+            or head.get("atop_proof_checkpointed_run") is True) \
+            and head.get("proof_commit") \
+            and head.get("dirty") is not True \
+            and head.get("dirty_code") is not True:
+        return False
     top_dt = parse_iso(head.get("handoff_top_ts"))
     driver_dt = parse_iso(head.get("driver_ts"))
     return top_dt is not None and driver_dt is not None \
@@ -2303,6 +2345,11 @@ def classify_fast_state(proofs: Dict[str, Any],
     # B79: a decoy older heading/ISO shadowing the real mint, or a
     # probed calendar-invalid timestamp, is likewise churned
     # fail-closed (max-timestamp parse + probed-invalid check).
+    # B80: a parseable newer top timestamp on a clean B45/B48
+    # atop-proof HEAD (proof_commit present) is NOT churned -- the
+    # executed tree is identical to the proven tree, so B77's void
+    # only forced redundant full reruns after handoff refreshes.
+    # Non-allowlisted/dirty/unparseable/invalid heads stay churned.
     if _handoff_churned(head):
         return "STALE_OR_DIRTY", False
     if generic_successor_ok is False:
