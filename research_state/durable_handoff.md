@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:28:01Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T13:28:58Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -14,33 +14,34 @@ Bottlenecks cleared THIS session (do not reintroduce):
 - No bottleneck present in THIS environment: fast mode rc0
   `COMPLETED_AT_HEAD` (venv_ok:true, watcher190 alive pid 5891
   code_stale:false, proofs at baseline `2026-12-15T13:23:11Z` fresh).
-  The prior session (`2026-12-15T13:27:10Z`) already cleared, via the
-  one full wrapper, `.venv-deps/` absent (auto-rebuilt per B1/B55) and
-  watcher190 dead (revived exactly one per B44/B50) and closed the
-  AGENTS B75 prose lag — proof-recording commit `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049`
-  at HEAD == origin/main. On a fresh checkout/environment both recur
-  by design (venv absent, no live watcher) — that rc1 is the trigger
-  to run the full wrapper same-session, not an excuse to stop, and
-  a timestamp-only bump with no same-session full wrapper when rc1
-  is non-compliance.
+  The prior session (`2026-12-15T13:28:01Z`) already verified fast rc0
+  on the identical clean tree; the B45 handoff-only checkpoint
+  `0ed224e5034fdb600b61a9daed662aa5624736fb` atop proof commit
+  `39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` lands this message.
+  On a fresh checkout/environment both recur by design (venv absent,
+  no live watcher) — that rc1 is the trigger to run the full wrapper
+  same-session, not an excuse to stop, and a timestamp-only bump
+  with no same-session full wrapper when rc1 is non-compliance.
 
-State this session (`2026-12-15T13:28:01Z`): session-start HEAD
-`39d9ed7bb2c35b4e948fcc994e2bccbd3f640049` == origin/main (proof-recording:
-driver/audit `2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`).
-This session re-verified fast rc0 `COMPLETED_AT_HEAD` on the identical
-clean tree (all B43..B75 probes true incl. `venv_ok:true`,
-`watcher190_ok:true` pid 5891 `code_stale:false` heartbeat
-`2026-12-15T13:26:31Z`, gate190 `WAIT_CAPTURE` rc10, `generic_successor_ok:true`);
-no full wrapper needed in this environment and none re-run. The prior
-session's one full wrapper remains the proof (`overall_ok:true` rc0,
-baselines bumped `2026-12-15T13:23:11Z`; driver 2484 targeted + 27
-diagnostics; EVAL-187 audit PASS; bundled 191 passed; gates 184/185/186
-SEALED rc0; step4 BLOCKED/step5 BLOCKED_NO_CAPTURE — `data/raw/eval185cap`
-absent expected; gate189 SEALED rc0; runner190 green; 191..209
-not-required pre-gate190-seal). EVAL-190 Stage-0 audit standing PASS
-(`2026-12-12T10:36:18Z`); preregistration `20261214T175919Z` and replay
-`20261214T184421Z` present (B62/B63/B67). This handoff edit lands as a
-B45 allowlisted checkpoint atop the proof commit (wrapper does NOT commit).
+State this session (`2026-12-15T13:28:58Z`): session-start HEAD
+`0ed224e5034fdb600b61a9daed662aa5624736fb` == origin/main (B45 handoff
+checkpoint atop proof-recording commit `39d9ed7bb` with driver/audit
+`2026-12-15T13:23:11Z`, preflight `2026-12-15T13:23:28Z`). This session
+re-verified fast rc0 `COMPLETED_AT_HEAD` on the identical clean tree
+(all B43..B75 probes true incl. `venv_ok:true`, `watcher190_ok:true`
+pid 5891 `code_stale:false` heartbeat `2026-12-15T13:26:31Z`,
+gate190 `WAIT_CAPTURE` rc10, `generic_successor_ok:true`); no full
+wrapper needed in this environment and none re-run. The proof-recording
+commit `39d9ed7bb`'s full wrapper remains the proof (`overall_ok:true`
+rc0, baselines bumped `2026-12-15T13:23:11Z`; driver 2484 targeted +
+27 diagnostics; EVAL-187 audit PASS; bundled 191 passed; gates
+184/185/186 SEALED rc0; step4 BLOCKED/step5 BLOCKED_NO_CAPTURE —
+`data/raw/eval185cap` absent expected; gate189 SEALED rc0; runner190
+green; 191..209 not-required pre-gate190-seal). EVAL-190 Stage-0 audit
+standing PASS (`2026-12-12T10:36:18Z`); preregistration
+`20261214T175919Z` and replay `20261214T184421Z` present (B62/B63/B67).
+This handoff edit lands as a B45 allowlisted checkpoint atop the prior
+handoff commit (wrapper does NOT commit).
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B75). In THIS session's environment expect rc0
@@ -164,10 +165,13 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-15T13:28:01Z` (this message; fast rc0 `COMPLETED_AT_HEAD`
-  verified at HEAD `39d9ed7bb`, watcher190 pid 5891 alive, all probes
+  `2026-12-15T13:28:58Z` (this message; fast rc0 `COMPLETED_AT_HEAD`
+  verified at HEAD `0ed224e50` atop proof `39d9ed7bb`, watcher190 pid 5891 alive, all probes
   true; prior session's full-wrapper proof `2026-12-15T13:23:11Z` stands),
-  `2026-12-15T13:27:10Z` (SUPERSEDED by this `2026-12-15T13:28:01Z`
+  `2026-12-15T13:28:01Z` (SUPERSEDED by this `2026-12-15T13:28:58Z`
+  message; fast rc0 `COMPLETED_AT_HEAD` verified at HEAD `39d9ed7bb`, watcher190 pid 5891 alive, all probes
+  true; prior session's full-wrapper proof `2026-12-15T13:23:11Z` stands),
+  `2026-12-15T13:27:10Z` (SUPERSEDED by the `2026-12-15T13:28:01Z`
   message; that session cleared bottlenecks by the one full wrapper
   `overall_ok:true` rc0: `.venv-deps` rebuilt per B1/B55, watcher190
   revived pid 5891 per B44/B50, AGENTS B75 prose lag closed; baselines
