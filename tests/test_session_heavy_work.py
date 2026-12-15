@@ -1769,3 +1769,91 @@ def test_generic_successor_chain_b76_unbounded_past_209(tmp_path):
     assert chain["first_failure"] == {"rung": 210, "kind": "stage1"}
     assert "209" in chain["rungs"] and "210" in chain["rungs"]
     assert not hasattr(heavy, "GENERIC_SUCCESSOR_MAX_RUNG")
+
+
+def test_classify_fast_state_b77_handoff_churn_never_fast_stops(
+        tmp_path, monkeypatch):
+    # B77: a handoff top timestamp newer than the proven driver
+    # baseline on a non-proof HEAD is a timestamp-only churn mint
+    # atop proof (probed live 2026-12-15: top 15:05:07Z > baseline
+    # 14:41:17Z classified COMPLETED_AT_HEAD). It must void BOTH
+    # fast-ok branches; equality/older/unknown keep prior semantics,
+    # and a genuine proof-recording HEAD is exempt.
+    _write_proofs(tmp_path, monkeypatch, 2484, 27)
+    at_baseline = heavy.load_proofs("2026-12-11T17:00:00Z", "2026-12-11T17:01:00Z")
+    fresh = heavy.load_proofs("2026-12-11T16:00:00Z", "2026-12-11T16:00:00Z")
+    atop_ok = _head(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True)
+    churned = _head(subject_proof_recording=False, proof_commit="abc123",
+                    atop_proof_only_allowlisted=True,
+                    handoff_top_ts="2026-12-11T18:00:00Z")
+    assert heavy.classify_fast_state(
+        at_baseline, churned, now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
+    assert heavy.classify_fast_state(
+        fresh, churned, now=_NOW_FIXTURE) == ("STALE_OR_DIRTY", False)
+    assert heavy._handoff_churned(churned) is True
+    # At-baseline equality is the fast-ok state (B49): a top timestamp
+    # exactly at the driver baseline is not churn.
+    equal = _head(subject_proof_recording=False, proof_commit="abc123",
+                  atop_proof_only_allowlisted=True,
+                  handoff_top_ts="2026-12-11T17:00:00Z")
+    assert heavy.classify_fast_state(
+        at_baseline, equal, now=_NOW_FIXTURE) == ("COMPLETED_AT_HEAD", True)
+    older = _head(subject_proof_recording=False, proof_commit="abc123",
+                  atop_proof_only_allowlisted=True,
+                  handoff_top_ts="2026-12-11T16:59:59Z")
+    assert heavy.classify_fast_state(
+        at_baseline, older, now=_NOW_FIXTURE) == ("COMPLETED_AT_HEAD", True)
+    # Legacy heads without the key keep tree-identity semantics.
+    assert heavy.classify_fast_state(
+        at_baseline, atop_ok, now=_NOW_FIXTURE) == ("COMPLETED_AT_HEAD", True)
+    assert heavy._handoff_churned(atop_ok) is False
+    assert heavy._handoff_churned(
+        _head(handoff_top_ts="not-a-date")) is False
+    # A genuine proof-recording HEAD is exempt (handoff written
+    # before the wrapper run it records may carry a later second).
+    proof_head = _head(handoff_top_ts="2026-12-11T17:00:30Z")
+    assert heavy.classify_fast_state(
+        at_baseline, proof_head, now=_NOW_FIXTURE) == (
+        "COMPLETED_AT_HEAD", True)
+
+
+def test_handoff_top_ts_b77_parsing_and_head_blob():
+    # B77 parsing: first top-message timestamp wins; junk/absent
+    # stays None (legacy semantics, never churned).
+    text = ("# SINGLE DURABLE HANDOFF\n\n"
+            "## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+            "— 2026-12-15T15:05:07Z\n\nbody\n"
+            "## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION "
+            "— 2026-12-01T00:00:00Z\n")
+    assert heavy._handoff_top_ts(text) == "2026-12-15T15:05:07Z"
+    assert heavy._handoff_top_ts("no header here") is None
+    assert heavy._handoff_top_ts("") is None
+    assert heavy._handoff_top_ts(None) is None
+
+    def runner(cmd, **kw):
+        if "--name-only" in cmd:
+            out = "research_state/durable_handoff.md\n"
+        elif "diff" in cmd:
+            out = ""
+        elif any("--grep" in c for c in cmd):
+            out = "abc123\nproof-recording: driver x\n"
+        elif "log" in cmd:
+            out = "chore(kilo): checkpoint agent session\n"
+        elif "status" in cmd:
+            out = ""
+        elif any("durable_handoff" in c for c in cmd):
+            out = text
+        elif any("EVAL_67" in c for c in cmd):
+            out = json.dumps({"updated_at": "2026-12-15T14:41:17Z"})
+        elif any("EVAL_187" in c for c in cmd):
+            out = json.dumps({"generated_at": "2026-12-15T14:41:17Z"})
+        else:
+            out = ""
+        return type("P", (), {"returncode": 0, "stdout": out})()
+
+    head = heavy.head_proof_state(runner=runner)
+    assert head["available"] is True
+    assert head["handoff_top_ts"] == "2026-12-15T15:05:07Z"
+    assert head["subject_proof_recording"] is False
+    assert heavy._handoff_churned(head) is True

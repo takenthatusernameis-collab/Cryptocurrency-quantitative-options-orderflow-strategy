@@ -382,8 +382,8 @@ WATCHER192_LOG = ROOT / "research_state" / "EVAL_192_WATCHER_LOG.jsonl"
 WATCHER192_SCRIPT_REL = "scripts/eval192_scheduled_stage2.py"
 GATE192_SCRIPT_REL = "scripts/eval192_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T14:41:17Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T14:41:17Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T15:20:34Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T15:20:34Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -2034,6 +2034,39 @@ HEAD_AUDIT_MD_REL = "research_state/EVAL_187_REAL_DATA_READINESS.md"
 HEAD_CODE_PATHS = ["scripts", "tests"]
 HEAD_PROOF_PATHS = [HEAD_DRIVER_REL, HEAD_AUDIT_REL, HEAD_AUDIT_MD_REL]
 HEAD_DIRTY_PATHS = HEAD_CODE_PATHS + HEAD_PROOF_PATHS
+# B77: the handoff top initial-message timestamp, read from the HEAD
+# blob (never the worktree). A top timestamp NEWER than the proven
+# driver baseline on a non-proof-recording HEAD is a timestamp-only
+# churn mint atop proof -- propped live 2026-12-15: top
+# 2026-12-15T15:05:07Z > driver baseline 2026-12-15T14:41:17Z still
+# classified COMPLETED_AT_HEAD rc0, so mint-and-stop sessions could
+# repeat forever (each harness checkpoint atop proof supplied the
+# next mint's justification). Such a state can never fast-stop: the
+# remedy is the one full wrapper in the minting session (its fresh
+# baseline is then newer than the top timestamp). Unknown/unparseable
+# timestamps keep legacy semantics (never churned), and a genuine
+# proof-recording HEAD is exempt (its handoff was written before the
+# wrapper run it records).
+HANDOFF_REL = "research_state/durable_handoff.md"
+HANDOFF_TOP_TS_RE = re.compile(
+    r"INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION[^0-9]{0,10}"
+    r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)")
+
+
+def _handoff_top_ts(text: Any) -> Optional[str]:
+    if not isinstance(text, str):
+        return None
+    match = HANDOFF_TOP_TS_RE.search(text)
+    return match.group(1) if match else None
+
+
+def _handoff_churned(head: Dict[str, Any]) -> bool:
+    if head.get("subject_proof_recording") is True:
+        return False
+    top_dt = parse_iso(head.get("handoff_top_ts"))
+    driver_dt = parse_iso(head.get("driver_ts"))
+    return top_dt is not None and driver_dt is not None \
+        and top_dt > driver_dt
 # B45: paths an auto-checkpoint may change atop the last proof-recording
 # commit without forcing a redundant full wrapper rerun. Anything else
 # (scripts, proofs, sealed artifacts, src) stays STALE_OR_DIRTY.
@@ -2194,6 +2227,12 @@ def classify_fast_state(proofs: Dict[str, Any],
     # fast main (any required rung's stage1/replay/successor/DUE
     # failing) voids both fast-ok branches; legacy None callers
     # unchanged. This terminates the B69..B74 one-probe-per-rung ladder.
+    # B77: a handoff top timestamp newer than the proven driver
+    # baseline on a non-proof HEAD (timestamp-only churn mint atop
+    # proof, _handoff_churned) voids both branches; legacy heads
+    # without handoff_top_ts keep prior semantics.
+    if _handoff_churned(head):
+        return "STALE_OR_DIRTY", False
     if generic_successor_ok is False:
         return "STALE_OR_DIRTY", False
     if eval193_successor_ok is False:
@@ -2321,6 +2360,9 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
                 atop_checkpoint = bool(
                     script_diff
                     and _baseline_only_script_diff(script_diff))
+    # B77: HEAD-blob handoff top timestamp (optional -- a missing or
+    # unreadable handoff blob yields None, never available:False).
+    handoff_raw = _git_text(runner, ["show", f"HEAD:{HANDOFF_REL}"])
     try:
         driver_ts = json.loads(driver_raw).get("updated_at")
         audit_ts = json.loads(audit_raw).get("generated_at")
@@ -2342,6 +2384,7 @@ def head_proof_state(runner: Callable[..., Any] = subprocess.run) -> Dict[str, A
         "atop_proof_files": atop_files,
         "atop_proof_only_allowlisted": atop_ok,
         "atop_proof_checkpointed_run": atop_checkpoint,
+        "handoff_top_ts": _handoff_top_ts(handoff_raw),
     }
 
 
@@ -2924,6 +2967,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "(bash timeout=1800000); a handoff-only checkpoint "
                 "chain can never skip the heavy run past 24 h"
                 % (proof_age, COMPLETED_MAX_PROOF_AGE_SECONDS))
+        elif not fast_ok and _handoff_churned(head):
+            next_action = (
+                "handoff top initial-message timestamp %s is NEWER "
+                "than the proven driver baseline %s on a "
+                "non-proof-recording HEAD (B77 timestamp-only churn "
+                "mint atop proof): a mint can never fast-stop -- "
+                "run the full wrapper once in THIS session so the "
+                "fresh baseline is newer than the top timestamp, "
+                "then land a proof-recording commit: python3 "
+                "scripts/session_heavy_work.py --execute "
+                "--with-driver --with-runner "
+                "--restart-watcher-if-dead --bump-baselines "
+                "(bash timeout=1800000); write any future top "
+                "timestamp BEFORE that wrapper run, never as a "
+                "standalone checkpoint atop proof"
+                % (head.get("handoff_top_ts"), head.get("driver_ts")))
         elif not fast_ok and not stage1["ok"]:
             next_action = (
                 "EVAL-189 terminally SEALED but the contingent "
@@ -3350,6 +3409,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 and not (gate190.get("phase") != "SEALED"
                          and watcher190.get("code_stale") is True)),
             "eval190_successor_ok": bool(successor_ok),
+            "handoff_top_ts": head.get("handoff_top_ts"),
+            "handoff_top_not_churned": not _handoff_churned(head),
             "head": head,
             "session_state": state,
             "watcher_ok": bool(
