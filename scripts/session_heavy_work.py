@@ -382,8 +382,8 @@ WATCHER192_LOG = ROOT / "research_state" / "EVAL_192_WATCHER_LOG.jsonl"
 WATCHER192_SCRIPT_REL = "scripts/eval192_scheduled_stage2.py"
 GATE192_SCRIPT_REL = "scripts/eval192_phaseb_gate.py"
 EVAL185CAP = ROOT / "data" / "raw" / "eval185cap"
-DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T13:23:11Z"
-DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T13:23:11Z"
+DEFAULT_DRIVER_NOT_BEFORE = "2026-12-15T14:41:17Z"
+DEFAULT_AUDIT_NOT_BEFORE = "2026-12-15T14:41:17Z"
 MIN_TARGETED_TESTS = 2484
 MIN_DIAGNOSTICS_TESTS = 27
 HEARTBEAT_MAX_AGE_SECONDS = 600.0
@@ -434,7 +434,7 @@ GATE192_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
 # wrapper cycle). B75 replaces the open-ended ladder with ONE generic
 # successor engine for every rung >= 193: _rung_stage1_status /
 # _rung_replay_status / _rung_successor_status + _generic_successor_chain
-# walk rungs 193..209 while each predecessor gate is SEALED, applying
+# walk rungs 193.. while each predecessor gate is SEALED, applying
 # the identical B63+B65 preregistration shape, B67 replay shape, and
 # B71/B74 frozen gate/watcher contract parameterized by rung number.
 # Explicit _eval193_*/classify_gate193/fast_gate193_status/
@@ -447,7 +447,14 @@ GATE192_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
 GATE193_RC_BY_PHASE = {"WAIT_CAPTURE": 10, "SEALED": 0, "DUE": 30,
                        "BLOCKED_RECORDED": 1}
 GENERIC_SUCCESSOR_FIRST_RUNG = 193
-GENERIC_SUCCESSOR_MAX_RUNG = 209
+# B76 (2026-12-15): B75 capped the walk at rung 209 -- probed live,
+# sealed gates 193..209 with no EVAL_210 preregistration returned
+# chain ok:true, so gate209 SEALED would again become a permanent
+# rc0 stop (the B69 trap recurring at the cap). The chain is now
+# unbounded: it walks while each predecessor gate is SEALED and
+# stops at the first non-SEALED/failing rung, which on the real
+# filesystem always terminates at the first rung lacking a
+# qualifying preregistration artifact.
 WATCHER193_SCRIPT = "eval193_scheduled_stage2.py"
 WATCHER193_LOG = ROOT / "research_state" / "EVAL_193_WATCHER_LOG.jsonl"
 WATCHER193_SCRIPT_REL = "scripts/eval193_scheduled_stage2.py"
@@ -1549,7 +1556,8 @@ def _generic_successor_chain(
         gate_probe: Optional[Callable[[int], Dict[str, Any]]] = None,
         watcher_probe: Optional[Callable[[int], Dict[str, Any]]] = None
         ) -> Dict[str, Any]:
-    # B75: walk rungs 193..209 while each predecessor gate is SEALED.
+    # B75+B76: walk rungs 193.. unbounded (B76 removed the 209 cap)
+    # while each predecessor gate is SEALED.
     # Stops (ok:true) at the first non-SEALED predecessor -- later
     # rungs cannot be required yet. Stops (ok:false, first_failure set)
     # at the first rung whose preregistration/replay/successor fails
@@ -1562,8 +1570,8 @@ def _generic_successor_chain(
     ok = True
     first_failure: Optional[Dict[str, Any]] = None
     prev_phase = first_prev_phase
-    for rung in range(GENERIC_SUCCESSOR_FIRST_RUNG,
-                      GENERIC_SUCCESSOR_MAX_RUNG + 1):
+    rung = GENERIC_SUCCESSOR_FIRST_RUNG
+    while True:
         stage1 = _rung_stage1_status(prev_phase, rung, state_dir, now)
         replay = _rung_replay_status(prev_phase, rung, state_dir, now)
         watcher = watcher_probe(rung)
@@ -1596,6 +1604,7 @@ def _generic_successor_chain(
         if gate.get("phase") != "SEALED":
             break
         prev_phase = gate.get("phase")
+        rung += 1
     return {"ok": ok, "rungs": rungs, "first_failure": first_failure,
             "first_rung": GENERIC_SUCCESSOR_FIRST_RUNG}
 
@@ -2181,7 +2190,7 @@ def classify_fast_state(proofs: Dict[str, Any],
     # EVAL-192 -- a dead/code-stale watcher192, a DUE/not-ok gate192,
     # or a missing gate192 is likewise not a stop state; explicit
     # False voids both branches, legacy None callers unchanged.
-    # B75: generic successor chain (193..209) -- explicit False from
+    # B75+B76: generic successor chain (193.. unbounded) -- explicit False from
     # fast main (any required rung's stage1/replay/successor/DUE
     # failing) voids both fast-ok branches; legacy None callers
     # unchanged. This terminates the B69..B74 one-probe-per-rung ladder.
@@ -2462,7 +2471,7 @@ def run_heavy_session(*, with_runner: bool,
         steps.append(gate192)
         oks.append(gate192["ok"])
 
-    # B75: generic successor gate steps (193..209) -- runs only while
+    # B75+B76: generic successor gate steps (193.. unbounded) -- runs only while
     # the predecessor gate step is SEALED and this rung's replay
     # stands; pre-seal runs are byte-identical to before. DUE is never
     # execute-green (B64 mirror via gate_rung_execute_ok).
@@ -2470,7 +2479,6 @@ def run_heavy_session(*, with_runner: bool,
     _prev_gate_step = gate192
     _generic_rung = GENERIC_SUCCESSOR_FIRST_RUNG
     while _prev_gate_step is not None \
-            and _generic_rung <= GENERIC_SUCCESSOR_MAX_RUNG \
             and _prev_gate_step["payload"].get("phase") == "SEALED" \
             and _rung_replay_status("SEALED", _generic_rung)["ok"]:
         _gate_step = _run_step(
@@ -2841,7 +2849,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         successor192 = _eval192_successor_status(
             gate191.get("phase"), bool(replay_192["ok"]), gate192,
             watcher192)
-        # B75: generic successor chain (193..209), entered with the
+        # B75+B76: generic successor chain (193.. unbounded), entered with the
         # gate192 phase (None/skipped pre-seal191+replay192, so not
         # required then). One loop replaces all future per-rung probes.
         generic_successor = _generic_successor_chain(
@@ -3182,7 +3190,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "--restart-watcher-if-dead --bump-baselines "
                 "(bash timeout=1800000), then re-verify; never stop on "
                 "proven proofs with a missing generic successor rung "
-                "(193..209 chain, B75)"
+                "(193.. unbounded chain, B75+B76)"
                 % (_frung, _fkind, _frung, _frung, _frung, _frung,
                    _frung))
         elif not fast_ok and gate190.get("phase") == "DUE":

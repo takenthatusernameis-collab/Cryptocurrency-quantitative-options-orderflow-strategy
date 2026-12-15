@@ -1740,3 +1740,32 @@ def test_generic_successor_chain_b75_walks_rungs(tmp_path):
         "SEALED", tmp_path, now=_now, gate_probe=due_gate,
         watcher_probe=live)
     assert chain["first_failure"] == {"rung": 193, "kind": "due"}
+
+
+def test_generic_successor_chain_b76_unbounded_past_209(tmp_path):
+    # B76: B75 capped the walk at 209, so sealed gates 193..209 with
+    # no EVAL_210 preregistration returned ok:true -- gate209 SEALED
+    # would become a permanent rc0 stop (B69 trap at the cap). The
+    # chain must now walk past 209 and fail at 210.
+    _now = datetime(2026, 12, 14, 13, 0, 0, tzinfo=timezone.utc)
+    live = lambda rung: {"alive": True, "code_stale": False, "process_pid": 7}
+    sealed_gate = lambda rung: {"phase": "SEALED", "rc": 0,
+                                "ok_to_stop": True, "classify_ok": True}
+    (tmp_path / "EVAL_192_NEXT_FORM_COMBINED_20261214T110000Z.json").write_text("{}")
+    for rung in range(193, 210):
+        (tmp_path / f"EVAL_{rung}_STAGE1_PREREGISTRATION_20261214T120000Z.json").write_text(
+            json.dumps({"prereg_id": f"EVAL_{rung}_STAGE1",
+                        "generated_at": "2026-12-14T12:00:00Z",
+                        "hypothesis": "verdict-contingent form"}))
+        (tmp_path / f"EVAL_{rung}_STAGE1_REPLAY_20261214T120000Z.json").write_text(
+            json.dumps({"replay_id": f"EVAL_{rung}_STAGE1_REPLAY", "ok": True,
+                        "is_verdict_rung": False,
+                        "generated_at": "2026-12-14T12:00:00Z"}))
+        (tmp_path / f"EVAL_{rung}_NEXT_FORM_COMBINED_20261214T120000Z.json").write_text("{}")
+    chain = heavy._generic_successor_chain(
+        "SEALED", tmp_path, now=_now, gate_probe=sealed_gate,
+        watcher_probe=live)
+    assert chain["ok"] is False
+    assert chain["first_failure"] == {"rung": 210, "kind": "stage1"}
+    assert "209" in chain["rungs"] and "210" in chain["rungs"]
+    assert not hasattr(heavy, "GENERIC_SUCCESSOR_MAX_RUNG")
