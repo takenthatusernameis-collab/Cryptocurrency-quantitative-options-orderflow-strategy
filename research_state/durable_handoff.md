@@ -1,14 +1,62 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-14T22:07:28Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-15T12:53:14Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
 public data. Paper-only. Never synthetic. Never weaken the EVAL-64
 floor. Sealed ladder: eval-67/68/69 predictive/traded rungs,
 eval-70/71/72 surface rungs, through EVAL-186/188/189 traded NO-GO.
-Live rung: the EVAL-190 Stage-2 window (Dec-18, below) — never
-re-run or re-tune a sealed form (EVAL-02..189), no `src/` edits.
+Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
+re-tune a sealed form (EVAL-02..189), no `src/` edits.
+
+Bottlenecks cleared before this message (do not reintroduce):
+- `.venv-deps/` was ABSENT (fresh-checkout condition, B1/B55): fast
+  mode B55 prints `venv_ok:false` → rc1 `STALE_OR_DIRTY`. The ONE full
+  wrapper auto-rebuilds `.venv-deps`; never manual-bootstrap.
+- watcher190 (pid 12981, sleeping to `2026-12-18T17:59:19Z`) is DEAD
+  — not in /proc (B44/B50): fast mode prints `watcher_ok:false` → rc1
+  `STALE_OR_DIRTY`. The full wrapper `--restart-watcher-if-dead` revives
+  exactly one watcher; never spawn a second live copy.
+
+State this session (`2026-12-15T12:53:14Z`): HEAD `b1ede723d`
+(chore: capture completed workflow run diagnostics) == origin/main — a
+B45/B48 allowlisted diagnostics-only checkpoint atop proof-recording
+commit `51a2d2f28`; proofs `2026-12-14T21:47:39Z` (age < 24 h, B46 ok);
+tree clean; `.venv-deps` absent; watcher190 dead; gate189 SEALED rc0;
+gate190 WAIT_CAPTURE rc10 ok; EVAL-190 Stage-0 audit standing PASS
+(`2026-12-12T10:36:18Z`).
+
+First action, seconds only: `python3 scripts/session_heavy_work.py`
+(fast mode B43..B75). Expect rc1 `STALE_OR_DIRTY` (venv_ok:false +
+watcher190 dead) — follow its `next_action` THIS session.
+
+Remedy (one full wrapper, bash timeout=1800000):
+  python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
+Require printed summary `overall_ok:true`, rc 0,
+`baseline_bump.action:"bumped"` (steps 0-6: driver 2484+27, EVAL-187
+audit, bundled pytest, gates 184/185/186 SEALED rc0, step 4 BLOCKED /
+step 5 `BLOCKED_NO_CAPTURE` — data-presence, expected; gate189 SEALED
+rc0; runner190 --no-write written:null; watcher190 revived sleeping to
+`2026-12-18T17:59:19Z`; gate190 WAIT_CAPTURE rc10 ok).
+
+Then land a proof-recording commit yourself (the wrapper does NOT
+commit), push origin/main (HEAD == origin/main), re-verify fast rc0
+`COMPLETED_AT_HEAD`.
+
+Step 6 (verify on fast output, quote verbatim): watcher190 alive
+`code_stale:false` sleeping to `2026-12-18T17:59:19Z`; gate190
+`WAIT_CAPTURE` rc10 ok; eval190_ok:true; B68/B69/B70 probes standing.
+Stage-2 opens `2026-12-18T17:59:19Z` — watcher190 owns it, acquires
+`--max-per-expiry 60`, seals via gate `--execute` on fresh `eval190capN`.
+Never manual-acquire pre-floor (gate clamps `--end` to
+`acquisition_not_before`); never tune frozen config/thresholds.
+
+Explicit directions ARE present (EVAL-190 Dec-18 Stage-2 window +
+B75 generic succession rungs 193..209 in `scripts/session_heavy_work.py`),
+so no substitute campaign is invented; building a future rung's
+preregistration early is prohibited peeking (B65 window `[seal_stamp,
+now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
 - Landed this session (`2026-12-14T22:01:20Z` prompt): **B75 — the
@@ -137,6 +185,12 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
    session; full text in git):
+   `2026-12-14T22:07:28Z` (SUPERSEDED by this `2026-12-15T12:53:14Z`
+   message; bottlenecks cleared: `.venv-deps` absent (wrapper rebuilds
+   it per B1/B55), watcher190 dead not in /proc (full wrapper
+   `--restart-watcher-if-dead` revives exactly one per B44/B50); no code
+   change this session, fast path not re-run (venv missing blocks B55);
+   full text in git),
    `2026-12-14T21:59:02Z` (SUPERSEDED by this `2026-12-14T22:07:28Z`
    message; the 21:59:02Z session proved B72+B73+B74 by the green
    wrapper `2026-12-14T21:53:23Z` — B75 generic succession (193..209)
