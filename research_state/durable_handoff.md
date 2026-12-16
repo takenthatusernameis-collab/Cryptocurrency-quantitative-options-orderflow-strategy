@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T08:53:34Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T08:58:35Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -29,7 +29,7 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B80). At this proof-recording HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3`
-(session-start HEAD == origin/main, tree clean, proof-recording commit
+(session-start HEAD == `942bf7811c67dbcb385d214007e92c450808f3d4` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
 with driver/audit/preflight timestamps + baseline-only
 `scripts/session_heavy_work.py` diff + this handoff) expect rc0
 `COMPLETED_AT_HEAD`
@@ -54,7 +54,7 @@ fast rc0 `COMPLETED_AT_HEAD` in the same environment.
 Step 6 (verify on fast output, quote verbatim): watcher190 alive
 `code_stale:false` (pid will differ per environment — aliveness on
 current code is the requirement, not pid equality; last verified
-heartbeat `sleeping` `2026-12-16T08:53:13Z`) sleeping to
+heartbeat `sleeping` `2026-12-16T08:58:13Z`) sleeping to
 `2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok;
 handoff_top_not_churned:true; eval190_ok:true; eval190_stage1_ok:true;
 eval190_stage1_replay_ok:true; eval190_successor_ok:true iff
@@ -75,7 +75,34 @@ mechanically: any dirty/stale/dead-watch/missing-successor state
 forces rc1 -> the one full wrapper in-session (B43..B80).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-16T08:53:34Z` prompt): session-start fast
+- This session (`2026-12-16T08:58:35Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` verified (HEAD `942bf7811c67dbcb385d214007e92c450808f3d4` == origin/main,
+  tree clean, B45 allowlisted handoff-only checkpoint atop proof
+  `d21988ceb4c6431e7939833f03b0f633b3f2caf3`; watcher190 pid 3458 alive `code_stale:false` heartbeat
+  `sleeping` `2026-12-16T08:58:13Z` sleeping to
+  `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
+  gate189 `SEALED` rc0, proofs at baseline
+  `2026-12-16T08:43:53Z` age 881 s not stale until
+  `2026-12-17T08:43:53Z`, `venv_ok:true`, eval190_ok + stage1/replay
+  probes standing, B69..B74 not-required, generic_successor_ok:true
+  (193.. unbounded, B76), handoff_top_not_churned:true B80,
+  overall_ok:true). Bottleneck check: none remaining in this
+  environment — no blocked/inefficient session path found (verified:
+  generic engine `while True` at `scripts/session_heavy_work.py:1612`,
+  diff vs proof `d21988ceb` is handoff-only); fresh-environment
+  venv+watcher absence and >24 h proof staleness (B46/B55) remain
+  mechanically remedied by the one full wrapper per printed
+  `next_action`, never by manual bootstrap, idle-wait, or tuning; the
+  B77 churn loop is already removed by B80 for this exact allowlisted
+  atop-proof shape. No redundant full run (identical proven tree
+  within 24 h), no code/threshold/floor change, no substitute
+  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
+  B69..B74 succession + B75+B76 generic 193.. stand — building a
+  future rung's preregistration early is prohibited peeking,
+  B63/B65). This top ts (`2026-12-16T08:58:35Z`) is the inferred
+  initial task message for the next session at this identical proven
+  state.
+- Prior session (`2026-12-16T08:53:34Z` prompt): session-start fast
   rc0 `COMPLETED_AT_HEAD` verified (HEAD `8a88a389229258f7d193e3d2f177ce2bd16860c5` == origin/main,
   tree clean, allowlisted handoff-only checkpoint atop proof
   `d21988ceb4c6431e7939833f03b0f633b3f2caf3`; watcher190 pid 3458 alive `code_stale:false` heartbeat
@@ -99,35 +126,7 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
   B69..B74 succession + B75+B76 generic 193.. stand — building a
   future rung's preregistration early is prohibited peeking,
-  B63/B65). This top ts (`2026-12-16T08:53:34Z`) is the inferred
-  initial task message for the next session at this identical proven
-  state.
-- Prior session (`2026-12-16T08:47:33Z` prompt): session-start fast
-  rc0 `COMPLETED_AT_HEAD` verified (HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3` == origin/main,
-  tree clean, proof-recording commit
-  with driver/audit/preflight timestamps + baseline-only
-  `scripts/session_heavy_work.py` diff + this handoff); watcher190 pid 3458 alive `code_stale:false` heartbeat
-  `sleeping` `2026-12-16T08:43:13Z` sleeping to
-  `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
-  gate189 `SEALED` rc0, proofs at baseline
-  `2026-12-16T08:43:53Z` age 219 s not stale until
-  `2026-12-17T08:43:53Z`, `venv_ok:true`, eval190_ok + stage1/replay
-  probes standing, B69..B74 not-required, generic_successor_ok:true
-  (193.. unbounded, B76), handoff_top_not_churned:true B80,
-  overall_ok:true). Bottleneck check: none remaining in this
-  environment — no blocked/inefficient session path found (verified:
-  generic engine `while True` at `scripts/session_heavy_work.py:1612`,
-  diff vs proof `d21988ceb` is handoff+baseline-only); fresh-environment
-  venv+watcher absence and >24 h proof staleness (B46/B55) remain
-  mechanically remedied by the one full wrapper per printed
-  `next_action`, never by manual bootstrap, idle-wait, or tuning; the
-  B77 churn loop is already removed by B80 for this exact proof-recording
-  shape. No redundant full run (identical proven tree
-  within 24 h), no code/threshold/floor change, no substitute
-  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
-  B69..B74 succession + B75+B76 generic 193.. stand — building a
-  future rung's preregistration early is prohibited peeking,
-  B63/B65). This top ts (`2026-12-16T08:47:33Z`) is superseded by this
-  `2026-12-16T08:53:34Z` message at the new allowlisted handoff-only
-  checkpoint HEAD `8a88a389229258f7d193e3d2f177ce2bd16860c5` == origin/main
+  B63/B65). This top ts (`2026-12-16T08:53:34Z`) is superseded by this
+  `2026-12-16T08:58:35Z` message at the new B45 allowlisted handoff-only
+  checkpoint HEAD `942bf7811c67dbcb385d214007e92c450808f3d4` == origin/main
   atop proof `d21988ceb4c6431e7939833f03b0f633b3f2caf3`.
