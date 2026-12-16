@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T09:05:33Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T09:12:27Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -29,7 +29,7 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B80). At this proof-recording HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3`
-(session-start HEAD == `8c80302b5a33f0d81c1987eca64fca61f882b322` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
+(session-start HEAD == `0070a91addcfc617b70c3f9cbfbbdc8fa5507e13` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
 with driver/audit/preflight timestamps + baseline-only
 `scripts/session_heavy_work.py` diff + this handoff) expect rc0
 `COMPLETED_AT_HEAD`
@@ -75,14 +75,14 @@ mechanically: any dirty/stale/dead-watch/missing-successor state
 forces rc1 -> the one full wrapper in-session (B43..B80).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-16T09:05:33Z` prompt): session-start fast
-  rc0 `COMPLETED_AT_HEAD` expected (HEAD `8c80302b5a33f0d81c1987eca64fca61f882b322` == origin/main,
+- This session (`2026-12-16T09:12:27Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` expected (HEAD `0070a91addcfc617b70c3f9cbfbbdc8fa5507e13` == origin/main,
   tree clean, B45 allowlisted handoff-only checkpoint atop proof
   `d21988ceb4c6431e7939833f03b0f633b3f2caf3`; watcher190 pid 3458 alive `code_stale:false` heartbeat
   `sleeping` `2026-12-16T09:03:13Z` sleeping to
   `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
   gate189 `SEALED` rc0, proofs at baseline
-  `2026-12-16T08:43:53Z` age 1457 s not stale until
+  `2026-12-16T08:43:53Z` age 1714 s not stale until
   `2026-12-17T08:43:53Z`, `venv_ok:true`, eval190_ok + stage1/replay
   probes standing, B69..B74 not-required, generic_successor_ok:true
   (193.. unbounded, B76), handoff_top_not_churned:true B80,
@@ -99,9 +99,9 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
   B69..B74 succession + B75+B76 generic 193.. stand — building a
   future rung's preregistration early is prohibited peeking,
-  B63/B65). This top ts (`2026-12-16T09:05:33Z`) is the inferred
+  B63/B65). This top ts (`2026-12-16T09:12:27Z`) is the inferred
   initial task message for the next session at this identical proven
-  state, superseding the `2026-12-16T09:00:53Z` message below.
+  state, superseding the `2026-12-16T09:05:33Z` message below.
 - Prior session (`2026-12-16T09:00:53Z` prompt): session-start fast
   rc0 `COMPLETED_AT_HEAD` verified (HEAD `723f01d51d38cfccfd0372b606a0c3878d1a0a60` == origin/main,
   tree clean, allowlisted handoff-only checkpoint atop proof
