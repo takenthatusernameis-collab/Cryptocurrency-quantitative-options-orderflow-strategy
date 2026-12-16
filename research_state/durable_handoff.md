@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:50:13Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T11:09:22Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -10,16 +10,16 @@ eval-70/71/72 surface rungs, through EVAL-186/188/189 traded NO-GO.
 Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
 re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
-Bottleneck identified this session: watcher190 is DEAD (no watcher
-process found in /proc). Per B58/B59/B60/B68 this forces rc1 in fast
-mode; the remedy is the one full wrapper:
+Bottleneck check: none remaining. watcher190 is ALIVE (pid 3458,
+`code_stale:false`, heartbeat `working`, sleeping to
+`2026-12-18T17:59:19Z`); the earlier DEAD-watcher note (10:50:13Z)
+no longer applies. Do not reintroduce a dead watcher; never
+manual-acquire pre-floor, never tune frozen config/thresholds, never
+idle-wait in-session for Dec-18. If a future session fast-runs rc1
+`STALE_OR_DIRTY`, the remedy is the one full wrapper:
   python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
-This revives exactly one watcher190 on current code and bumps baselines.
-Do not reintroduce a dead watcher; never manual-acquire pre-floor,
-never tune frozen config/thresholds, never idle-wait in-session for
-Dec-18.
 
-State confirmed: session-start HEAD `8ec2313b7c3659600c1c9bec619f1f34f4a0320d` == origin/main,
+State confirmed: session-start HEAD `cc85bf0ffc373cf68b1dc30e24d108fc99994088` == origin/main,
 tree clean, `.venv-deps` present (wrapper auto-rebuilds on fresh
 checkouts, B1/B55). EVAL-190 Stage-1 artifacts standing:
 preregistration `20261214T175919Z`, replay `EVAL_190_STAGE1_REPLAY_20261214T184421Z`
@@ -29,13 +29,12 @@ rc10 ok-to-stop; gate189 `SEALED` rc0. B69..B74 and generic successor
 removed by B80; top ts written BEFORE the proving run.
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
-(fast mode B43..B80). Expect rc1 `STALE_OR_DIRTY` due to dead watcher190;
-follow with the full wrapper above. Require printed summary
-`overall_ok:true`, rc 0, `baseline_bump.action:"bumped"`. Then land a
-proof-recording commit (driver/audit/preflight timestamps + baseline-only
-`scripts/session_heavy_work.py` diff if no other code changed + this
-handoff), push origin/main (HEAD == origin/main), re-verify fast rc0
-`COMPLETED_AT_HEAD` in the same environment.
+(fast mode B43..B80). This session leaves an uncommitted handoff edit,
+so B47 whole-tree dirty scan may report rc1 `STALE_OR_DIRTY`; if so,
+apply the full-wrapper remedy above, then land a proof-recording commit
++ push (HEAD == origin/main) + re-verify fast rc0 `COMPLETED_AT_HEAD`.
+If fast prints rc0 `COMPLETED_AT_HEAD` (tree clean), stop at step 6 and
+do not rerun --execute.
 
 Step 6 (verify on fast output, quote verbatim): watcher190 alive
 `code_stale:false` sleeping to `2026-12-18T17:59:19Z`; gate190
@@ -55,13 +54,15 @@ rung's preregistration early is prohibited peeking (B63/B65 window
 mechanically: any dirty/stale/dead-watch/missing-successor state
 forces rc1 -> the one full wrapper in-session (B43..B80).
 
-TL;DR (binding): session-start fast rc1 expected (dead watcher190);
-remedy = one full wrapper with --execute --with-driver --with-runner
---restart-watcher-if-dead --bump-baselines; require overall_ok:true rc0;
-then proof-recording commit + push + re-verify fast rc0
-`COMPLETED_AT_HEAD`. Bottleneck check: watcher190 DEAD is the sole
-remaining blocker — remove it via the full wrapper so the EVAL-190
-Dec-18 Stage-2 campaign can proceed. No substitute campaign invented
+TL;DR (binding): committed baseline HEAD `cc85bf0` == origin/main clean,
+watcher190 alive `code_stale:false` sleeping to `2026-12-18T17:59:19Z`,
+gate190 `WAIT_CAPTURE` rc10 ok, gate189 `SEALED` rc0, proofs not stale,
+overall_ok:true; no blocked or inefficient session path remains — the
+EVAL-190 Dec-18 Stage-2 campaign proceeds via watcher190. This session's
+handoff edit is uncommitted: run fast mode first; if B47 dirty scan rc1,
+apply the full-wrapper remedy, commit + push (HEAD == origin/main),
+re-verify fast rc0 `COMPLETED_AT_HEAD`. Do not rerun --execute on a
+clean tree unless fast mode prints rc1. No substitute campaign invented
 (explicit EVAL-190 direction + B69..B74 + B75+B76 stand).
 
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:45:23Z
