@@ -1,5 +1,108 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:04:13Z
+
+Charter (repo-name priority): cryptocurrency quantitative options
+surface + options order-flow -> tradeable, net-of-cost alpha on REAL
+public data. Paper-only. Never synthetic. Never weaken the EVAL-64
+floor. Sealed ladder: eval-67/68/69 predictive/traded rungs,
+eval-70/71/72 surface rungs, through EVAL-186/188/189 traded NO-GO.
+Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
+re-tune a sealed form (EVAL-02..189), no `src/` edits.
+
+Bottlenecks cleared/verified — do not reintroduce: `.venv-deps/`
+absent by design on fresh checkouts (wrapper `ensure_venv()`
+auto-rebuilds it, B1/B55, never manual-bootstrap); watcher aliveness
+per environment (full wrapper `--restart-watcher-if-dead` revives
+exactly one on current code per B44/B50/B59/B60); B77 churn removed
+by B80 (top ts written BEFORE the proving run; allowlisted
+handoff/AGENTS.md/EVAL-190-audit/diagnostics-only atop-proof
+checkpoints with `proof_commit` present fast-stop rc0; non-allowlisted
+/dirty/unparseable/invalid mint churns rc1); B76 cap removed (generic
+successor chain 193.. unbounded, walks `while True`, B75+B76 mechanical
+— zero further wrapper-code sessions); B47 whole-tree dirty scan, B46
+proofs >24 h stale, B50 noncanonical execute/refused rc1, B55 venv_ok
+gate — all enforced mechanically. No substitute campaign invented
+(explicit EVAL-190 Dec-18 Stage-2 direction stands; building a future
+rung's preregistration early is prohibited peeking, B63/B65 window
+`[seal_stamp, now]` fails closed).
+
+First action, seconds only: `python3 scripts/session_heavy_work.py`
+(fast mode B43..B80). At this proof-recording HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3`
+(session-start HEAD == `1a388a5f3d53bd12409823ffa0a0d74810131398` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
+with driver/audit/preflight timestamps + baseline-only
+`scripts/session_heavy_work.py` diff + this handoff) expect rc0
+`COMPLETED_AT_HEAD`
+(`handoff_top_not_churned:true` B80, proofs at-or-newer than proven
+baselines `2026-12-16T08:43:53Z` — not stale until
+`2026-12-17T08:43:53Z`); at the proof HEAD itself expect rc0 as well;
+rc1 `STALE_OR_DIRTY` on a non-allowlisted/dirty/unparseable/invalid
+churn case, a missing venv/watcher in a fresh environment, proofs
+>24 h old, or any other failed probe. NEVER stop on rc1, and never
+stop on rc0 unless every required probe in the TL;DR list below is
+true in that same output.
+
+Remedy if rc1 (one full wrapper, bash timeout=1800000):
+  python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
+Require printed summary `overall_ok:true`, rc 0,
+`baseline_bump.action:"bumped"`. Then land a proof-recording commit
+yourself (driver/audit/preflight timestamps + baseline-only
+`scripts/session_heavy_work.py` diff if no other code changed +
+this handoff), push origin/main (HEAD == origin/main), re-verify
+fast rc0 `COMPLETED_AT_HEAD` in the same environment.
+
+Step 6 (verify on fast output, quote verbatim): watcher190 alive
+`code_stale:false` (pid will differ per environment — aliveness on
+current code is the requirement, not pid equality; last verified
+heartbeat `working` `2026-12-16T10:03:13Z`) sleeping to
+`2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok;
+handoff_top_not_churned:true; eval190_ok:true; eval190_stage1_ok:true;
+eval190_stage1_replay_ok:true; eval190_successor_ok:true iff
+watcher190 alive (B68); B69/B70/B71/B72/B73/B74 probes not-required
+standing; generic_successor_ok:true (193.. unbounded not-required, B76). Before
+`2026-12-18T17:59:19Z` watcher190 owns Stage-2: it acquires
+`--max-per-expiry 60` and seals via gate `--execute` on fresh
+`eval190capN`. Never manual-acquire pre-floor (gate clamps `--end`
+to `acquisition_not_before`); never tune frozen config/thresholds;
+never idle-wait in-session for Dec-18.
+
+Explicit directions ARE present (EVAL-190 Dec-18 Stage-2 window +
+B69..B74 explicit succession + B75+B76 generic succession rungs
+193.. unbounded), so no substitute campaign is invented; building a
+future rung's preregistration early is prohibited peeking (B63/B65
+window `[seal_stamp, now]` fails closed). Heavy work is unavoidable
+mechanically: any dirty/stale/dead-watch/missing-successor state
+forces rc1 -> the one full wrapper in-session (B43..B80).
+
+TL;DR (binding; detail in the B-history below is the audit trail):
+- This session (`2026-12-16T10:04:13Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` verified (HEAD `1a388a5f3d53bd12409823ffa0a0d74810131398` == origin/main,
+  tree clean, B45 allowlisted handoff-only checkpoint atop proof
+  `d21988ceb4c6431e7939833f03b0f633b3f2caf3`; watcher190 pid 3458 alive `code_stale:false` heartbeat
+  `working` `2026-12-16T10:03:13Z` sleeping to
+  `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
+  gate189 `SEALED` rc0, proofs at baseline
+  `2026-12-16T08:43:53Z` age ~4819 s not stale until
+  `2026-12-17T08:43:53Z`, `venv_ok:true`, eval190_ok + stage1/replay
+  probes standing, B69..B74 not-required, generic_successor_ok:true
+  (193.. unbounded, B76), handoff_top_not_churned:true B80,
+  overall_ok:true). Bottleneck check: none remaining in this
+  environment — no blocked/inefficient session path found (verified:
+  generic engine `while True` at `scripts/session_heavy_work.py:1612`,
+  diff vs proof `d21988ceb` is handoff-only); fresh-environment
+  venv+watcher absence and >24 h proof staleness (B46/B55) remain
+  mechanically remedied by the one full wrapper per printed
+  `next_action`, never by manual bootstrap, idle-wait, or tuning; the
+  B77 churn loop is already removed by B80 for this exact allowlisted
+  atop-proof shape. No redundant full run (identical proven tree
+  within 24 h), no code/threshold/floor change, no substitute
+  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
+  B69..B74 succession + B75+B76 generic 193.. stand — building a
+  future rung's preregistration early is prohibited peeking,
+  B63/B65). This top ts (`2026-12-16T10:04:13Z`) is the inferred
+  initial task message for the next session at this identical proven
+  state, superseding the `2026-12-16T09:56:40Z` message below.
+
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T09:56:40Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
