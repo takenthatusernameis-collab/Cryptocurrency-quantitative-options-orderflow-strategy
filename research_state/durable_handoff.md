@@ -1,5 +1,80 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T18:47:12Z
+
+Charter (repo-name priority): cryptocurrency quantitative options
+surface + options order-flow -> tradeable, net-of-cost alpha on REAL
+public data. Paper-only. Never synthetic. Never weaken the EVAL-64
+floor. Sealed ladder: eval-67/68/69 predictive/traded rungs,
+eval-70/71/72 surface rungs, through EVAL-186/188/189 traded NO-GO.
+Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or
+re-tune a sealed form (EVAL-02..189), no `src/` edits.
+
+Bottleneck check: none remaining. watcher190 is ALIVE (pid 3934,
+`eval190_scheduled_stage2.py`, `code_stale:false`, sleeping to
+`2026-12-18T17:59:19Z`). HEAD `60809b1c` == origin/main, tree clean,
+`.venv-deps` present (wrapper auto-rebuilds, B1/B55). Do not
+reintroduce a dead watcher; never manual-acquire pre-floor, never tune
+frozen config/thresholds, never idle-wait in-session for Dec-18. If a
+future session fast-runs rc1 `STALE_OR_DIRTY`, the remedy is the one
+full wrapper:
+  python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
+
+State confirmed: session-start HEAD `60809b1c` == origin/main,
+tree clean, `.venv-deps` present (wrapper auto-rebuilds, B1/B55).
+Proof-recording commit `d21988ceb` is an ancestor (proof_commit present),
+baseline `2026-12-16T17:20:35Z` not stale until
+`2026-12-17T17:20:35Z` (B46). EVAL-190 Stage-1 artifacts standing:
+preregistration `20261214T175919Z`, replay
+`EVAL_190_STAGE1_REPLAY_20261214T184421Z` (`ok:true`,
+`is_verdict_rung:false`, `generated_at` `2026-12-14T18:44:21Z` in
+[gate190 seal stamp, now], B67 satisfied), sealed cost audit PASS.
+gate190 `WAIT_CAPTURE` rc10 ok-to-stop; gate189 `SEALED` rc0.
+B69..B74 and generic successor (193.. unbounded, B76) not-required while
+gate190 unsealed. B77 churn removed by B80; this top ts written BEFORE
+the proving run.
+
+Next focus campaign (build so future agents cannot avoid heavy work):
+the EVAL-190 Stage-2 window (Dec-18) is the sole live rung. Explicit
+directions ARE present (EVAL-190 Dec-18 Stage-2 + B69..B74 explicit
+succession + B75+B76 generic succession rungs 193.. unbounded), so no
+substitute campaign is invented; building a future rung's
+preregistration early is prohibited peeking (B63/B65 window
+`[seal_stamp, now]` fails closed). Heavy work is unavoidable
+mechanically: any dirty/stale/dead-watch/missing-successor state forces
+rc1 -> the one full wrapper in-session (B43..B80). The watcher owns
+Stage-2 unattended; sessions only verify watcher/gate/green and never
+idle-wait for Dec-18.
+
+First action, seconds only: `python3 scripts/session_heavy_work.py`
+(fast mode B43..B80). At this clean atop-proof checkpoint atop proof
+`d21988ceb` expect rc0 `COMPLETED_AT_HEAD` (`handoff_top_not_churned:true` B80,
+proofs at-or-newer than baseline `2026-12-16T17:20:35Z` — not stale
+until `2026-12-17T17:20:35Z`). If fast prints rc0 `COMPLETED_AT_HEAD`
+(tree clean), stop at step 6 and do not rerun --execute.
+
+Step 6 (verify on fast output, quote verbatim): watcher190 alive
+`code_stale:false`; gate190 `WAIT_CAPTURE` rc10 ok; handoff_top_not_churned:true; eval190_ok:true;
+eval190_stage1_ok:true; eval190_stage1_replay_ok:true;
+eval190_successor_ok:true iff watcher190 alive (B68); B69/B70/B71/B72/
+B73/B74 probes not-required standing; generic_successor_ok:true
+(193.. unbounded not-required, B76). Before `2026-12-18T17:59:19Z`
+watcher190 owns Stage-2: it acquires `--max-per-expiry 60` and seals
+via gate `--execute` on fresh `eval190capN`. Never manual-acquire
+pre-floor (gate clamps `--end` to `acquisition_not_before`); never
+tune frozen config/thresholds; never idle-wait in-session for Dec-18.
+
+TL;DR (binding): committed baseline HEAD `60809b1c` == origin/main clean,
+watcher190 alive `code_stale:false` sleeping to `2026-12-18T17:59:19Z`,
+gate190 `WAIT_CAPTURE` rc10 ok, gate189 `SEALED` rc0, proofs not stale,
+overall_ok:true; no blocked or inefficient session path remains — the
+EVAL-190 Dec-18 Stage-2 campaign proceeds via watcher190. This session's
+handoff edit is left in the worktree (not committed — commit + push +
+re-verify fast rc0 `COMPLETED_AT_HEAD` if the next session hits B47
+dirty-scan rc1). Do not rerun --execute on a clean tree unless fast
+mode prints rc1. No substitute campaign invented (explicit EVAL-190
+direction + B69..B74 + B75+B76 stand).
+
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T18:43:31Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
