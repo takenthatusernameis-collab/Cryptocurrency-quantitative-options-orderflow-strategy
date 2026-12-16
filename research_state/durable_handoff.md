@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T06:23:51Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T06:28:42Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -28,16 +28,17 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 `[seal_stamp, now]` fails closed).
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
-(fast mode B43..B80). At this proof HEAD `f8343b446` == origin/main
-expect rc0 `COMPLETED_AT_HEAD` (`handoff_top_not_churned:true`,
-proofs at-or-newer than proven baselines `2026-12-16T06:20:13Z` — not
-stale until `2026-12-17T06:20:13Z`); on an allowlisted atop-proof
-checkpoint HEAD expect rc0 as well (B80: executed code identical to the
-proven tree); rc1 `STALE_OR_DIRTY` on a non-allowlisted/dirty/
+(fast mode B43..B80). At this atop-proof checkpoint HEAD `ffb5d3baf`
+== origin/main (handoff-only allowlisted checkpoint atop proof
+`f8343b446`, executed code identical to the proven tree) expect rc0
+`COMPLETED_AT_HEAD` (`handoff_top_not_churned:true` B80, proofs
+at-or-newer than proven baselines `2026-12-16T06:20:13Z` — not stale
+until `2026-12-17T06:20:13Z`); at the proof HEAD itself expect rc0 as
+well; rc1 `STALE_OR_DIRTY` on a non-allowlisted/dirty/
 unparseable/invalid churn case, a missing venv/watcher in a fresh
-environment, or any other failed probe. NEVER stop on rc1, and never
-stop on rc0 unless every required probe in the TL;DR list below is true
-in that same output.
+environment, proofs >24 h old, or any other failed probe. NEVER stop
+on rc1, and never stop on rc0 unless every required probe in the
+TL;DR list below is true in that same output.
 
 Remedy if rc1 (one full wrapper, bash timeout=1800000):
   python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
@@ -50,7 +51,8 @@ fast rc0 `COMPLETED_AT_HEAD` in the same environment.
 
 Step 6 (verify on fast output, quote verbatim): watcher190 alive
 `code_stale:false` (pid will differ per environment — aliveness on
-current code is the requirement, not pid equality) sleeping to
+current code is the requirement, not pid equality; this session pid
+3458, heartbeat `sleeping` `2026-12-16T06:28:13Z`) sleeping to
 `2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok;
 handoff_top_not_churned:true; eval190_ok:true; eval190_stage1_ok:true;
 eval190_stage1_replay_ok:true; eval190_successor_ok:true iff
@@ -69,7 +71,31 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-16T06:10:52Z` prompt): session-start
+- This session (`2026-12-16T06:28:42Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` at `2026-12-16T06:30:56Z` (HEAD
+  `ffb5d3baf` == origin/main, tree clean, allowlisted handoff-only
+  checkpoint atop proof `f8343b446`; watcher190 pid 3458 alive
+  `code_stale:false` heartbeat `sleeping` `2026-12-16T06:28:13Z`
+  sleeping to `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10
+  ok-to-stop, gate189 `SEALED` rc0, proofs at baseline
+  `2026-12-16T06:20:13Z` age 642 s not stale until
+  `2026-12-17T06:20:13Z`, `venv_ok:true`, eval190_ok +
+  stage1/replay probes standing, B69..B74 not-required,
+  generic_successor_ok:true (193.. unbounded, B76),
+  handoff_top_not_churned:true B80, overall_ok:true). Bottleneck
+  check: none remaining in this environment — the prior session's
+  fresh-environment venv+watcher absence (cleared same-session by
+  the one full wrapper per printed `next_action`, B1/B44/B50/B55)
+  and >24 h proof staleness (B46) are mechanically remedied by that
+  one full wrapper, never by manual bootstrap, idle-wait, or tuning;
+  the B77 churn loop is already removed by B80 for this exact
+  allowlisted atop-proof shape. No redundant full run (identical
+  proven tree within 24 h), no code/threshold/floor change, no
+  substitute campaign invented (explicit EVAL-190 Dec-18 Stage-2
+  direction + B69..B74 succession + B75+B76 generic 193.. stand).
+  This top ts (`2026-12-16T06:28:42Z`) is the inferred initial task
+  message for the next session at this identical proven state.
+- Prior session (`2026-12-16T06:10:52Z` prompt): session-start
   fast rc1 `STALE_OR_DIRTY` at `2026-12-16T06:13:01Z` (HEAD
   `e4983b79f` == origin/main, tree clean, allowlisted atop-proof
   checkpoint of proof `7e22c44d7`; SOLELY `venv_ok:false` +
@@ -319,6 +345,14 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   193.. unbounded with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
+  `2026-12-16T06:23:51Z` (SUPERSEDED by this `2026-12-16T06:28:42Z`
+  message; that message landed as atop-proof checkpoint HEAD
+  `ffb5d3baf` == origin/main atop proof `f8343b446`, watcher190
+  pid 3458 alive `code_stale:false`, gate190 `WAIT_CAPTURE` rc10,
+  proofs at baseline `2026-12-16T06:20:13Z` not stale until
+  `2026-12-17T06:20:13Z`; no bottleneck remaining, no substitute
+  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction
+  stands); full text in git),
   `2026-12-16T06:10:52Z` (SUPERSEDED by this `2026-12-16T06:23:51Z`
   message; that session ran the one full wrapper green
   `2026-12-16T06:20:13Z` with `baseline_bump.action:"bumped"`,
