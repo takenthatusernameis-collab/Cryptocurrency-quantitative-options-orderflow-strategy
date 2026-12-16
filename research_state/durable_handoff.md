@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T19:55:41Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T20:09:42Z
 
 Charter (repo-name priority — Cryptocurrency-quantitative-options-orderflow-strategy): cryptocurrency quantitative options surface + options order-flow -> tradeable, net-of-cost alpha on REAL public data. Paper-only. Never synthetic. Never weaken the EVAL-64 floor. Sealed ladder: eval-67/68/69 predictive/traded rungs, eval-70/71/72 surface rungs, through EVAL-186/188/189 traded NO-GO. Live rung: the EVAL-190 Stage-2 window (Dec-18) — never re-run or re-tune a sealed form (EVAL-02..189), no `src/` edits.
 
