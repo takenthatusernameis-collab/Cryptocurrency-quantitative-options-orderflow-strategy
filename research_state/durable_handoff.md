@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T09:35:38Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T09:42:15Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -29,7 +29,7 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B80). At this proof-recording HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3`
-(session-start HEAD == `c55151f41d33473b257b1678093390108a92e998` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
+(session-start HEAD == `068258a2363330e51e57f0226dcf951068e6337c` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
 with driver/audit/preflight timestamps + baseline-only
 `scripts/session_heavy_work.py` diff + this handoff) expect rc0
 `COMPLETED_AT_HEAD`
@@ -54,7 +54,7 @@ fast rc0 `COMPLETED_AT_HEAD` in the same environment.
 Step 6 (verify on fast output, quote verbatim): watcher190 alive
 `code_stale:false` (pid will differ per environment — aliveness on
 current code is the requirement, not pid equality; last verified
-heartbeat `working` `2026-12-16T09:33:13Z`) sleeping to
+heartbeat `working` `2026-12-16T09:38:13Z`) sleeping to
 `2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok;
 handoff_top_not_churned:true; eval190_ok:true; eval190_stage1_ok:true;
 eval190_stage1_replay_ok:true; eval190_successor_ok:true iff
@@ -75,14 +75,14 @@ mechanically: any dirty/stale/dead-watch/missing-successor state
 forces rc1 -> the one full wrapper in-session (B43..B80).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-16T09:35:38Z` prompt): session-start fast
-  rc0 `COMPLETED_AT_HEAD` expected (HEAD `c55151f41d33473b257b1678093390108a92e998` == origin/main,
+- This session (`2026-12-16T09:42:15Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` verified (HEAD `068258a2363330e51e57f0226dcf951068e6337c` == origin/main,
   tree clean, B45 allowlisted handoff-only checkpoint atop proof
   `d21988ceb4c6431e7939833f03b0f633b3f2caf3`; watcher190 pid 3458 alive `code_stale:false` heartbeat
-  `working` `2026-12-16T09:33:13Z` sleeping to
+  `working` `2026-12-16T09:38:13Z` sleeping to
   `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10 ok-to-stop,
   gate189 `SEALED` rc0, proofs at baseline
-  `2026-12-16T08:43:53Z` age ~3104 s not stale until
+  `2026-12-16T08:43:53Z` age ~3502 s not stale until
   `2026-12-17T08:43:53Z`, `venv_ok:true`, eval190_ok + stage1/replay
   probes standing, B69..B74 not-required, generic_successor_ok:true
   (193.. unbounded, B76), handoff_top_not_churned:true B80,
@@ -99,9 +99,9 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
   B69..B74 succession + B75+B76 generic 193.. stand — building a
   future rung's preregistration early is prohibited peeking,
-  B63/B65). This top ts (`2026-12-16T09:35:38Z`) is the inferred
+  B63/B65). This top ts (`2026-12-16T09:42:15Z`) is the inferred
   initial task message for the next session at this identical proven
-  state, superseding the `2026-12-16T09:23:42Z` message below.
+  state, superseding the `2026-12-16T09:35:38Z` message below.
 - Prior session (`2026-12-16T09:23:42Z` prompt): session-start fast
   rc0 `COMPLETED_AT_HEAD` verified (HEAD `06b51164a1246d810b89f01a90f664897f719b67` == origin/main,
   tree clean, allowlisted handoff-only checkpoint atop proof
