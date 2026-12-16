@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T17:30:39Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T17:40:48Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -15,7 +15,7 @@ Bottleneck check: none remaining. The prior dirty-state remedy
 -> `2026-12-16T17:20:35Z` + this handoff) was committed in
 `c74a11d30` and pushed, so HEAD == origin/main and the tree is clean.
 watcher190 is ALIVE (pid 3934, `eval190_scheduled_stage2.py`,
-`code_stale:false`, heartbeat `working` `2026-12-16T17:25:08Z`,
+`code_stale:false`, heartbeat `sleeping` `2026-12-16T17:40:08Z`,
 sleeping to `2026-12-18T17:59:19Z`). Do not reintroduce a dead
 watcher; never manual-acquire pre-floor, never tune frozen
 config/thresholds, never idle-wait in-session for Dec-18. If a future
@@ -23,7 +23,7 @@ session fast-runs rc1 `STALE_OR_DIRTY`, the remedy is the one full
 wrapper:
   python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
 
-State confirmed: session-start HEAD `c74a11d309e18d4ce3fe9f1b5cd34c6140f849e3` == origin/main,
+State confirmed: session-start HEAD `00c794d26501b3496d558c40d356cc7772f87d4b` == origin/main,
 tree clean, `.venv-deps` present (wrapper auto-rebuilds, B1/B55).
 Proof-recording commit `d21988ceb` is an ancestor (proof_commit present),
 baseline `2026-12-16T17:20:35Z` not stale until
@@ -64,7 +64,7 @@ rung's preregistration early is prohibited peeking (B63/B65 window
 mechanically: any dirty/stale/dead-watch/missing-successor state
 forces rc1 -> the one full wrapper in-session (B43..B80).
 
-TL;DR (binding): committed baseline HEAD `c74a11d3` == origin/main clean,
+TL;DR (binding): committed baseline HEAD `00c794d2` == origin/main clean,
 watcher190 alive `code_stale:false` sleeping to `2026-12-18T17:59:19Z`,
 gate190 `WAIT_CAPTURE` rc10 ok, gate189 `SEALED` rc0, proofs not stale,
 overall_ok:true; no blocked or inefficient session path remains — the
