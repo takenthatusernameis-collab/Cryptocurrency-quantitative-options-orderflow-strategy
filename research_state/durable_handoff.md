@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T18:19:43Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T18:23:32Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -13,14 +13,14 @@ re-tune a sealed form (EVAL-02..189), no `src/` edits.
 Bottleneck check: none remaining. watcher190 is ALIVE (pid 3934,
 `eval190_scheduled_stage2.py`, `code_stale:false`, heartbeat `working`
 `2026-12-16T18:15:08Z`, scheduled to `2026-12-18T17:59:19Z`). HEAD
-`7db8c809` == origin/main, tree clean, `.venv-deps` present (wrapper
+`6a6a1313` == origin/main, tree clean, `.venv-deps` present (wrapper
 auto-rebuilds, B1/B55). Do not reintroduce a dead watcher; never
 manual-acquire pre-floor, never tune frozen config/thresholds, never
 idle-wait in-session for Dec-18. If a future session fast-runs rc1
 `STALE_OR_DIRTY`, the remedy is the one full wrapper:
   python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines
 
-State confirmed: session-start HEAD `7db8c809` == origin/main, tree
+State confirmed: session-start HEAD `6a6a1313` == origin/main, tree
 clean, `.venv-deps` present (wrapper auto-rebuilds, B1/B55).
 Proof-recording commit `d21988ceb` is an ancestor (proof_commit present),
 baseline `2026-12-16T17:20:35Z` not stale until
@@ -66,7 +66,7 @@ via gate `--execute` on fresh `eval190capN`. Never manual-acquire
 pre-floor (gate clamps `--end` to `acquisition_not_before`); never
 tune frozen config/thresholds; never idle-wait in-session for Dec-18.
 
-TL;DR (binding): committed baseline HEAD `7db8c809` == origin/main clean,
+TL;DR (binding): committed baseline HEAD `6a6a1313` == origin/main clean,
 watcher190 alive `code_stale:false` scheduled to `2026-12-18T17:59:19Z`,
 gate190 `WAIT_CAPTURE` rc10 ok, gate189 `SEALED` rc0, proofs not stale,
 overall_ok:true; no blocked or inefficient session path remains — the
