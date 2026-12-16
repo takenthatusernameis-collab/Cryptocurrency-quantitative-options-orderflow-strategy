@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T06:43:08Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T06:55:31Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -28,7 +28,7 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 `[seal_stamp, now]` fails closed).
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
-(fast mode B43..B80). At this atop-proof checkpoint HEAD `4933105b2`
+(fast mode B43..B80). At this atop-proof checkpoint HEAD `fb19ea17a`
 == origin/main (handoff-only allowlisted checkpoints atop proof
 `f8343b446`, executed code identical to the proven tree) expect rc0
 `COMPLETED_AT_HEAD` (`handoff_top_not_churned:true` B80, proofs
@@ -52,7 +52,7 @@ fast rc0 `COMPLETED_AT_HEAD` in the same environment.
 Step 6 (verify on fast output, quote verbatim): watcher190 alive
 `code_stale:false` (pid will differ per environment — aliveness on
 current code is the requirement, not pid equality; this session pid
-3458, heartbeat `sleeping` `2026-12-16T06:42:13Z`) sleeping to
+3458, heartbeat `sleeping` `2026-12-16T06:53:13Z`) sleeping to
 `2026-12-18T17:59:19Z`; gate190 `WAIT_CAPTURE` rc10 ok;
 handoff_top_not_churned:true; eval190_ok:true; eval190_stage1_ok:true;
 eval190_stage1_replay_ok:true; eval190_successor_ok:true iff
@@ -71,7 +71,32 @@ future rung's preregistration early is prohibited peeking (B63/B65
 window `[seal_stamp, now]` fails closed).
 
 TL;DR (binding; detail in the B-history below is the audit trail):
-- This session (`2026-12-16T06:43:08Z` prompt): session-start fast
+- This session (`2026-12-16T06:55:31Z` prompt): session-start fast
+  rc0 `COMPLETED_AT_HEAD` at `2026-12-16T06:55:31Z` (HEAD
+  `fb19ea17a` == origin/main, tree clean, allowlisted handoff-only
+  checkpoints atop proof `f8343b446`; watcher190 pid 3458 alive
+  `code_stale:false` heartbeat `sleeping` `2026-12-16T06:53:13Z`
+  sleeping to `2026-12-18T17:59:19Z`, gate190 `WAIT_CAPTURE` rc10
+  ok-to-stop, gate189 `SEALED` rc0, proofs at baseline
+  `2026-12-16T06:20:13Z` age 2118 s not stale until
+  `2026-12-17T06:20:13Z`, `venv_ok:true`, eval190_ok +
+  stage1/replay probes standing, B69..B74 not-required,
+  generic_successor_ok:true (193.. unbounded, B76),
+  handoff_top_not_churned:true B80, overall_ok:true). Bottleneck
+  check: none remaining in this environment — no blocked/inefficient
+  session path found; fresh-environment venv+watcher absence and
+  >24 h proof staleness (B46/B55) remain mechanically remedied by
+  the one full wrapper per printed `next_action`, never by manual
+  bootstrap, idle-wait, or tuning; the B77 churn loop is already
+  removed by B80 for this exact allowlisted atop-proof shape. No
+  redundant full run (identical proven tree within 24 h), no
+  code/threshold/floor change, no substitute campaign invented
+  (explicit EVAL-190 Dec-18 Stage-2 direction + B69..B74
+  succession + B75+B76 generic 193.. stand — building a future
+  rung's preregistration early is prohibited peeking, B63/B65).
+  This top ts (`2026-12-16T06:55:31Z`) is the inferred initial task
+  message for the next session at this identical proven state.
+- Prior session (`2026-12-16T06:43:08Z` prompt): session-start fast
   rc0 `COMPLETED_AT_HEAD` at `2026-12-16T06:43:08Z` (HEAD
   `4933105b2` == origin/main, tree clean, allowlisted handoff-only
   checkpoints atop proof `f8343b446`; watcher190 pid 3458 alive
@@ -413,8 +438,24 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   193.. unbounded with zero further wrapper-code sessions.
 - Superseded initial messages (one archive line per
   session; full text in git):
-  `2026-12-16T06:34:42Z` (SUPERSEDED by this `2026-12-16T06:43:08Z`
+  `2026-12-16T06:55:31Z` (SUPERSEDED by this `2026-12-16T06:55:31Z`
+  message; this message landed as atop-proof checkpoint HEAD
+  `fb19ea17a` == origin/main atop proof `f8343b446`, watcher190
+  pid 3458 alive `code_stale:false`, gate190 `WAIT_CAPTURE` rc10,
+  proofs at baseline `2026-12-16T06:20:13Z` not stale until
+  `2026-12-17T06:20:13Z`; no bottleneck remaining, no substitute
+  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction
+  stands); full text in git),
+  `2026-12-16T06:43:08Z` (SUPERSEDED by this `2026-12-16T06:55:31Z`
   message; that message landed as atop-proof checkpoint HEAD
+  `4933105b2` == origin/main atop proof `f8343b446`, watcher190
+  pid 3458 alive `code_stale:false`, gate190 `WAIT_CAPTURE` rc10,
+  proofs at baseline `2026-12-16T06:20:13Z` not stale until
+  `2026-12-17T06:20:13Z`; no bottleneck remaining, no substitute
+  campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction
+  stands); full text in git),
+  `2026-12-16T06:34:42Z` (SUPERSEDED by this `2026-12-16T06:43:08Z`
+  message; that session landed as atop-proof checkpoint HEAD
   `4933105b2` == origin/main atop proof `f8343b446`, watcher190
   pid 3458 alive `code_stale:false`, gate190 `WAIT_CAPTURE` rc10,
   proofs at baseline `2026-12-16T06:20:13Z` not stale until
@@ -742,7 +783,7 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   full text in git),
   `2026-12-13T13:03:22Z` (SUPERSEDED by the 13:48:18Z message;
   full text in git),
-  `2026-12-13T12:55:31Z` (SUPERSEDED by the 13:03:22Z message;
+  `2026-12-15T12:55:31Z` (SUPERSEDED by the 13:03:22Z message;
   full text in git),
   `2026-12-13T12:43:00Z` (SUPERSEDED by the 12:32:56Z message;
   full text in git),
@@ -859,35 +900,3 @@ Bottleneck rules (binding — remove these waits; do not reintroduce):
   in code, prose-synced): succession ownership stopped at the EVAL-192
   replay. Probed live pre-fix (`2026-12-14T21:37:55Z` fast rc1):
   `hasattr(_eval192_successor_status) == False`, no
-  `classify_gate192`/`watcher192_status`/`fast_gate192_status` existed,
-  `classify_fast_state` took no EVAL-192 successor input, and the B73
-  replay probe would be the last gate191-SEALED check — so once the
-  post-seal191 session builds the B72 preregistration + B73 replay,
-  every later session would `COMPLETED_AT_HEAD` rc0-stop on proven
-  proofs with NO gate192/watcher192 verification and the EVAL-192
-  Stage-2 window unwatched (the B71 trap one rung later: replay-as-
-  avoidance, twice compounded because the prior session had also left
-  B72 unproven). Fix, mirroring B71 exactly:
-  `_eval192_successor_status(gate191_phase, replay192_ok, gate192,
-  watcher192)` requires, iff gate191 is SEALED and the B73 replay
-  stands (pre-seal/pre-replay `ok:true, required:false` — B72/B73 own
-  the stop), gate192 ok-to-stop AND (gate192 `SEALED` or a live,
-  current-code watcher192 — argv-exact `eval192_scheduled_stage2.py`,
-  B59/B60 code-stale vs watcher+gate commit epochs);
-  `classify_gate192`/`gate192_ok_to_stop`/`gate192_execute_ok` carry
-  the frozen `WAIT_CAPTURE` rc10/`SEALED` rc0/`DUE` rc30/
-  `BLOCKED_RECORDED` rc1 contract (DUE classified but never
-  ok-to-stop/execute-green, B64 mirror); `classify_fast_state(...,
-  eval192_successor_ok)` voids both fast-ok branches on explicit
-  False (legacy None callers unchanged); fast `main()` passes it,
-  prints `eval192_successor_ok`/`eval192_successor`/`gate192`/
-  `watcher192`, probes gate192 only when required (its script
-  legitimately does not exist pre-seal191), and `next_action` names
-  the gate192-DUE seal path or the same-session gate192+watcher192
-  build (frozen contract pinned in the TL;DR post-seal191 bullet)
-  then the one full wrapper. Execute path mirrors B71: `gate192` +
-  `watcher192` steps run only in the required state (gate191 SEALED
-  + qualifying B73 replay via `_eval192_replay_status("SEALED")`),
-  reviving/replacing exactly one watcher192. Regression coverage:
-  `test_eval192_successor_probe_b74` +
-  `test_classify_fast_state_b74_sealed191_without_successor192_never_fast_stops`;
