@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:09:10Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:17:55Z
 
 Charter (repo-name priority): cryptocurrency quantitative options
 surface + options order-flow -> tradeable, net-of-cost alpha on REAL
@@ -29,7 +29,7 @@ rung's preregistration early is prohibited peeking, B63/B65 window
 
 First action, seconds only: `python3 scripts/session_heavy_work.py`
 (fast mode B43..B80). At this proof-recording HEAD `d21988ceb4c6431e7939833f03b0f633b3f2caf3`
-(session-start HEAD == `c0660acc5d5e6a9d0bfa30b2958f45446cd88ad0` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
+(session-start HEAD == `96c6ffdf930d976d0e572636e31ff9ec30e3e0f1` == origin/main, B45 allowlisted handoff-only checkpoint atop proof, tree clean, proof-recording commit
 with driver/audit/preflight timestamps + baseline-only
 `scripts/session_heavy_work.py` diff + this handoff) expect rc0
 `COMPLETED_AT_HEAD`
@@ -99,9 +99,9 @@ TL;DR (binding; detail in the B-history below is the audit trail):
   campaign invented (explicit EVAL-190 Dec-18 Stage-2 direction +
   B69..B74 succession + B75+B76 generic 193.. stand — building a
   future rung's preregistration early is prohibited peeking,
-  B63/B65). This top ts (`2026-12-16T10:09:10Z`) is the inferred
-  initial task message for the next session at this identical proven
-  state, superseding the `2026-12-16T10:04:13Z` message below.
+   B63/B65). This top ts (`2026-12-16T10:17:55Z`) is the inferred
+   initial task message for the next session at this identical proven
+   state, superseding the `2026-12-16T10:09:10Z` message below.
 
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-16T10:04:13Z
 
