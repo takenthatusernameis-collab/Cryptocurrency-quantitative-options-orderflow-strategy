@@ -1,6 +1,6 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-17T17:24:34Z (refreshed; supersedes the 17:23:19Z message; inferred from the repository name per operator instruction 2026-12-17T16:02Z)
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-17T17:42:09Z (refreshed; supersedes the 17:24:34Z message; inferred from the repository name per operator instruction 2026-12-17T16:02Z)
 
 Charter inferred from the repository name `Cryptocurrency-quantitative-options-orderflow-strategy`: cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data. Paper-only. Never synthetic. Never weaken the EVAL-64 floor. Never re-run, re-litigate, or re-seal sealed forms (EVAL-02..189); no `src/` edits.
 
