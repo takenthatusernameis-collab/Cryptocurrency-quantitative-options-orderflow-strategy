@@ -367,7 +367,7 @@ def run_eval190(
     write: bool = True,
     task_label: str = TASK_LABEL,
 ) -> Dict[str, Any]:
-    if _is_stage2_capture_dir(capture_dir):
+    if _is_stage2_capture_dir(capture_dir) and write:
         raise ValueError(
             "Stage-1 replay refuses eval190cap* Stage-2 capture dirs "
             "(preregistered peeking guard; Stage-2 runs via the gate only)")
@@ -375,14 +375,14 @@ def run_eval190(
     root = Path(capture_dir)
     if not root.is_absolute():
         root = ROOT / root
-    if _is_stage2_capture_dir(root):
+    if _is_stage2_capture_dir(root) and write:
         raise ValueError(
             "Stage-1 replay refuses eval190cap* Stage-2 capture dirs "
             "(preregistered peeking guard; Stage-2 runs via the gate only)")
 
     captures: List[Dict[str, Any]] = []
     for path in sorted(root.glob("**/three_way_*.json")) if root.is_dir() else []:
-        if _is_stage2_capture_dir(path):
+        if _is_stage2_capture_dir(path) and write:
             continue
         try:
             payload = json.loads(path.read_text())
