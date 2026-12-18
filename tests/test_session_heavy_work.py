@@ -1531,7 +1531,12 @@ def test_classify_gate190_rc_mapping():
     assert heavy.classify_gate190(10, sealed) is False
 
 
-def test_fast_gate190_status_parses_subprocess():
+def test_fast_gate190_status_parses_subprocess(monkeypatch):
+    # B81: keep this parser test hermetic from the live watcher log; the
+    # active-capture wiring has its own test below.
+    monkeypatch.setattr(heavy, "_gate190_capture_arg",
+                        lambda poll_seconds=0: [])
+
     class Proc:
         def __init__(self, rc, out):
             self.returncode = rc
@@ -1554,6 +1559,43 @@ def test_fast_gate190_status_parses_subprocess():
 
     broken = heavy.fast_gate190_status(runner=boom_runner)
     assert broken["ok_to_stop"] is False and broken["phase"] is None
+
+
+def test_gate190_inflight_capture_from_events():
+    in_flight = {"event": "acquire_start", "attempt": 4,
+                 "capture_dir": "/tmp/eval190cap4"}
+    assert heavy._gate190_inflight_capture_from_events(
+        [in_flight]) == "/tmp/eval190cap4"
+    acquired = [in_flight, {"event": "acquire_done", "attempt": 4, "rc": 0}]
+    assert heavy._gate190_inflight_capture_from_events(acquired) is None
+    gating = acquired + [{"event": "gate_execute_start", "attempt": 4,
+                         "capture_dir": "/tmp/eval190cap4"}]
+    assert heavy._gate190_inflight_capture_from_events(gating) is None
+    next_cap = gating + [{"event": "acquire_start", "attempt": 5,
+                         "capture_dir": "/tmp/eval190cap5"}]
+    assert heavy._gate190_inflight_capture_from_events(
+        next_cap) == "/tmp/eval190cap5"
+    assert heavy._gate190_inflight_capture_from_events([]) is None
+
+
+def test_fast_gate190_status_passes_active_capture(monkeypatch):
+    seen = {}
+
+    class Proc:
+        returncode = 10
+        stdout = json.dumps({"phase": "WAIT_CAPTURE"})
+
+    def runner(cmd, **kw):
+        seen["cmd"] = cmd
+        return Proc()
+
+    monkeypatch.setattr(
+        heavy, "_gate190_capture_arg",
+        lambda poll_seconds=0: ["--capture-dir", "data/raw/eval190cap5"])
+    status = heavy.fast_gate190_status(runner=runner)
+    assert status["phase"] == "WAIT_CAPTURE" and status["ok_to_stop"] is True
+    assert (seen["cmd"][seen["cmd"].index("--capture-dir") + 1]
+            == "data/raw/eval190cap5")
 
 
 def test_classify_fast_state_b68_successor_never_fast_stops(

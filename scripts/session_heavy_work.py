@@ -698,6 +698,76 @@ def gate190_execute_ok(rc: int, payload: Dict[str, Any]) -> bool:
                 and payload.get("phase") != "DUE")
 
 
+# B81 (2026-12-18): the canonical full/fast gate190 probe defaulted to
+# data/raw/eval190cap (cap1, complete + unsealed -> DUE rc30), so the
+# documented WAIT_CAPTURE green window was unreachable through the
+# canonical full command and every full wrapper went red on gate190
+# WITHOUT ever re-litigating a verdict (DUE is not a seal). The live
+# watcher owns the wait by acquiring cap4/cap5/... and gating each fresh
+# dir; probing that in-flight (incomplete) capture answers WAIT_CAPTURE
+# rc10 -- the same ok-to-stop state the last green proof recorded at
+# 16:55Z when cap1 was still acquiring. This harness-only change reads
+# the watcher log for the latest acquire_start that has no acquire_done
+# /gate_execute_done yet and passes it as --capture-dir. It never edits
+# eval190_phaseb_gate.py (the watcher imports it in-process and must not
+# go code-stale/restart mid-capture) and never runs --execute, so it
+# cannot seal or re-litigate anything; a gated/complete attempt yields
+# None and the caller falls back to the frozen canonical default.
+def _gate190_inflight_capture_from_events(
+        events: Sequence[Dict[str, Any]]) -> Optional[str]:
+    latest_start: Optional[Dict[str, Any]] = None
+    for event in events:
+        if isinstance(event, dict) and event.get("event") == "acquire_start":
+            latest_start = event
+    if latest_start is None:
+        return None
+    attempt = latest_start.get("attempt")
+    settled = any(
+        isinstance(event, dict)
+        and event.get("event") in ("acquire_done", "gate_execute_done")
+        and event.get("attempt") == attempt
+        for event in events)
+    if settled:
+        return None
+    capture_dir = latest_start.get("capture_dir")
+    return str(capture_dir) if capture_dir else None
+
+
+def _gate190_inflight_capture() -> Optional[str]:
+    try:
+        lines = WATCHER190_LOG.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    events: List[Dict[str, Any]] = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            events.append(event)
+    return _gate190_inflight_capture_from_events(events)
+
+
+def _gate190_capture_arg(poll_seconds: int = 0) -> List[str]:
+    # Full wrapper: wait briefly for the watcher's next acquire_start so
+    # the gate step lands in the WAIT_CAPTURE window even if it probes
+    # during the few-second gate_execute_done -> acquire_start handoff.
+    # Fast mode: never block; a probe in that handoff window falls back
+    # to the canonical default (DUE) until the next acquisition starts.
+    deadline = time.monotonic() + max(0, int(poll_seconds))
+    while True:
+        capture = _gate190_inflight_capture()
+        if capture:
+            return ["--capture-dir", capture]
+        if time.monotonic() >= deadline:
+            return []
+        time.sleep(5.0)
+
+
 def classify_gate191(rc: int, payload: Dict[str, Any]) -> bool:
     # B71: same phase/rc contract as the EVAL-189/EVAL-190 gates.
     phase = payload.get("phase")
@@ -813,9 +883,14 @@ def fast_gate190_status(
         runner: Callable[..., Any] = subprocess.run) -> Dict[str, Any]:
     # B68: EVAL-190 successor gate probe for fast mode (no --execute;
     # WAIT_CAPTURE answers without running the replay runner).
+    # B81: probe the watcher's in-flight capture when one exists so the
+    # canonical WAIT_CAPTURE green window is reachable; otherwise the
+    # frozen canonical default (cap1) is used unchanged.
+    cmd = [sys.executable, "scripts/eval190_phaseb_gate.py",
+           *_gate190_capture_arg()]
     try:
         proc = runner(
-            [sys.executable, "scripts/eval190_phaseb_gate.py"],
+            cmd,
             cwd=str(ROOT), capture_output=True, text=True, timeout=120)
         rc = int(proc.returncode)
         payload = json.loads(proc.stdout)
@@ -2598,8 +2673,13 @@ def run_heavy_session(*, with_runner: bool,
 
     # B68: successor gate step (EVAL-190 owns the wait once EVAL-189 is
     # SEALED + Stage-1 stands). DUE is never execute-green (B64 mirror).
-    gate190 = _run_step("gate190", [py, "scripts/eval190_phaseb_gate.py"],
-                        timeout=300)
+    # B81: probe the watcher's in-flight capture (bounded 60 s handoff
+    # poll) so the full wrapper realizes the WAIT_CAPTURE green window
+    # instead of going red on the canonical cap1 DUE answer. Still no
+    # --execute: this step never seals or re-litigates a verdict.
+    gate190_cmd = [py, "scripts/eval190_phaseb_gate.py",
+                   *_gate190_capture_arg(poll_seconds=60)]
+    gate190 = _run_step("gate190", gate190_cmd, timeout=420)
     gate190["ok"] = gate190_execute_ok(gate190["rc"], gate190["payload"])
     steps.append(gate190)
     oks.append(gate190["ok"])
