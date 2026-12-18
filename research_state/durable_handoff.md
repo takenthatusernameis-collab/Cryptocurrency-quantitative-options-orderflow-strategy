@@ -1,15 +1,15 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T19:51:44Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T19:52:38Z
 
-This 19:51:44Z block is the binding initial task message; all prior blocks (incl. 19:49:00Z) are superseded by this block.
+This 19:52:38Z block is the binding initial task message; all prior blocks (incl. 19:51:44Z / 19:49:00Z) are superseded by this block.
 
 Repo-name priority (inferred from `Cryptocurrency-quantitative-options-orderflow-strategy`): (1) cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data; (2) strict forward/disjoint evidence and paper-only execution; (3) never weaken the EVAL-64 floor; (4) never re-run, re-litigate, or re-seal sealed forms EVAL-02..189; no `src/` edits; no synthetic data; never tune frozen config/thresholds.
 
-BOTTLENECK (this session): gate190 is sealed non-terminal BLOCKED at 19:48:32Z on `data/raw/eval190cap` (fill starvation: 4 BTC + 7 ETH treatment fills vs 30/min required → power_ok:false → no statistical power). BLOCKED is append-only and non-terminal. The unblocking path is a fresh strictly-forward floor-compliant capture: watcher190 (PID 3490, alive on current code, heartbeat fresh) launched acquisition attempt 2 into `data/raw/eval190cap2` at 19:03:58Z (`--end 2026-12-18T19:03:58Z`, `--max-per-expiry 60`, `--seal`). BTC three_way_BTC_20261218T190359Z.json complete at 19:38; ETH still downloading (only BTC present as of 19:51). DO NOT interrupt or re-acquire; wait for eval190cap2 acquisition to finish (ETH completion), then re-execute gate190 --execute on `data/raw/eval190cap2`. Expect BLOCKED again (structural fill starvation); keep re-executing on fresh forward captures until a terminal SEALED GO/NO-GO (PASS) lands. Never manual-acquire pre-floor; never tune frozen config/thresholds.
+BOTTLENECK (this session): gate190 is sealed non-terminal BLOCKED at 19:48:32Z on `data/raw/eval190cap` (fill starvation: 4 BTC + 7 ETH treatment fills vs 30/min required → power_ok:false → no statistical power). BLOCKED is append-only and non-terminal. The unblocking path is a fresh strictly-forward floor-compliant capture: watcher190 (PID 3490, alive on current code, heartbeat fresh at 19:52:34Z) launched acquisition attempt 2 into `data/raw/eval190cap2` at 19:03:58Z (`--end 2026-12-18T19:03:58Z`, `--max-per-expiry 60`, `--seal`). BTC three_way_BTC_20261218T190359Z.json complete at 19:38; ETH still downloading (only BTC present as of 19:52). DO NOT interrupt or re-acquire; wait for eval190cap2 acquisition to finish (ETH completion), then re-execute gate190 --execute on `data/raw/eval190cap2`. Expect BLOCKED again (structural fill starvation); keep re-executing on fresh forward captures until a terminal SEALED GO/NO-GO (PASS) lands. Never manual-acquire pre-floor; never tune frozen config/thresholds.
 
-CURRENT STATE (19:51Z):
-- HEAD bfc67aff9f1e0e25655fbca7fc2b749e9f076b30 == origin/main, tree clean, up to date with origin/main.
+CURRENT STATE (19:52Z):
+- HEAD 90c977a5c == origin/main, tree clean, up to date with origin/main (diff vs proven bfc67aff9 = `research_state/durable_handoff.md` prose only — B45 allowlisted handoff refresh checkpoint).
 - .venv-deps present/populated (B55 ok). Proofs: EVAL-190 Stage-0 sealed cost audit PASS + Stage-1 prereg (20261214T175919Z) + replay (20261214T184421Z) standing. EVAL-187 PASS on disk.
 - watcher190 PID 3490 alive on current code (scripts/eval190_scheduled_stage2.py, started 16:42, heartbeat fresh, code_stale:false).
 - gate189 SEALED rc0 ok_to_stop:true. gate190 NOT terminal (sealed BLOCKED non-terminal at 19:48:32Z; detect_seal sealed:false).
