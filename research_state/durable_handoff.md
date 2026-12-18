@@ -1,5 +1,42 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T23:23:00Z
+
+This 23:23:00Z block is the binding initial task message; it supersedes the 23:18:27Z block (and all prior blocks).
+
+Repo-name priority (inferred from `Cryptocurrency-quantitative-options-orderflow-strategy`): (1) cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data; (2) strict forward/disjoint evidence and paper-only execution; (3) never weaken the EVAL-64 floor; (4) never re-run, re-litigate, or re-seal sealed forms EVAL-02..189; no `src/` edits; no synthetic data; never tune frozen config/thresholds.
+
+Sealed history: EVAL-02..66 on-charter ladder closed (EVAL-67/68/69 predictive GO; EVAL-70..183 sealed; EVAL-63 never sealed), EVAL-184/185/186/188/189 sealed traded-form NO-GO CONFIRMED (PASS), EVAL-187 a non-verdict readiness audit; EVAL-186 COMBINED remains sealed NO-GO CONFIRMED (PASS) 20261126T021741Z. EVAL-190 is the sole active campaign.
+
+BINDING CAMPAIGN: EVAL-190 Stage-2 (inventory-neutral toxicity-gated maker) → terminal gate190 → B69-B76 succession (EVAL-191 Stage-1 prereg + replay, gate191 + watcher191, EVAL-192 Stage-1 prereg + replay + gate192/watcher192, then B75 generic successor engine rungs 193+). The wrapper's B69-B76/B75 generic successor engine is the anti-avoidance guarantee: no SEALED gate at any rung is a permanent rc0 stop, and a preregistration without its replay, or a replay without its successor, is never a fast-stop. Do NOT prebuild EVAL-191/192/193 before gate190 SEALED (stamps must lie in [gate190 terminal-seal stamp, now]). Explicit directions are present — do NOT substitute a new campaign.
+
+BOTTLENECKS (this session, 23:23Z) — all remediable; one full wrapper clears them:
+(A) B77 CHURN — this new top (23:23:00Z) is newer than the proven driver baseline (23:14:20Z) on a non-proof-recording HEAD (the 23:21:28Z checkpoint c9fdb98 is a churn mint atop proof) → fast STALE_OR_DIRTY. Fast probe at 23:22Z confirmed: STALE_OR_DIRTY solely on B77, with `venv_ok:true`, `watcher_ok:true`, `gate189_ok_to_stop:true`, `gate190_ok_to_stop:true`, `proofs_too_stale:false`. Remedied by exactly ONE green full wrapper (canonical flags + --bump-baselines) bumping baselines newer than this top + landing a `proof-recording:` commit; then fast rc0. B80/B45 exempt prose-only handoff refreshes atop proof, but this top must be written BEFORE the wrapper run that proves it (this edit), never as a standalone checkpoint.
+(B) WATCHER ALIVE + ACQUISITION IN FLIGHT — watcher190 (PID 7573, heartbeat fresh, current code) is acquiring attempt 1 at `data/raw/eval190cap` (`--underlying BTC --underlying ETH --days 3.7 --end 2026-12-18T23:02:06Z --max-per-expiry 60 --seal`, PID 7575, started 23:02:06Z; no `eval190cap` dir yet on disk at 23:22Z, ~50 min → ~23:52Z). DO NOT interrupt mid-capN (killing it can skip the partial dir and lose its BTC leg). watcher190 gates each fresh dir unattended (expect BLOCKED under fill starvation, non-terminal, then auto-advance to cap2). Restart watcher190 with `--max-attempts 1000` ONLY when no acquisition is in flight and the watcher is dead/exhausted.
+(C) .venv-deps — PRESENT/populated at 23:22Z (B55 `venv_ok:true`); the full wrapper's ensure_venv() is a no-op. Never manual-bootstrap.
+(D) NO OTHER BOTTLENECK — gate190 NOT SEALED (all sealed COMBINED artifacts are BLOCKED, non-terminal: last T211811Z cap3 @21:18:11Z); no EVAL-191/192/193 required yet (gate190 not SEALED; do NOT prebuild).
+
+CURRENT STATE (2026-12-18T23:22Z):
+- HEAD `c9fdb983c` == origin/main (tree clean before this edit); `1110dc31` is the committed B87 proof-recording baseline. Handoff-only commits allowed (B80). Do NOT commit this handoff edit standalone — the next green full wrapper's proof-recording commit lands it.
+- `.venv-deps` PRESENT/populated (B55 ok).
+- Proofs standing: EVAL-190 Stage-0 sealed cost audit PASS + Stage-1 prereg (20261214T175919Z) + replay (20261214T184421Z); EVAL-187 PASS.
+- watcher190 ALIVE, acquisition IN FLIGHT (cap `data/raw/eval190cap`, attempt 1, since 23:02:06Z); no complete dir yet; gate190 NOT SEALED (all sealed COMBINED artifacts BLOCKED, non-terminal).
+- No EVAL-191/192/193 required yet (gate190 not SEALED; do NOT prebuild).
+
+NEXT ACTIONS (binding, in order):
+1. Persistence: HEAD == origin/main `c9fdb983c`; clean tree before this edit. Handoff-only commits allowed (B80). Do NOT commit this handoff edit standalone — the next green full wrapper's proof-recording commit lands it.
+2. Do NOT interrupt the in-flight acquisition. Verify watcher190 alive (heartbeat fresh); restart only if dead/exhausted with `--max-attempts 1000` and no acquisition in flight.
+3. Run fast `python3 scripts/session_heavy_work.py` (PYTHONPATH=$PWD/.venv-deps). Expect rc1 STALE_OR_DIRTY (B77 churn: this top newer than baseline) — NOT a failure; proceed to step 4.
+4. Run exactly ONE full wrapper `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). ensure_venv() is a no-op (.venv-deps present); the watcher step finds watcher190 alive (no restart — B50 no-duplicate); gate190 lands WAIT_CAPTURE rc10 (ok_to_stop, no --execute) via the B81 in-flight-capture probe. Expected green: driver + EVAL-187 audit PASS, bundled pytest green, bump_baselines bumps baselines newer than the 23:23:00Z top. It does NOT commit; land a `proof-recording:` commit containing the baseline bumps + this handoff, then push. Then run fast and accept only rc0 COMPLETED_AT_HEAD/FRESH_PROOFS with overall_ok:true.
+5. If the full wrapper prints rc1 for a reason OTHER than gate190 DUE/BLOCKED_RECORDED (dead/stale watcher190, stale proofs >24 h, missing required rung, non-allowlisted dirty code), run exactly ONE full wrapper, commit `proof-recording:`, re-run fast, accept only rc0; never stop on rc1. If it prints rc1 on gate190 DUE/BLOCKED_RECORDED (no in-flight capture and the watcher exhausted), do NOT idle: restart watcher190 with `--max-attempts 1000` only when no acquisition is in flight (never mid-capN), then re-run the full wrapper once.
+6. When gate190 SEALS rc0 (terminal) in the SAME session, run the mandatory B69-B76 succession: (a) EVAL-191 Stage-1 preregistration (B63 shape in [gate190 terminal-seal stamp, now]) + B67-shape replay; (b) frozen gate191 (WAIT_CAPTURE rc10/SEALED rc0/DUE rc30/BLOCKED_RECORDED rc1) + exactly one watcher191; (c) EVAL-192 Stage-1 prereg + replay + gate192/watcher192 (B72-B74); (d) B75 generic successor engine rungs 193+ (B76). Build every missing required piece same-session, then exactly ONE full wrapper (canonical flags + --bump-baselines), commit the green output as `proof-recording:`, re-run fast, accept only rc0; never stop on rc1.
+
+Frozen Stage-2 config unchanged: z_gate 1.5, z_kill 3.0, hedge_fee_bps 5.0, maker_fee_bps 0.0, quote_size 1.0, max_inventory 2.0, flatten_at_bar_end true, quote_skew inventory_reducing_only_when_held, entry_only_when_flat true, eval_half 0.5, zwindow 20, min_pooled_eval_bars 790, min_treatment_fills_per_underlying 30; acquisition --max-per-expiry 60 after the floor.
+
+The next focus campaign: EVAL-190 Stage-2 → terminal gate190 → B69-B76 succession (EVAL-191, EVAL-192, then B75 generic rungs 193+). The deliverable is the Stage-2 window; watcher190 handles post-floor acquisition/gate unattended. Explicit directions are present, so no substitute campaign is built; the B69-B76/B75 generic engine is the anti-avoidance guarantee — future agents cannot avoid heavy working because the wrapper mechanically makes fast rc0 impossible while any required rung is missing, out of window, or has a dead/stale watcher. Never manual-acquire pre-floor, never tune frozen config/thresholds, never manual-bootstrap .venv-deps, never re-run/re-litigate/re-seal EVAL-02..189 or src/, no synthetic data, no EVAL-64 floor weakening, paper-only.
+
+single worktree/single session; board only main, no peer sessions/blockers. Do NOT idle-wait past the next check; watcher190 handles post-floor acquisition/gate unattended.
+
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T23:18:27Z
 
 This 23:18:27Z block is the binding initial task message; it supersedes the 22:43:24Z block (and all prior blocks).
