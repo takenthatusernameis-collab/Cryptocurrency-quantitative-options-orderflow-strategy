@@ -28,3 +28,7 @@ NEXT ACTIONS (binding, in order):
 The next focus campaign: EVAL-190 Stage-2 (inventory-neutral toxicity-gated maker) → terminal gate190 → B69-B76 succession (EVAL-191, EVAL-192, then B75 generic rungs 193+). The deliverable is the Stage-2 window; watcher190 handles post-floor acquisition/gate unattended.
 
 single worktree/single session; board only main, no peer sessions/blockers. Do NOT idle-wait past the next check; watcher190 handles post-floor acquisition/gate unattended.
+## OPERATIONAL NOTES (append-only; do not change the 21:06:03Z binding top)
+
+- watcher190 (`scripts/eval190_scheduled_stage2.py`) was started with the default `MAX_ATTEMPTS_DEFAULT = 6` (no `--max-attempts` in its cmdline). After cap6 is gated (expected BLOCKED under fill starvation) it logs `attempts_exhausted` and exits 1. If it dies/exhausts, restart it with a high cap (e.g. `--max-attempts 1000`) only when no acquisition is in flight; restarting mid-capN can skip the partial capN dir and lose its BTC leg. Never manual-acquire pre-floor.
+- The canonical full/fast gate190 probe defaults to `data/raw/eval190cap` (cap1, complete + unsealed → DUE rc30); the documented WAIT_CAPTURE green window is therefore unreachable through the canonical full command until EVAL-190 SEALED (see bottleneck B above). Do not run a red full wrapper; a harness B-rung targeting the active/incomplete capture is the safe remediation.
