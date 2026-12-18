@@ -1,8 +1,8 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T20:56:52Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-18T20:58:32Z
 
-This 20:56:52Z block is the binding initial task message; all prior blocks (incl. 20:53:00Z / 20:51:20Z / 20:45:00Z / 20:17:09Z / 20:15:23Z / 20:11:46Z / 20:07:08Z / 20:02:50Z / 20:00:45Z / 19:58:48Z / 19:54:28Z / 19:52:38Z / 19:51:44Z / 19:49:00Z) are superseded by this block.
+This 20:58:32Z block is the binding initial task message; all prior blocks (incl. 20:56:52Z / 20:53:00Z / 20:51:20Z / 20:45:00Z / 20:17:09Z / 20:15:23Z / 20:11:46Z / 20:07:08Z / 20:02:50Z / 20:00:45Z / 19:58:48Z / 19:54:28Z / 19:52:38Z / 19:51:44Z / 19:49:00Z) are superseded by this block.
 
 Repo-name priority (inferred from `Cryptocurrency-quantitative-options-orderflow-strategy`): (1) cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data; (2) strict forward/disjoint evidence and paper-only execution; (3) never weaken the EVAL-64 floor; (4) never re-run, re-litigate, or re-seal sealed forms EVAL-02..189; no `src/` edits; no synthetic data; never tune frozen config/thresholds.
 
@@ -12,14 +12,14 @@ BOTTLENECKS (this session):
 (B) EFFICIENCY NOTE (not a campaign blocker — fast-wrapper semantics): while gate190 is `DUE` (rc30) or `BLOCKED_RECORDED` (rc1) — the steady non-terminal state during active acquisition — the fast wrapper returns STALE_OR_DIRTY and the full wrapper CANNOT go green, because the execute path requires gate190 `WAIT_CAPTURE` (rc10) or `SEALED` (rc0) and never treats `DUE` as execute-green (B64/B68). DO NOT blindly run a full wrapper while gate190 is DUE/BLOCKED_RECORDED — it cannot be green and wastes ~30 min without bumping the baseline. Run the full wrapper once (canonical flags + `--bump-baselines`) ONLY when gate190 transitions to WAIT_CAPTURE or SEALED; that bumps the driver/audit baselines and lands the resolving `proof-recording:` commit, clearing the churn. This handoff refresh is an allowlisted handoff-only checkpoint whose newer top is expected to churn fast until that green full wrapper lands — expected, not a failure; the next session must not read that churn as a reason to run a red full wrapper now.
 
 CURRENT STATE (2026-12-18T20:56:52Z):
-- HEAD == origin/main `8a2ee37d0b89cb7c07a722e1a362482131600529` (persistence OK, tree clean). This handoff refresh must be committed and pushed so HEAD == origin/main again after the edit.
+- HEAD == origin/main `e1be907bf39a46cdb8064a7083907ac45e8e588f` (persistence OK, tree clean; handoff refresh already pushed). No persistence bottleneck.
 - `.venv-deps` present/populated (B55 ok). Proofs: EVAL-190 Stage-0 sealed cost audit PASS + Stage-1 prereg (20261214T175919Z) + replay (20261214T184421Z) standing. EVAL-187 PASS on disk.
-- watcher190 PID 3490 alive on current code, heartbeat fresh; acquiring eval190cap3 (PID 58858, BTC written, ETH pending).
+- watcher190 PID 3490 alive on current code, heartbeat fresh; acquiring eval190cap3 (PID 58858, BTC written @20:45, ETH pending).
 - gate190 `DUE`/`BLOCKED_RECORDED` non-terminal (runner-green non-terminal capture present); last BLOCKED_RECORDED eval190cap2 @20:11:01Z; detect_seal sealed:false.
 - No EVAL-191/192/193 required yet (gate190 not terminal; do NOT prebuild — stamps must lie in [gate190 terminal-seal stamp, now]).
 
 NEXT ACTIONS (binding, in order):
-1. Persistence: commit+push this handoff refresh so HEAD == origin/main. Remote SHA must match local HEAD.
+1. Persistence: RESOLVED — HEAD == origin/main == `e1be907bf39a46cdb8064a7083907ac45e8e588f`. No commit/push needed this session unless this handoff is re-edited.
 2. Wait for eval190cap3 acquisition (PID 58858) to complete (ETH pending); watcher190 re-executes `python3 scripts/eval190_phaseb_gate.py --execute --capture-dir data/raw/eval190cap3` unattended on completion (expect BLOCKED again under fill starvation; keep re-executing on fresh forward captures `eval190cap4`… until terminal SEALED GO/NO-GO). Restart watcher190 only if dead/stale; never manual-acquire pre-floor; never tune frozen config/thresholds.
 3. Run fast `python3 scripts/session_heavy_work.py` (PYTHONPATH=$PWD/.venv-deps). rc0 COMPLETED_AT_HEAD overall_ok:true = proven green, stop. rc1 STALE_OR_DIRTY while gate190 DUE/BLOCKED_RECORDED is EXPECTED and correct (campaign acquiring, not a failure) — do not treat it as a blocker and do NOT run a full wrapper then.
 4. Run the full wrapper ONCE (canonical flags `--execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines`, bash timeout=1800000) ONLY when gate190 transitions to WAIT_CAPTURE or SEALED (not DUE/BLOCKED_RECORDED). This bumps the driver/audit baselines and lands a `proof-recording:` commit, clearing the churn. Commit the green output as a `proof-recording:` commit, re-run fast, accept only rc0 COMPLETED_AT_HEAD overall_ok:true. If fast prints rc1 STALE_OR_DIRTY for a reason OTHER than gate190 DUE/BLOCKED_RECORDED (e.g., dead watcher190, stale proofs >24 h, missing required rung, non-allowlisted dirty code), run exactly ONE full wrapper, commit as proof-recording:, re-run fast, accept only rc0; never stop on rc1.
