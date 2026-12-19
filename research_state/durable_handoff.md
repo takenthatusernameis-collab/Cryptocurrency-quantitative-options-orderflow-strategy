@@ -1,5 +1,44 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T07:30:33Z
+
+This 07:30:33Z block is the binding initial task message; it supersedes the 07:18:43Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
+
+NOTE: HEAD is `4ee2f6f7` (2026-12-19T07:27:35Z, `chore(kilo): checkpoint agent session`), tree clean, HEAD == origin/main — a non-proof-recording bare checkpoint atop the proof lineage (proof cb7fd8993, 07:10:46Z, is the ancestor). Per B77/B80 the handoff top is UNPROVEN until the canonical full wrapper runs and commits `proof-recording:`; a full wrapper run is therefore REQUIRED once cap3 completes (do not treat fast rc0 as satisfied).
+
+CURRENT STATE (2026-12-19T07:30:33Z) — on-disk truth (trust `git log -1` + /proc/JSON over this prose if they differ):
+- HEAD == `4ee2f6f7` (2026-12-19T07:27:35Z, `chore(kilo): checkpoint agent session`), tree clean, HEAD == origin/main. Non-proof-recording bare checkpoint — NOT the proof-recording commit; per B77/B80 the handoff top is UNPROVEN until the canonical full wrapper runs and commits `proof-recording:`.
+- watcher190 (PID 3503) is alive since 04:37 on current code with a fresh heartbeat (working, last 07:27:03Z); code_stale false; no duplicate watcher; no dead audit.
+- cap2 acquisition COMPLETED (PID 10032): `data/raw/eval190cap2/` holds BTC `three_way_BTC_20261219T054345Z.json` (214,598,935 B, 06:18) and ETH `three_way_ETH_20261219T054345Z.json` (207,950,080 B, 06:50); manifest 20261219T054345Z written 06:50. `data/raw/eval190cap/` (cap1) also present: BTC (214,059,061 B, 05:11), ETH (207,250,072 B, 05:43).
+- cap3 acquisition IN FLIGHT: PID 14481 (`eval60_acquire_three_way --underlying BTC --underlying ETH --days 3.7 --end 2026-12-19T06:50:53Z --max-per-expiry 60 --out-dir data/raw/eval190cap3 --seal`) started 06:50:53Z, ~50 min per attempt (expected ~07:40Z); `data/raw/eval190cap3/` has ONLY BTC `three_way_BTC_20261219T065053Z.json` (216,966,946 B, 07:26) — ETH pending. This is the only acquisition in flight and the intended strict-forward progress. Do NOT interrupt PID 14481; do NOT manual-acquire; do NOT start a duplicate acquisition or watcher (B50).
+- Latest gate190 combined artifact `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261218T211811Z`: verdict BLOCKED (fill starvation), non-terminal; generated_at 2026-12-18T21:18:11Z. gate190 NOT SEALED.
+- Baselines: `DEFAULT_DRIVER_NOT_BEFORE = DEFAULT_AUDIT_NOT_BEFORE = "2026-12-19T07:03:49Z"` (must be bumped newer than this top by the proof run for fast rc0).
+- No peer sessions/blockers; single worktree/single session; board only main. `.venv-deps` present; all key scripts present (wrapper, gate190, replay, cost audit, eval187 audit, eval186 replication, driver).
+
+BOTTLENECKS REMOVED:
+- cap2 acquisition bottleneck CLEARED (both underlyings captured).
+- The only throughput limiter is watcher190's ~50-min per-attempt acquisition cadence and gate190's fill-starvation BLOCKED (non-terminal by design until a fresh capture yields enough fills). watcher190 handles post-floor acquisition/gate unattended.
+- Do NOT idle-wait past the next check; do NOT manual-acquire pre-floor; do NOT interrupt PID 14481; do NOT start a duplicate acquisition or watcher (B50 no-duplicate rule). No manual bottleneck removal is possible or allowed — these limiters are by design.
+
+NEXT ACTIONS (binding, in order):
+0. Do NOT run `--execute` now while cap3 (PID 14481) is in flight (~07:40Z); do NOT interrupt it; do NOT duplicate watcher190. The full wrapper is NOT yet proven on this HEAD (`4ee2f6f7` is a checkpoint, not proof-recording) — run exactly ONE full wrapper once cap3 completes: `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). It re-evaluates gate190 on the fresh capture (the harness passes the watcher's capture dir once complete), bumps `DEFAULT_*_NOT_BEFORE` newer than this 07:30:33Z top, and runs steps 0-6. It must NOT kill PID 14481 or duplicate watcher190. Then commit the green output (session_heavy_work.py baseline constants + this handoff + any harness diagnostics) as `proof-recording:`, push, and ensure HEAD == origin/main and tree clean. Then re-run fast and accept ONLY rc0 `COMPLETED_AT_HEAD`/`FRESH_PROOFS` with `overall_ok:true` and all B68-B76 required fields (gate190 ok-to-stop + watcher190 alive-or-SEALED; EVAL-191/192 prereg/replay/successor standing or not-yet-required; generic_successor_ok; eval190_stage1_ok/replay_ok; venv_ok; proofs_too_stale false). Never stop on rc1. Do NOT prebuild EVAL-191/192/193 before gate190 SEALED.
+1. Verify watcher190 (PID 3503) is alive/current on the current script commit; restart exactly ONE watcher190 (`--max-attempts 1000`) ONLY if it is dead/stale and no acquisition is in flight (never mid-acquisition; B50 no-duplicate rule).
+2. When cap3 completes (~07:40Z) and watcher190 advances gate190 to SEALED or BLOCKED_RECORDED, re-run exactly ONE full wrapper per B81 (step 0 command). It evaluates gate190 on the fresh capture, bumps baselines newer than this top, and runs steps 0-6. Then commit green output as `proof-recording:`, push, re-run fast, accept only rc0.
+3. watcher190 auto-advances cap->gate; restart only if dead/exhausted with `--max-attempts 1000` and no acquisition in flight (never mid-acquisition). Once eval190cap3 completes, gate190 lands BLOCKED_RECORDED (expected under fill starvation, non-terminal) or SEALED (terminal); watcher190 auto-advances to the next strictly-forward capture. Do not rerun the full wrapper while cap3 is still in flight; the harness in-flight probe returns WAIT_CAPTURE and the watcher owns the acquisition. Keep re-executing only on fresh strictly-forward captures until terminal SEALED GO/NO-GO.
+4. When gate190 SEALS rc0 (terminal) in a later session, run the mandatory B69-B76 succession: (a) EVAL-191 Stage-1 preregistration (B63 shape in [gate190 terminal-seal stamp, now]) + B67-shape replay; (b) frozen gate191 (WAIT_CAPTURE rc10/SEALED rc0/DUE rc30/BLOCKED_RECORDED rc1) + exactly one watcher191; (c) EVAL-192 Stage-1 prereg + replay + gate192/watcher192 (B72-B74); (d) B75 generic successor engine rungs 193+ (B76). Build every missing required piece same-session, then exactly ONE full wrapper (canonical flags, bash timeout=1800000), commit the green output as `proof-recording:`, push, re-run fast, accept only rc0; never stop on rc1. Do NOT prebuild EVAL-191/192/193 before gate190 SEALED.
+
+Repo-name priority (inferred from `Cryptocurrency-quantitative-options-orderflow-strategy`):
+(1) cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data;
+(2) strict forward/disjoint evidence and paper-only execution;
+(3) never weaken the EVAL-64 floor;
+(4) never re-run, re-litigate, or re-seal sealed forms EVAL-02..189; no `src/` edits; no synthetic data; never tune frozen config/thresholds;
+(5) never manual-bootstrap `.venv-deps` (wrapper `ensure_venv()` auto-rebuilds);
+(6) never manual-acquire pre-floor; never interrupt an in-flight acquisition.
+
+Frozen Stage-2 config unchanged: z_gate 1.5, z_kill 3.0, hedge_fee_bps 5.0, maker_fee_bps 0.0, quote_size 1.0, max_inventory 2.0, flatten_at_bar_end true, quote_skew inventory_reducing_only_when_held, entry_only_when_flat true, eval_half 0.5, zwindow 20, min_pooled_eval_bars 790, min_treatment_fills_per_underlying 30; acquisition --max-per-expiry 60 after the floor.
+
+Anti-avoidance: explicit directions ARE present — do NOT substitute a new campaign; the B69-B76/B75 generic successor engine is the anti-avoidance guarantee that future agents cannot avoid heavy working (fast rc0 is mechanically impossible while any required rung is missing, out of window, or has a dead/stale watcher). The next focus campaign: EVAL-190 Stage-2 → terminal gate190 → B69-B76 succession (EVAL-191, EVAL-192, then B75 generic rungs 193+). Do NOT prebuild EVAL-191/192/193 before gate190 SEALED.
+
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T07:18:43Z
 
 This 07:18:43Z block is the binding initial task message; it supersedes the 07:13:05Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
