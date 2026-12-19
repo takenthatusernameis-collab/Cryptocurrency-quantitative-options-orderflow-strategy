@@ -1,5 +1,11 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T09:31:00Z
+
+This 09:31:00Z block is the binding initial task message; it supersedes the 09:05:33Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
+
+SESSION-START HEAD: `git log -1 --format=%H` must be `6e8a17248f29e347d9379528e504a463c66e6ead` (or a later proof-recording commit), tree clean, HEAD == origin/main (verified MATCH at 09:31:00Z). HEAD `6e8a17248` (2026-12-19 09:10:19Z, `chore(kilo): checkpoint agent session`) is tree clean, HEAD == origin/main — a non-proof-recording bare checkpoint atop the proof lineage (proof cb7fd8993, 07:10:46Z, IS ancestor of HEAD). Per B77/B80/B81 the handoff top is UNPROVEN until the canonical full wrapper runs and commits `proof-recording:`; a full wrapper run is therefore REQUIRED once cap5 completes (do not treat fast rc0 as satisfied). Fast probe at 09:30:51Z returned `STALE_OR_DIRTY` rc1 ONLY because the prior 09:05:33Z handoff top is newer than the proven driver baseline 07:03:49Z on this non-proof-recording HEAD (B77 timestamp-only churn mint); every substantive condition was green: watcher190 alive PID 3503 heartbeat 09:27:03Z code_stale false, gate189 SEALED rc0 ok_to_stop, eval190 audit PASS, Stage-1 prereg/replay ok:true, all successor probes not-required/ok, venv_ok, proofs ~2.45 h old (not stale). Do NOT run `--execute` while cap5 is in flight (see below).
+
 ## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T09:05:33Z
 
 This 09:05:33Z block is the binding initial task message; it supersedes the 09:00:23Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
