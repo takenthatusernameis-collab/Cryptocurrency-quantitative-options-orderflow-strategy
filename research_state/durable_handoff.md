@@ -1,6 +1,12 @@
 # SINGLE DURABLE HANDOFF — READ FIRST (the only actionable handoff)
 
-## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T10:50:45Z
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T10:55:36Z
+
+This 10:55:36Z block is the binding initial task message; it supersedes the 10:50:45Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
+
+SESSION-START HEAD: `git log -1 --format=%H` must be `a73df6e1` (or a later proof-recording commit), OR a clean B45/B48 allowlisted checkpoint atop proof `9412aac55` — the current HEAD `303b91aa` is exactly such a checkpoint (B45 allowlisted checkpoint, atop proof `9412aac55`), tree clean, HEAD == origin/main MATCH. Per B77/B80/B81 the handoff top is UNPROVEN until the canonical full wrapper runs and commits `proof-recording:`; a full wrapper run is REQUIRED once PID 3652 completes (do not treat fast rc0 as satisfied while an acquisition is in flight).
+
+## INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-19T10:50:45Z (SUPERSEDED by 10:55:36Z — kept for provenance)
 
 This 10:50:45Z block is the binding initial task message; it supersedes the 10:48:28Z block (and all prior blocks). It is written BEFORE the next full wrapper run that proves it (B81): the proof-recording commit must carry this top timestamp and the canonical full wrapper must have run on this identical tree; do not treat this top as proven until that wrapper output is green and committed.
 
