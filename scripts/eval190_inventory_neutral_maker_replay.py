@@ -366,8 +366,9 @@ def run_eval190(
     capture_dir: str = str(DEFAULT_CAPTURE_DIR),
     write: bool = True,
     task_label: str = TASK_LABEL,
+    allow_stage2_capture_dir: bool = False,
 ) -> Dict[str, Any]:
-    if _is_stage2_capture_dir(capture_dir):
+    if not allow_stage2_capture_dir and _is_stage2_capture_dir(capture_dir):
         raise ValueError(
             "Stage-1 replay refuses eval190cap* Stage-2 capture dirs "
             "(preregistered peeking guard; Stage-2 runs via the gate only)")
@@ -375,14 +376,14 @@ def run_eval190(
     root = Path(capture_dir)
     if not root.is_absolute():
         root = ROOT / root
-    if _is_stage2_capture_dir(root):
+    if not allow_stage2_capture_dir and _is_stage2_capture_dir(root):
         raise ValueError(
             "Stage-1 replay refuses eval190cap* Stage-2 capture dirs "
             "(preregistered peeking guard; Stage-2 runs via the gate only)")
 
     captures: List[Dict[str, Any]] = []
     for path in sorted(root.glob("**/three_way_*.json")) if root.is_dir() else []:
-        if _is_stage2_capture_dir(path):
+        if not allow_stage2_capture_dir and _is_stage2_capture_dir(path):
             continue
         try:
             payload = json.loads(path.read_text())
@@ -550,12 +551,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--execute", action="store_true",
                         help="compute and seal the Stage-1 artifact (no verdict)")
     parser.add_argument("--task-label", default=TASK_LABEL)
+    parser.add_argument("--allow-stage2-capture-dir", action="store_true",
+                        help="explicit Stage-2 authorization for the EVAL-190 gate "
+                             "(default: refuse eval190cap* dirs, preserving the "
+                             "preregistered Stage-1 peeking guard)")
     args = parser.parse_args(argv)
 
     try:
         report = run_eval190(
             capture_dir=args.capture_dir, write=not args.no_write,
-            task_label=args.task_label)
+            task_label=args.task_label,
+            allow_stage2_capture_dir=args.allow_stage2_capture_dir)
     except ValueError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
         return 1

@@ -457,6 +457,10 @@ def _child_env() -> Dict[str, str]:
     return env
 
 
+def _is_stage2_capture_dir(capture_dir: Path) -> bool:
+    return any(p.lower().startswith("eval190cap") for p in Path(capture_dir).parts)
+
+
 def runner_present_and_green(
     *, capture_dir: Path = CAPTURE_DIR, runner_rel: str = RUNNER_REL
 ) -> Dict[str, Any]:
@@ -465,6 +469,12 @@ def runner_present_and_green(
         return {"runner_present": False, "runner_green": False,
                 "runner": str(runner), "reason": "runner_missing"}
     cmd = [sys.executable, str(runner), "--capture-dir", str(capture_dir), "--no-write"]
+    # The EVAL-190 gate is the designated Stage-2 verdict authority; it
+    # explicitly authorizes the Stage-2 capture path so the preregistered
+    # Stage-1 peeking guard still protects every standalone Stage-1/CLI
+    # invocation (default refusal unchanged).
+    if _is_stage2_capture_dir(capture_dir):
+        cmd.append("--allow-stage2-capture-dir")
     try:
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, env=_child_env())
     except Exception as exc:  # noqa: BLE001
@@ -583,7 +593,8 @@ def execute_phaseb(
                 "detail": "both real BTC and ETH three-way captures are required"}
     try:
         report = _load_e190().run_eval190(
-            capture_dir=str(capture_dir), write=False, task_label=TASK_LABEL)
+            capture_dir=str(capture_dir), write=False, task_label=TASK_LABEL,
+            allow_stage2_capture_dir=True)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "step": "runner", "reason": f"runner_error:{exc}"}
     steps: List[Dict[str, Any]] = [
