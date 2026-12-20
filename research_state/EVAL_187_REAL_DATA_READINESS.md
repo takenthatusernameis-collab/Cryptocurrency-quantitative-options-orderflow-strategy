@@ -1,22 +1,22 @@
 # EVAL_187_REAL_DATA_READINESS_AUDIT — real-data readiness audit (non-verdict)
 
-- Generated: `2026-12-20T06:04:32Z`
+- Generated: `2026-12-20T06:37:33Z`
 - Task: `EVAL187-REAL-DATA-READINESS-AUDIT`
 - Verdict rung: `False`
 - Audit status: **PASS**
-- Captures scanned: `12`
-- Bytes scanned: `1407802445`
-- Records scanned: `5170447`
-- Surface snapshots: `8911`
-- Option trades: `38541`
-- Perp candles: `42212`
-- OKX perp trades: `5080783`
+- Captures scanned: `13`
+- Bytes scanned: `1612250000`
+- Records scanned: `5685344`
+- Surface snapshots: `9978`
+- Option trades: `41230`
+- Perp candles: `47213`
+- OKX perp trades: `5586923`
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| OK | 12 |
+| OK | 13 |
 | SPARSE | 0 |
 | DEGENERATE | 0 |
 | ERROR | 0 |
@@ -35,6 +35,7 @@
 | data/raw/eval190cap/three_way_ETH_20261220T035300Z.json | ETH | OK | 319680.0 | 1066 | 273671 | 1858 | 5001 | 495781 |  |
 | data/raw/eval190cap2/three_way_BTC_20261220T045235Z.json | BTC | OK | 319680.0 | 1067 | 280169 | 2729 | 5001 | 504762 |  |
 | data/raw/eval190cap2/three_way_ETH_20261220T045235Z.json | ETH | OK | 319680.0 | 1067 | 275992 | 1834 | 5001 | 494828 |  |
+| data/raw/eval190cap3/three_way_BTC_20261220T055111Z.json | BTC | OK | 319680.0 | 1067 | 281717 | 2689 | 5001 | 506140 |  |
 | data/raw/eval60/three_way_BTC_20261115T232807Z.json | BTC | OK | 86400.0 | 289 | 28711 | 3068 | 1441 | 356839 |  |
 | data/raw/eval60/three_way_ETH_20261116T001342Z.json | ETH | OK | 86400.0 | 289 | 75179 | 4289 | 1441 | 231050 |  |
 | data/raw/eval61/three_way_BTC_20261116T005923Z.json | BTC | OK | 86400.0 | 289 | 74998 | 6872 | 1441 | 337531 |  |
