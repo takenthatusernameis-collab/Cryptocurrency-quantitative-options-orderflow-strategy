@@ -1,6 +1,6 @@
 {
   "report_id": "EVAL_187_REAL_DATA_READINESS_AUDIT",
-  "generated_at": "2026-12-22T09:03:18Z",
+  "generated_at": "2026-12-22T09:26:24Z",
   "task_id": "INIT-2026-11-23T10:50:09Z-EVAL187-REAL-DATA-READINESS-AUDIT",
   "task": "EVAL187-REAL-DATA-READINESS-AUDIT",
   "is_verdict_rung": false,
@@ -399,6 +399,45 @@
       "issues": []
     },
     {
+      "path": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval190cap6/three_way_BTC_20261222T085228Z.json",
+      "relative_path": "data/raw/eval190cap6/three_way_BTC_20261222T085228Z.json",
+      "size_bytes": 187898179,
+      "schema": "three_way_options_surface_orderflow_okx_perp_capture_v1",
+      "underlying": "BTC",
+      "venue": "deribit+okx",
+      "window_start": "2026-12-18T16:04:28Z",
+      "window_end": "2026-12-22T08:52:28Z",
+      "capture_span_seconds": 319680.0,
+      "n_surface_snapshots": 1067,
+      "n_surface_bars_5m": 1065,
+      "n_surface_instruments": 264,
+      "n_surface_quotes": 244382,
+      "n_surface_snapshots_with_spot": 1001,
+      "n_surface_quotes_with_bid_ask": 244064,
+      "n_surface_quotes_with_mark": 244064,
+      "n_surface_quotes_with_iv": 0,
+      "n_option_trades": 6719,
+      "n_option_trades_with_price_size": 6719,
+      "n_option_trades_with_instrument": 6719,
+      "n_option_trades_with_ts": 6719,
+      "option_trade_span_seconds": 86342.144,
+      "n_option_bars_5m": 287,
+      "n_perp_candles": 5001,
+      "n_perp_candles_with_ohlc": 5001,
+      "n_perp_candles_with_ts": 5001,
+      "perp_span_seconds": 300000.0,
+      "n_perp_bars_5m": 1000,
+      "n_okx_perp_trades": 528639,
+      "n_okx_perp_trades_with_price_size": 528639,
+      "n_okx_perp_trades_with_ts": 528639,
+      "okx_perp_trade_span_seconds": 285792.819,
+      "source_public_read_only": true,
+      "source_authenticated": false,
+      "is_synthetic": false,
+      "status": "OK",
+      "issues": []
+    },
+    {
       "path": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval60/three_way_BTC_20261115T232807Z.json",
       "relative_path": "data/raw/eval60/three_way_BTC_20261115T232807Z.json",
       "size_bytes": 54389631,
@@ -712,9 +751,9 @@
     }
   ],
   "summary": {
-    "capture_count": 18,
+    "capture_count": 19,
     "status_counts": {
-      "OK": 18,
+      "OK": 19,
       "SPARSE": 0,
       "DEGENERATE": 0,
       "ERROR": 0
@@ -727,12 +766,12 @@
     "venues": [
       "deribit+okx"
     ],
-    "total_bytes": 2592385092,
-    "total_surface_snapshots": 15311,
-    "total_option_trades": 74947,
-    "total_perp_candles": 72218,
-    "total_okx_perp_trades": 7946190,
-    "total_records": 8108666
+    "total_bytes": 2780283271,
+    "total_surface_snapshots": 16378,
+    "total_option_trades": 81666,
+    "total_perp_candles": 77219,
+    "total_okx_perp_trades": 8474829,
+    "total_records": 8650092
   },
   "forward_capture": {
     "capture_dir": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval185cap",
@@ -743,10 +782,10 @@
     "audits": []
   },
   "heavy_work": {
-    "files_scanned": 18,
-    "bytes_scanned": 2592385092,
-    "records_scanned": 8108666,
-    "duration_seconds": 25.69
+    "files_scanned": 19,
+    "bytes_scanned": 2780283271,
+    "records_scanned": 8650092,
+    "duration_seconds": 27.775
   },
   "note": "EVAL-187 is a non-verdict real-data readiness audit. It never emits GO/NO-GO, never modifies sealed artifacts or src/, and never replaces EVAL-186."
 }
