@@ -1,0 +1,85 @@
+{
+  "manifest_id": "POST_EVAL_THREE_WAY_OPTIONS_ORDERFLOW_ACQUISITION",
+  "task_id": "INIT-2026-12-22T21:46:07Z-POST-EVAL-THREE-WAY-OPTIONS-ORDERFLOW-FUSION",
+  "generated_at": "2026-12-22T21:46:07Z",
+  "schema": "three_way_options_surface_orderflow_okx_perp_capture_v1",
+  "venue": "deribit+okx",
+  "window_start": "2026-12-19T04:58:07Z",
+  "window_end": "2026-12-22T21:46:07Z",
+  "underlyings": [
+    "BTC",
+    "ETH"
+  ],
+  "captures": {
+    "BTC": {
+      "path": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval190cap5/three_way_BTC_20261222T214607Z.json",
+      "sha256": "777a3c3df0ae230ae0b6ba6ff67d9ffabd6e2130dcf5fc1f1f52a528d35f52a2",
+      "underlying": "BTC",
+      "surface": {
+        "n_snapshots": 1067,
+        "n_instruments_with_data": 283,
+        "min_quotes_realized": 199,
+        "max_quotes_realized": 283,
+        "span_seconds": 319800.0,
+        "n_bars_5m": 1066,
+        "non_degenerate": true
+      },
+      "orderflow": {
+        "underlying": "BTC",
+        "n_option_trades": 7012,
+        "n_instruments_with_trades": 220,
+        "n_distinct_strikes": 43,
+        "n_buy": 3497,
+        "n_sell": 3515,
+        "notional": 1414768222.3030024,
+        "span_seconds": 86385.655,
+        "n_perp_candles": 5001,
+        "non_degenerate": true
+      },
+      "okx_orderflow": {
+        "n_okx_perp_trades": 532775,
+        "n_buy": 274828,
+        "n_sell": 257947,
+        "span_seconds": 265762.532,
+        "n_bars_5m": 885,
+        "non_degenerate": true
+      }
+    },
+    "ETH": {
+      "path": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval190cap5/three_way_ETH_20261222T214607Z.json",
+      "sha256": "d3ceeadb80d85228a7b6d35df440afde6ac572c0e2044a75873efd93c0485d80",
+      "underlying": "ETH",
+      "surface": {
+        "n_snapshots": 1067,
+        "n_instruments_with_data": 290,
+        "min_quotes_realized": 189,
+        "max_quotes_realized": 290,
+        "span_seconds": 319800.0,
+        "n_bars_5m": 1066,
+        "non_degenerate": true
+      },
+      "orderflow": {
+        "underlying": "ETH",
+        "n_option_trades": 2435,
+        "n_instruments_with_trades": 205,
+        "n_distinct_strikes": 50,
+        "n_buy": 1411,
+        "n_sell": 1024,
+        "notional": 119824815.52999996,
+        "span_seconds": 84193.869,
+        "n_perp_candles": 5001,
+        "non_degenerate": true
+      },
+      "okx_orderflow": {
+        "n_okx_perp_trades": 396755,
+        "n_buy": 198689,
+        "n_sell": 198066,
+        "span_seconds": 319675.09,
+        "n_bars_5m": 1065,
+        "non_degenerate": true
+      }
+    }
+  },
+  "synthetic": false,
+  "provenance": "real Deribit options surface (5m candles) + Deribit options-venue order flow (signed trades) + real OKX perpetual history-trades (signed taker flow) + Deribit perpetual 1m candles; synchronized window; no synthetic data"
+}
