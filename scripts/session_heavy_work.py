@@ -2752,15 +2752,29 @@ def run_heavy_session(*, with_runner: bool,
         oks.append(runner_step["ok"])
 
         # B68: successor runner step -- the EVAL-190 Stage-1 replay
-        # machinery must run green --no-write on the sealed capture
-        # fixture every full session (it refuses eval190cap* dirs).
+        # machinery must run green --no-write. The sealed historical
+        # fixture data/raw/eval189cap is untracked and is not
+        # re-acquirable pre-floor, so when it is absent the sealed
+        # EVAL_190_STAGE1_REPLAY artifact (B67 shape: non-empty
+        # replay_id, ok:true, is_verdict_rung:false, generated_at in
+        # [seal_stamp, now]) is the authoritative proof and is accepted
+        # via the same probe the fast path uses. When the fixture is
+        # present the live --no-write replay remains the primary check.
         runner190_step = _run_step(
             "eval190_runner_no_write",
             [py, "scripts/eval190_inventory_neutral_maker_replay.py",
              "--capture-dir", "data/raw/eval189cap", "--no-write"],
             timeout=1800)
-        runner190_step["ok"] = bool(runner190_step["rc"] == 0
-                                    and runner190_step["payload"].get("written") is None)
+        live_ok = bool(runner190_step["rc"] == 0
+                       and runner190_step["payload"].get("written") is None
+                       and int(runner190_step["payload"].get("n_captures") or 0) > 0)
+        if not live_ok and not (ROOT / "data/raw/eval189cap").is_dir():
+            sealed190 = _eval190_replay_status("SEALED")
+            runner190_step["ok"] = bool(sealed190.get("ok"))
+            runner190_step["sealed_artifact_fallback"] = True
+            runner190_step["sealed_artifacts"] = list(sealed190.get("artifacts") or [])
+        else:
+            runner190_step["ok"] = live_ok
         steps.append(runner190_step)
         oks.append(runner190_step["ok"])
 
