@@ -1,22 +1,22 @@
 # EVAL_187_REAL_DATA_READINESS_AUDIT — real-data readiness audit (non-verdict)
 
-- Generated: `2026-12-22T03:13:42Z`
+- Generated: `2026-12-22T03:58:10Z`
 - Task: `EVAL187-REAL-DATA-READINESS-AUDIT`
 - Verdict rung: `False`
 - Audit status: **PASS**
-- Captures scanned: `16`
-- Bytes scanned: `2159596558`
-- Records scanned: `7068106`
-- Surface snapshots: `13179`
-- Option trades: `65980`
-- Perp candles: `62216`
-- OKX perp trades: `6926731`
+- Captures scanned: `8`
+- Bytes scanned: `603664515`
+- Records scanned: `3136613`
+- Surface snapshots: `4645`
+- Option trades: `29342`
+- Perp candles: `22208`
+- OKX perp trades: `3080418`
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| OK | 16 |
+| OK | 8 |
 | SPARSE | 0 |
 | DEGENERATE | 0 |
 | ERROR | 0 |
@@ -31,14 +31,6 @@
 
 | relative path | underlying | status | span s | snaps | quotes | opt trades | perp candles | okx trades | issues |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
-| data/raw/eval190cap/three_way_BTC_20261221T221211Z.json | BTC | OK | 319680.0 | 1067 | 265331 | 6535 | 5001 | 530257 |  |
-| data/raw/eval190cap/three_way_ETH_20261221T221211Z.json | ETH | OK | 319680.0 | 1067 | 266062 | 2528 | 5001 | 429802 |  |
-| data/raw/eval190cap2/three_way_BTC_20261221T232055Z.json | BTC | OK | 319680.0 | 1067 | 266645 | 6665 | 5001 | 530357 |  |
-| data/raw/eval190cap2/three_way_ETH_20261221T232055Z.json | ETH | OK | 319680.0 | 1067 | 267812 | 2563 | 5001 | 431706 |  |
-| data/raw/eval190cap3/three_way_BTC_20261222T002943Z.json | BTC | OK | 319680.0 | 1066 | 267676 | 6689 | 5001 | 530005 |  |
-| data/raw/eval190cap3/three_way_ETH_20261222T002943Z.json | ETH | OK | 319680.0 | 1066 | 269251 | 2542 | 5001 | 431894 |  |
-| data/raw/eval190cap4/three_way_BTC_20261222T013603Z.json | BTC | OK | 319680.0 | 1067 | 269137 | 6623 | 5001 | 530437 |  |
-| data/raw/eval190cap4/three_way_ETH_20261222T013603Z.json | ETH | OK | 319680.0 | 1067 | 271116 | 2493 | 5001 | 431855 |  |
 | data/raw/eval60/three_way_BTC_20261115T232807Z.json | BTC | OK | 86400.0 | 289 | 28711 | 3068 | 1441 | 356839 |  |
 | data/raw/eval60/three_way_ETH_20261116T001342Z.json | ETH | OK | 86400.0 | 289 | 75179 | 4289 | 1441 | 231050 |  |
 | data/raw/eval61/three_way_BTC_20261116T005923Z.json | BTC | OK | 86400.0 | 289 | 74998 | 6872 | 1441 | 337531 |  |
