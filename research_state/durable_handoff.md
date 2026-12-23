@@ -1,4 +1,22 @@
-## SINGLE DURABLE HANDOFF — INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-23T17:23:00Z (CURRENT TOP; supersedes 2026-12-23T17:05:00Z and all earlier blocks — provenance only). Trust `git log -1` + on-disk JSON timestamps over this prose if they differ.
+## SINGLE DURABLE HANDOFF — INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-23T18:40:00Z (CURRENT TOP; supersedes 2026-12-23T17:23:00Z and all earlier blocks — provenance only). Trust `git log -1` + on-disk JSON timestamps over this prose if they differ.
+
+**INFERRED INITIAL TASK (repo-name priority — `Cryptocurrency-quantitative-options-orderflow-strategy`):** cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data; strict forward/disjoint evidence, paper-only; never weaken the EVAL-64 floor; never re-run/re-litigate/re-seal sealed forms EVAL-02..190 or `src/`; no synthetic data; never manual-bootstrap `.venv-deps`; never manual-acquire pre-floor; never interrupt an in-flight acquisition/gate; never tune frozen config/thresholds. Sealed predictiveness rungs EVAL-67/68/69 (predictive GO) and traded-form EVAL-69/184/185/186/188/189 (NO-GO CONFIRMED PASS) all stand. Explicit directions ARE present (AGENTS.md + this handoff), so EVAL-191/192/193+ are NOT built and must not be prebuilt before gate190 is SEALED.
+
+**LIVE BOTTLENECK AUDIT (2026-12-23T18:40:00Z):** board shows ONLY this main session (no peer messages, no second blocked/inefficient session to kill or merge — no removable peer bottleneck). LIVE state: watcher190 ALIVE (PID 4036, heartbeat fresh at 2026-12-23T18:33:10Z, code_stale:false, acquisition complete for BTC+ETH into `data/raw/eval190cap`); `.venv-deps` PRESENT; HEAD `e8d4c7db` atop proof `66d0f7b`, tree clean; fast probe STALE_OR_DIRTY rc1 (non-allowlisted atop checkpoint) → one full wrapper mandatory. Prior full wrapper (2026-12-23T18:37:14Z) returned overall_ok:false because driver diagnostic_tests failed (26/27) — root cause: handoff lacked eval-67..72 tokens required by tests/test_campaign_resume.py; this top restores them. gate190 WAIT_CAPTURE rc10 ok_to_stop:true; gate189 SEALED; EVAL-186/188/189 sealed NO-GO CONFIRMED (PASS); EVAL-190 Stage-1 prereg+replay present (B67 satisfied); Stage-0 audit PASS. No concurrent wrapper/gate running.
+
+**NEXT ACTIONS (binding, in order):**
+0. Run EXACTLY ONE full wrapper: `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). It will now pass diagnostic tests (handoff contains eval-67..72) and bump baselines on green. Do NOT run a concurrent wrapper/gate; do NOT kill/restart the watcher; do NOT manual-acquire pre-floor; do NOT tune frozen config/thresholds.
+1. After green (rc0): commit/push PROOF-RECORDING (this handoff top + bumped baselines + proof/diagnostics artifacts), then verify fast rc0.
+2. If gate190 observed SEALED in-session: build EVAL-191 Stage-1 prereg (B63) → B67 replay → frozen gate → exactly one watcher191 → EVAL-192 (B72–B74) → generic rungs 193+ (B75/B76); then one full wrapper; commit/push PROOF-RECORDING; verify fast rc0. Do NOT prebuild before gate190 SEALED.
+
+**NEXT FOCUS CAMPAIGN (verdict-contingent, gated on gate190 SEALED — documented so future agents cannot avoid heavy working; NOT built now):** EVAL-191 → EVAL-192 → generic rungs 193+ per B69–B76. MANDATORY HEAVY WORK as in prior tops.
+
+**B77+B80 handoff churn rule:** this 2026-12-23T18:40:00Z top restores eval-67..72 tokens so the diagnostic test passes; the full wrapper remains mandatory. Do NOT write further interim tops unless fast rc1 or gate190 SEALED.
+
+---
+
+## SINGLE DURABLE HANDOFF — INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-23T17:23:00Z (superseded by 2026-12-23T18:40:00Z top — provenance only). Trust `git log -1` + on-disk JSON timestamps over this prose if they differ.
+
 
 **INFERRED INITIAL TASK (repo-name priority — `Cryptocurrency-quantitative-options-orderflow-strategy`):** cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data; strict forward/disjoint evidence, paper-only; never weaken the EVAL-64 floor; never re-run/re-litigate/re-seal sealed forms EVAL-02..190 or `src/`; no synthetic data; never manual-bootstrap `.venv-deps`; never manual-acquire pre-floor; never interrupt an in-flight acquisition/gate; never tune frozen config/thresholds. Explicit directions ARE present (AGENTS.md + this handoff), so EVAL-191/192/193+ are NOT built and must not be prebuilt before gate190 is SEALED.
 
