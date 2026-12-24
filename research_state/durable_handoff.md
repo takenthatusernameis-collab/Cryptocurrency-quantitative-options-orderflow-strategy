@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-24T20:25:16Z (CURRENT TOP, LIVE-VERIFIED)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-24T20:27:50Z (CURRENT TOP, LIVE-VERIFIED)
 
 **Repo-name priority (binding):** `Cryptocurrency-quantitative-options-orderflow-strategy` -> cryptocurrency quantitative options surface + options order-flow -> tradeable, net-of-cost alpha on REAL public data; strict forward/disjoint evidence; paper-only; never weaken the EVAL-64 floor; never re-run/re-litigate/re-seal sealed forms EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture); never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; do NOT fake a proof-recording commit; do NOT hand-edit the allowlist; do NOT delete evidence; do NOT run two wrappers concurrently; do NOT duplicate or kill the single watcher190 while it is gating.
 
