@@ -1,3 +1,23 @@
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T20:40:06Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T20:40:06Z)
+
+### PRIORITY
+Same as 2026-12-25T20:34:04Z top: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data; active EVAL-190 inventory-neutral toxicity-gated maker Stage-2 terminal seal (attempt 5 acquisition in flight), then verdict-contingent EVAL-191/192/193+ chain. Never weaken EVAL-64 floor; never re-run/re-litigate/re-seal sealed EVAL-02..189 or src/.
+
+### LIVE STATE (2026-12-25T20:40:06Z)
+- HEAD 8ec77f75 == origin/main; working tree clean; .venv-deps PRESENT. Baselines 2026-12-25T18:26:43Z (> last proof → full wrapper mandatory).
+- watcher190 ALIVE pid 3895 (heartbeat fresh, current code).
+- Attempt 5 acquisition IN FLIGHT pid 22100 into eval190cap5 (started 20:14:20Z, --seal, network-bound ~50-60 min; do NOT kill/duplicate).
+- Canonical full wrapper RESTARTED pid 24295 (prior pid 21910 died; restarted once per contract) --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines; in flight waiting on attempt 5. Never launch a second.
+- gate190 NOT SEALED; no gate_execute_done rc0. EVAL-191/192 chain NOT triggered; must NOT be prebuilt.
+
+### MANDATORY THIS/NEXT SESSION
+Do NOT kill/duplicate watcher190 or acquisition 22100 or wrapper 24295. Wait for attempt-5 gate_execute_done. SEALED rc0 → same-session EVAL-191 chain. BLOCKED non-terminal → unattended retries (attempt 5..6), never tune. DUE post-window → block-wait + gate fresh capN --execute. Run full wrapper once per session; never stop on fast rc0 alone while gate190 pending.
+
+### SUPERSEDED PREVIOUS TOP
+2026-12-25T20:34:04Z top superseded: canonical wrapper 21910 died; restarted once as 24295; acquisition 22100 still in flight; HEAD advanced to 8ec77f75.
+
+---
+
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T20:34:04Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T20:34:04Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
