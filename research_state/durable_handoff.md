@@ -1,9 +1,9 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T08:04:35Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T08:04:35Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T08:05:07Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T08:05:07Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T08:04:35Z)
+### LIVE STATE (verified 2026-12-25T08:05:07Z)
 - HEAD `6f8aa088c065a251373941a11f03919567174902` == `origin/main`, working tree clean.
 - `.venv-deps` PRESENT. watcher190 ALIVE pid 9757, heartbeat fresh.
 - Attempt 3 COMPLETE and GATED (BLOCKED non-terminal): COMBINED 074826Z (power failure); watcher triggered next_attempt.
@@ -11,7 +11,7 @@ Cryptocurrency quantitative options surface + options order-flow → tradeable, 
 - gate190 NOT SEALED. No sealed COMBINED; no `gate_execute_done` rc0; no combined for cap4 yet.
 - Bottlenecks: NONE to remove at process level (watcher alive, acquisition running unattended, no concurrent wrapper/gate). Binding constraint is the EVAL-190 power failure (frozen experiment outcome, recurring across caps) — NOT removable; do NOT tune frozen config/thresholds; do NOT re-run gate190 --execute on already-gated captures.
 
-### INFERRED INITIAL TASK MESSAGE (2026-12-25T08:04:35Z)
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T08:05:07Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`.
 
 LIVE STATE: HEAD `6f8aa088` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757; attempt 3 gated BLOCKED non-terminal (COMBINED 074826; power failure); attempt 4 acquisition pid 65032 IN FLIGHT into `data/raw/eval190cap4` (started 07:48:27Z, expected ~08:50Z; NOT done); gate190 NOT SEALED; no sealed COMBINED; no `gate_execute_done` rc0.
