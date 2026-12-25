@@ -1,29 +1,30 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T07:24:15Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T07:24:15Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T07:27:34Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T07:27:34Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T07:24:15Z)
-- HEAD `e53d69ac24fbd11f328fd9d2f9cc8250c7b55b43` == `origin/main`, working tree clean (handoff-only checkpoint atop `e9edc0093`).
+### LIVE STATE (verified 2026-12-25T07:27:34Z)
+- HEAD `7f8d10a41c92431a8810138b9ce9b46c981297f8` == `origin/main`, working tree clean (this handoff refresh; no code change beyond `research_state/durable_handoff.md`).
 - `.venv-deps` PRESENT. watcher190 ALIVE pid 9757, heartbeat fresh.
 - Attempt 2 GATED BLOCKED (COMBINED 064308Z: BTC/ETH pooled treatment Sharpe 0.0, n_fills_treatment 12, power fail); watcher triggered next_attempt.
-- Attempt 3 IN FLIGHT pid 47464 into `data/raw/eval190cap3` (started 06:43:09Z, ~41 min elapsed, network-bound/on-track; BTC sealed 07:17Z, ETH pending — NOT done). Do NOT kill/duplicate.
-- gate190 NOT SEALED. Bottlenecks: NONE at process level. Binding constraint is EVAL-190 power failure (frozen experiment outcome) — do NOT tune thresholds.
+- Attempt 3 IN FLIGHT pid 47464 into `data/raw/eval190cap3` (started 06:43:09Z, ~44 min elapsed, network-bound/on-track; BTC sealed 07:17Z `three_way_BTC_20261225T064309Z.json`, ETH pending — NOT done; expected ~07:45Z). Do NOT kill/duplicate.
+- gate190 NOT SEALED. No sealed COMBINED; no `gate_execute_done` rc0; no EVAL-190 combined for cap3 yet.
+- Bottlenecks: NONE to remove at process level (watcher alive, acquisition running unattended, no concurrent wrapper/gate). Binding constraint is the EVAL-190 power failure (frozen experiment outcome, recurring across caps) — NOT removable; do NOT tune frozen config/thresholds; do NOT re-run gate190 --execute on already-gated captures.
 
-### INFERRED INITIAL TASK MESSAGE (2026-12-25T07:24:15Z)
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T07:27:34Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`.
 
-LIVE STATE: HEAD `e53d69ac2` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757; attempt 2 gated BLOCKED (COMBINED 064308; power failure); attempt 3 acquisition pid 47464 IN FLIGHT into `data/raw/eval190cap3` (started 06:43:09Z, expected ~07:45Z, BTC sealed 07:17Z ETH pending); gate190 NOT SEALED; no sealed COMBINED; no `gate_execute_done` rc0.
+LIVE STATE: HEAD `7f8d10a41` == origin/main clean (handoff refresh only); `.venv-deps` present; watcher190 alive pid 9757; attempt 2 gated BLOCKED (COMBINED 064308; power failure); attempt 3 acquisition pid 47464 IN FLIGHT into `data/raw/eval190cap3` (started 06:43:09Z, expected ~07:45Z, BTC sealed 07:17Z ETH pending — NOT done); gate190 NOT SEALED; no sealed COMBINED; no `gate_execute_done` rc0; no combined for cap3 yet.
 
-BOTTLENECKS: NONE to remove at process level. Do NOT kill/duplicate watcher190 or attempt-3 acquisition. Power failure is a frozen experiment outcome, not a defect — do NOT tune thresholds. No concurrent wrapper/gate; no fast-stop while non-terminal.
+BOTTLENECKS: NONE to remove at process level. Do NOT kill/duplicate watcher190 or attempt-3 acquisition. Power failure is a frozen experiment outcome, not a defect — do NOT tune thresholds. No concurrent wrapper/gate; no fast-stop while non-terminal. Nothing to unblock; the only path forward is the unattended watcher retry chain.
 
 NEXT SESSION ACTIONS:
 1. Verify live state (HEAD == origin/main clean; watcher190 alive; venv present; eval190cap3 pid 47464 in flight; gate190 not sealed).
 2. WAIT for attempt-3 acquisition to complete (~07:45Z), then watcher `gate_execute_done` (poll watcher log ~60s). No concurrent wrapper/gate; no fast-stop while non-terminal.
 3. On gate_execute_done: read COMBINED + outcome. SEALED rc0 -> MANDATORY same-session build EVAL-191 Stage-1 -> EVAL-192 -> generic rungs 193+ -> ONE full wrapper. BLOCKED non-terminal -> watcher retries next forward cap unattended; never tune; never re-run gate190 --execute on already-gated capture. DUE post-window -> block-wait watcher, gate fresh capN --execute. If watcher exhausts max_attempts 6 without sealing, block-wait/revive exactly one watcher190 (never duplicate); EVAL-191 chain remains NOT triggered.
-4. After the next forward-capture gate completes, run full wrapper ONCE in that WAIT_CAPTURE window.
+4. After the next forward-capture gate completes, run full wrapper ONCE in that WAIT_CAPTURE window (`python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines`, bash timeout=1800000).
 5. Never stop on fast rc0 alone while gate190 non-terminal and transition pending.
-6. Heavy path: full wrapper once per session; fast mode only when clean/fresh/terminal.
+6. Heavy path: full wrapper once per session; fast mode only when clean/fresh/terminal and all required successor probes pass. A green driver is NOT completion by itself.
 
 EXPLICIT DIRECTIONS PRESENT -> do not invent substitute verdict rung; mandatory chain is the campaign.
 
@@ -34,6 +35,8 @@ MANDATORY HEAVY WORK CHECKLIST: (a) Bottlenecks none — watcher190 alive, attem
 
 ### HARD CONSTRAINTS (unchanged)
 No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while gating.
+
+### SUPERSEDED PREVIOUS TOP (2026-12-25T07:24:15Z, superseded by the CURRENT TOP above)
 
 ### SUPERSEDED PREVIOUS TOP (2026-12-25T07:23:45Z, superseded by the CURRENT TOP above)
 
