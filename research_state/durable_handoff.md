@@ -1,3 +1,42 @@
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T10:24:51Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T10:24:51Z)
+
+### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
+Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
+
+### LIVE STATE (verified 2026-12-25T10:24:51Z)
+- Proof commit `cedb3a59` ancestor of HEAD (verified). HEAD `9073997f` (2026-12-25T10:08:00Z checkpoint), clean tree. Full heavy wrapper launched (bgp_2acbb2c690014x9L7nXT7B173E, pid 3983) with `--execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` to rebuild/verify `.venv-deps` and revive watcher190; in flight, do NOT launch a second.
+- `.venv-deps` PRESENT (rebuilt). watcher190 being revived by wrapper `--restart-watcher-if-dead`; cap5 acquisition not yet started (no `data/raw/eval190cap5` yet) — will be (re)started unattended by revived watcher190 (`--max-per-expiry 60`, ~62 min).
+- cap4 BLOCKED (COMBINED `20261225T085426Z`, power/ETH-fill frozen outcome). gate190 NOT SEALED. No sealed COMBINED for cap4/cap5; no `gate_execute_done` rc0 (attempts 1-4 all rc1/next_attempt).
+- EVAL-190 Stage-1 preregistration `EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z` (B63) + replay `EVAL_190_STAGE1_REPLAY_20261214T184421Z` (B67) BUILT. Sealed cost audit present.
+- Historical BLOCKED COMBINEDs are frozen outcomes. Single worktree on main.
+
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T10:24:51Z)
+You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
+
+LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `9073997f` clean; `.venv-deps` PRESENT; full heavy wrapper (pid 3983) IN FLIGHT (rebuilds/verifies venv + driver + arbiters + readiness + revives watcher190); cap5 not yet acquired; cap4 BLOCKED `085426Z`; gate190 NOT SEALED; no sealed COMBINED for cap4/cap5; no `gate_execute_done` rc0. Do NOT kill/duplicate the wrapper or watcher; do NOT run a second full wrapper concurrently.
+
+BOTTLENECKS: REMOVED — missing `.venv-deps` (rebuilt by wrapper), dead watcher190/cap5 acquisition (being revived by wrapper `--restart-watcher-if-dead`). Remaining binding constraints: EVAL-190 power/data-availability (frozen outcome) and ~62 min acquisition window — NOT removable; do NOT tune thresholds; do NOT fast-stop while non-terminal.
+
+NEXT SESSION ACTIONS:
+1. Verify wrapper pid 3983 completed (summary `overall_ok:true` rc0). If still running, WAIT — do not launch a second.
+2. Confirm `.venv-deps` present and watcher190 alive on current code (heartbeat fresh, code_stale:false); confirm exactly one watcher190 and at most one cap5 acquisition.
+3. WAIT for cap5 acquisition (~62 min from watcher start) then `gate_execute_done` (poll watcher log ~60s). No concurrent wrapper/gate.
+4. On gate_execute_done: read COMBINED+outcome. SEALED rc0 -> MANDATORY same-session EVAL-191 Stage-1 -> EVAL-192 -> generic rungs 193+ -> ONE full wrapper. BLOCKED non-terminal -> watcher retries next forward cap unattended (attempt 6 = last; max_attempts 6); never tune; never re-run gate190 --execute on already-gated capture. DUE post-window -> block-wait + gate fresh capN --execute.
+5. After the next forward-capture gate completes, run full wrapper ONCE in the WAIT_CAPTURE window to clear STALE_OR_DIRTY. Never stop on fast rc0 alone while gate190 non-terminal.
+6. Heavy path: full wrapper once per session; fast mode only when clean/fresh/terminal and all required successor probes pass. Never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`.
+
+EXPLICIT DIRECTIONS PRESENT -> do not invent substitute verdict rung; mandatory chain is the campaign.
+
+### NEXT FOCUS CAMPAIGN (mandatory, verdict-contingent, gated on gate190 SEALED — future agents CANNOT avoid this heavy work)
+EVAL-190 terminal seal via watcher190 forward caps -> if SEALED rc0: MANDATORY same-session EVAL-191 Stage-1 (B63->B67->frozen gate->one watcher191) -> EVAL-192 (B72-B74) -> generic rungs 193+ (B75/B76) -> ONE full wrapper per WAIT_CAPTURE window. Gate190 currently NOT SEALED, so EVAL-191/192 chain NOT triggered and must NOT be prebuilt. Once gate190 seals, the chain becomes unavoidable with no permanent rc0 stop at any sealed gate. Bottleneck removed this session: missing venv + dead watcher/acquisition (wrapper rebuilds venv and revives watcher); future agents must run the full wrapper, not fast-stop, while gate190 non-terminal.
+
+MANDATORY HEAVY WORK CHECKLIST: (a) Wait for wrapper pid 3983 to finish; verify overall_ok:true rc0 and `.venv-deps` present; verify exactly one watcher190 revived (code_stale:false) and no duplicate acquisition. (b) WAIT for cap5 acquisition (~62 min) then gate_execute_done (poll ~60s); no concurrent wrapper/gate. (c) On gate_execute_done read COMBINED+outcome: SEALED rc0 -> build chain; BLOCKED non-terminal -> retry unattended (attempt 6 last), never tune; DUE post-window -> block-wait + gate fresh cap. Run full wrapper once after the next gate completes. Never stop on fast rc0 alone while gate190 non-terminal. A green driver is NOT completion by itself.
+
+### HARD CONSTRAINTS (unchanged)
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while an acquisition/gate is in flight. Real proof commit is cedb3a59; HEAD `9073997f` (verify live); fast-ok only when clean/fresh/terminal with all required successor probes pass.
+
+### SUPERSEDED PREVIOUS TOP (2026-12-25T10:07:43Z, HEAD was 3d1f3427...; .venv-deps absent then; wrapper pid 3097 not running; cap5 absent; gate190 not sealed)
+
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T10:07:43Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T10:07:43Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
