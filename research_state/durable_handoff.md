@@ -1,12 +1,12 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T07:15:12Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T07:15:12Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T07:17:38Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T07:17:38Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T07:15:12Z)
-- HEAD `1da8b9988` == origin/main; working tree clean; handoff-only B45 checkpoint atop `fbb27762f` (no code change beyond handoff; base proof `43e04765`).
+### LIVE STATE (verified 2026-12-25T07:17:38Z)
+- HEAD `8e8f156e` == origin/main; working tree clean; handoff-only B45 checkpoint atop `fbb27762f` (no code change beyond handoff; base proof `43e04765`).
 - `.venv-deps` PRESENT (venv_ok:true). watcher190 ALIVE pid 9757 (`scripts/eval190_scheduled_stage2.py`), heartbeat fresh (5-min interval), on current code; max_attempts 6; forward window eligible since 2026-12-18T17:59:19Z (past).
-- Acquisition attempt 3 pid 47464 IN FLIGHT into `data/raw/eval190cap3` (`eval60_acquire_three_way.py --underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T06:43:09Z --max-per-expiry 60 --out-dir .../data/raw/eval190cap3 --seal`), started 06:43:09Z (~32 min elapsed at 07:15Z; attempt 1 ~62 min → expected done ~07:45Z). `data/raw/eval190cap3/` not yet created (BTC leg pending) — do NOT treat as done. Do NOT kill watcher190 or spawn/duplicate the acquisition.
+- Acquisition attempt 3 pid 47464 IN FLIGHT into `data/raw/eval190cap3` (`eval60_acquire_three_way.py --underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T06:43:09Z --max-per-expiry 60 --out-dir .../data/raw/eval190cap3 --seal`), started 06:43:09Z (~34 min elapsed at 07:17Z; attempt 1 ~62 min → expected done ~07:45Z). BTC leg now SEALED (`three_way_BTC_20261225T064309Z.json`, 200,884,722 B); ETH leg pending — do NOT treat as done. Do NOT kill watcher190 or spawn/duplicate the acquisition.
 - Attempt 2 COMPLETE and GATED (BLOCKED non-terminal): acquisition rc0 06:39:42Z into `data/raw/eval190cap2` (BTC 200,187,931 B sealed 06:11Z; ETH 179,156,115 B sealed 06:39Z). gate_execute_done 06:43:09Z gate_rc=1 action `next_attempt` sealed:false. Latest COMBINED `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261225T064308Z` verdict BLOCKED (power failure). No gate_execute_done rc0; gate190 NOT SEALED; no sealed COMBINED.
 - Bottlenecks: NONE at process level. Binding constraint is the EVAL-190 power failure (frozen experiment outcome — recurring across caps) — not removable; do NOT tune frozen config/thresholds; do NOT re-run gate190 --execute on already-gated captures.
 - No EVAL-191/192 artifacts or gate191/gate192 scripts (do NOT prebuild; contingent on gate190 SEALED).
