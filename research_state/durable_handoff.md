@@ -1,20 +1,20 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:29:30Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T06:29:30Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:31:41Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T06:31:41Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, with strict forward/disjoint evidence, paper-only, never weakening the EVAL-64 floor, and never re-running/re-litigating/re-sealing sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T06:29:01Z)
-- HEAD `dda994a76f43ffb33d3b42d9568efa266c1b51c1` == `origin/main`; working tree clean at verification except this handoff update (B45 allowlisted) (checkpoint `chore(kilo): checkpoint agent session` atop prior handoff HEAD `707dfe9ac`, which sits atop proof commit `c894e02f`).
-- `.venv-deps` PRESENT (venv_ok:true). watcher190 ALIVE pid 9757 (`scripts/eval190_scheduled_stage2.py`), heartbeat fresh (last `working` 2026-12-25T06:26:41Z), max_attempts 6, started 04:31:41Z.
-- Acquisition attempt 2 pid 31408 IN FLIGHT into `data/raw/eval190cap2`: BTC `three_way_BTC_20261225T053735Z.json` written/sealed 06:11 (200,187,931 B), ETH leg pending; ~52 min elapsed, network-bound/on-track (attempt 1 took ~62 min → expected done ~06:39Z). Do NOT kill/duplicate.
+### LIVE STATE (verified 2026-12-25T06:31:41Z)
+- HEAD `a97ef0da4ac61963f960a2980b89d0242e7ac3a3` == `origin/main`; working tree clean at verification except this handoff update (B45 allowlisted) (checkpoint `chore(kilo): checkpoint agent session` atop prior handoff HEAD `dda994a76f`, which sits atop proof commit).
+- `.venv-deps` PRESENT (venv_ok:true). watcher190 ALIVE pid 9757 (`scripts/eval190_scheduled_stage2.py`), heartbeat fresh (last `working` 2026-12-25T06:31:41Z), max_attempts 6, started 04:31:41Z.
+- Acquisition attempt 2 pid 31408 IN FLIGHT into `data/raw/eval190cap2`: BTC `three_way_BTC_20261225T053735Z.json` written/sealed 06:11 (200,187,931 B), ETH leg pending; ~54 min elapsed, network-bound/on-track (attempt 1 took ~62 min → expected done ~06:39Z). Do NOT kill/duplicate.
 - gate190 NOT SEALED. Latest COMBINED `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261225T053734Z` BLOCKED non-terminal (power: BTC 12 / ETH 0 vs min 30; nonzero_return_bars 0/0). No `gate_execute_done` rc0.
 - Bottlenecks: NONE at process level. Binding constraint is EVAL-190 power failure (frozen experiment outcome) — not removable; do NOT tune thresholds.
 - No EVAL-191/192 artifacts or gate191/gate192 scripts (do NOT prebuild; contingent on gate190 SEALED).
 
-### INFERRED INITIAL TASK MESSAGE (2026-12-25T06:29:30Z)
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T06:31:41Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`.
 
-LIVE STATE: HEAD `dda994a76f...` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757 (heartbeat 06:26:41Z); attempt-2 acquisition pid 31408 in flight (BTC present/sealed 200,187,931 B, ETH pending) into `data/raw/eval190cap2`, expected done ~06:39Z; gate190 NOT SEALED; latest COMBINED 053734 BLOCKED (power BTC 12/ETH 0 vs min 30); no gate_execute_done rc0.
+LIVE STATE: HEAD `a97ef0da4...` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757 (heartbeat 06:31:41Z); attempt-2 acquisition pid 31408 in flight (BTC present/sealed 200,187,931 B, ETH pending) into `data/raw/eval190cap2`, expected done ~06:39Z; gate190 NOT SEALED; latest COMBINED 053734 BLOCKED (power BTC 12/ETH 0 vs min 30); no gate_execute_done rc0.
 
 BOTTLENECKS: NONE to remove at process level. Do NOT kill/duplicate watcher190 or acquisition. Power failure is frozen experiment outcome, not a defect — do NOT tune thresholds.
 
@@ -36,7 +36,8 @@ MANDATORY HEAVY WORK CHECKLIST: (a) Bottlenecks none — watcher190 alive, attem
 ### HARD CONSTRAINTS (unchanged)
 No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while gating.
 
-### SUPERSEDED PREVIOUS TOP (2026-12-25T06:27:45Z, superseded by the CURRENT TOP above)
+### SUPERSEDED PREVIOUS TOP (2026-12-25T06:29:30Z, superseded by the CURRENT TOP above)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:29:30Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T06:29:30Z)
 
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:27:45Z (SUPERSEDED PREVIOUS TOP, superseded by the CURRENT TOP above)
 
