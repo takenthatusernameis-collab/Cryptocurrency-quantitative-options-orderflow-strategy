@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T21:49:09Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T21:49:09Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T21:54:11Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T21:54:11Z)
 
 ### PRIORITY
 Same as prior tops: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only, never weaken the EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture). Active campaign: EVAL-190 inventory-neutral toxicity-gated maker Stage-2 terminal seal (forward 3.7-day BTC+ETH capture; attempt 6 NOT completed — no eval190cap6 dir, no gate_execute_done, acquisition process gone), then the verdict-contingent EVAL-191/192/193+ chain. Gate190 NOT SEALED; no `gate_execute_done` rc0.
