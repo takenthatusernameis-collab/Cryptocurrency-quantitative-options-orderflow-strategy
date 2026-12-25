@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T21:04:58Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T21:04:58Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T21:10:30Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T21:10:30Z)
 
 ### PRIORITY
 Same as prior tops: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only, never weaken the EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`. Active campaign: EVAL-190 inventory-neutral toxicity-gated maker Stage-2 terminal seal (forward 3.7-day BTC+ETH capture; attempt 5 gated), then the verdict-contingent EVAL-191/192/193+ chain. Gate190 NOT SEALED; no `gate_execute_done` rc0.
@@ -7,7 +7,7 @@ Same as prior tops: crypto options surface + options order-flow → tradeable ne
 - HEAD `a3e2d481a` == origin/main (new checkpoint commit 21:04:58Z atop `0586a9c1`, proof-recording commit `cb5cc925` ancestor); working tree clean except EVAL-187 audit outputs (auto-generated, non-code); `.venv-deps` PRESENT. Baselines `2026-12-25T18:26:43Z` (> last proof → full wrapper mandatory, NOT fast-stop).
 - watcher190 ALIVE pid 3895 (`scripts/eval190_scheduled_stage2.py`, heartbeat fresh 21:03:24Z, current code); exactly one watcher, no duplicates.
 - Attempt 4 gate DONE rc1 BLOCKED 201419Z (NOT sealed), action `next_attempt`, power BLOCKED recurring; last sealed COMBINED attempt-2 BLOCKED 180835Z; attempts 3/4 BLOCKED rc1.
-- Attempt 5 acquisition IN FLIGHT pid 22100 into eval190cap5 (--seal, --end 2026-12-25T20:14:20Z, started 20:14:20Z, network-bound ~50-60 min, ~53 min elapsed, BTC ~196 MB written earlier, ETH pending — DO NOT kill/duplicate; expected to complete ~21:04–21:14Z).
+- Attempt 5 acquisition DONE (completed ~21:09); gate5 IN FLIGHT pid 27421 (`eval190_phaseb_gate.py --execute --capture-dir .../eval190cap5`, started 21:10, replay running) into eval190cap5 (--seal, --end 2026-12-25T20:14:20Z). DO NOT kill/duplicate.
 - Canonical full wrapper IN FLIGHT pid 24694 (`scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines`, started 20:45), waiting on attempt 5. Never launch a second wrapper/acquisition/gate `--execute`.
 - gate190 NOT SEALED; no attempt-5 `gate_execute_done` rc0. EVAL-191/192 chain NOT triggered; must NOT be prebuilt. EVAL-187 audit completed (outputs modified, non-code).
 
