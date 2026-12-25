@@ -1,4 +1,44 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:34:00Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T06:34:00Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:35:21Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T06:35:21Z)
+
+### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
+Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, with strict forward/disjoint evidence, paper-only, never weakening the EVAL-64 floor, and never re-running/re-litigating/re-sealing sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture).
+
+### LIVE STATE (verified 2026-12-25T06:35:21Z)
+- HEAD `01a211b9d029bc64d1285d1f28ca6ca880962878` == `origin/main`; working tree clean; handoff-only B45 checkpoint at 06:34:21Z atop `4f1b61d18ad4229edba190bb10d5e917e57b593f`.
+- `.venv-deps` PRESENT (venv_ok:true). watcher190 ALIVE pid 9757 (`scripts/eval190_scheduled_stage2.py`), heartbeat 06:31:41Z (fresh, 5-min interval), on current code; max_attempts 6.
+- Acquisition attempt 2 pid 31408 IN FLIGHT into `data/raw/eval190cap2`: BTC `three_way_BTC_20261225T053735Z.json` present/sealed (200,187,931 B, written 06:11Z), ETH leg pending; ~57:45 elapsed, network-bound/on-track (ESTAB socket to 104.18.43.174:443; attempt 1 ~62 min → expected done ~06:39Z). Do NOT kill/duplicate.
+- gate190 NOT SEALED. Latest COMBINED `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261225T053734Z` BLOCKED non-terminal (power: BTC 12 / ETH 0 vs min 30; nonzero_return_bars 0/0). No `gate_execute_done` rc0; watcher is waiting on attempt 2.
+- Bottlenecks: NONE at process level. Binding constraint is the EVAL-190 power failure (frozen experiment outcome) — not removable; do NOT tune thresholds.
+- No EVAL-191/192 artifacts or gate191/gate192 scripts (do NOT prebuild; contingent on gate190 SEALED).
+
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T06:35:21Z)
+You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`.
+
+LIVE STATE: HEAD `01a211b9d...` == origin/main clean (handoff-only B45 checkpoint at 06:34:21Z); `.venv-deps` present; watcher190 alive pid 9757 (heartbeat 06:31:41Z); attempt-2 acquisition pid 31408 in flight (BTC present/sealed 200,187,931 B, ETH pending) into `data/raw/eval190cap2`, expected ~06:39Z; gate190 NOT SEALED; latest COMBINED 053734 BLOCKED (power BTC 12/ETH 0 vs min 30); no gate_execute_done rc0.
+
+BOTTLENECKS: NONE to remove at process level. Do NOT kill/duplicate watcher190 or acquisition. Power failure is frozen experiment outcome, not a defect — do NOT tune thresholds. No concurrent wrapper/gate; no fast-stop while non-terminal.
+
+NEXT SESSION ACTIONS:
+1. Verify live state (HEAD, watcher alive, venv present, eval190cap2 in flight, gate190 not sealed).
+2. WAIT for attempt-2 acquisition completion (~06:39Z), then watcher `gate_execute_done` (poll watcher log ~60s; watcher heartbeat is 5-min interval). No concurrent wrapper/gate; no fast-stop while non-terminal.
+3. On gate_execute_done: read COMBINED + outcome. SEALED rc0 -> MANDATORY same-session build EVAL-191 Stage-1 (B63->B67->frozen gate->exactly one watcher191) -> EVAL-192 (B72-B74) -> generic rungs 193+ (B75/B76) -> ONE full wrapper. BLOCKED non-terminal -> watcher retries next forward cap unattended. DUE post-window -> block-wait watcher, gate fresh capN --execute. Never re-run gate190 --execute on an already-gated capture; never tune frozen config/thresholds.
+4. After gate completes, run full wrapper ONCE in WAIT_CAPTURE window (`python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines`, bash timeout=1800000).
+5. Never stop on fast rc0 alone while gate190 non-terminal and transition pending. Fast mode additionally requires the B68/B69-B76 successor probes (`eval190_successor_ok`, `eval191_stage1_ok`, `eval191_stage1_replay_ok`, `eval191_successor_ok`, `eval192_stage1_ok`, `eval192_stage1_replay_ok`, `eval192_successor_ok`, `generic_successor_ok` as required by the frozen gates).
+6. Heavy path: full wrapper once per session; fast mode only when clean/fresh/terminal and all required successor probes pass.
+
+EXPLICIT DIRECTIONS PRESENT -> do not invent substitute verdict rung; mandatory chain is the campaign.
+
+### NEXT FOCUS CAMPAIGN (mandatory, verdict-contingent, gated on gate190 SEALED)
+EVAL-190 terminal seal via watcher190 forward caps (attempt 2 in flight into eval190cap2) -> if SEALED rc0: MANDATORY same-session EVAL-191 Stage-1 (B63->B67->frozen gate->one watcher191) -> EVAL-192 (B72-B74) -> generic rungs 193+ (B75/B76) -> ONE full wrapper per WAIT_CAPTURE window. Gate190 currently NOT SEALED (BLOCKED 053734; attempt 2 in flight) so EVAL-191/192 chain NOT triggered and must NOT be prebuilt.
+
+MANDATORY HEAVY WORK CHECKLIST: (a) Bottlenecks none — watcher190 alive, attempt 2 acquisition in flight unattended; WAIT for acquisition then gate_execute_done (poll ~60s), no concurrent wrapper/gate. (b) On gate_execute_done: read COMBINED+outcome. SEALED rc0 -> build chain; BLOCKED non-terminal -> retry unattended, never tune; DUE post-window -> block-wait + gate fresh cap. Never stop on fast rc0 alone while gate190 non-terminal and transition pending. A green driver is NOT completion by itself.
+
+### HARD CONSTRAINTS (unchanged)
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed); never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while gating.
+
+All content below this line is superseded history. The CURRENT TOP above is authoritative.
+
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T06:34:00Z (SUPERSEDED PREVIOUS TOP, superseded by the CURRENT TOP above)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, with strict forward/disjoint evidence, paper-only, never weakening the EVAL-64 floor, and never re-running/re-litigating/re-sealing sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture).
