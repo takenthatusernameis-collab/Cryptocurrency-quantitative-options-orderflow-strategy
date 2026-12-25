@@ -1,4 +1,48 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T15:02:06Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T15:02:06Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T15:12:00Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T15:12:00Z)
+
+### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
+Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
+
+### LIVE STATE (verified 2026-12-25T15:12:00Z)
+- Proof commit `cedb3a59` ancestor of HEAD (verify live). HEAD `ed314903` == origin/main (2026-12-25T15:07:01Z handoff-only checkpoint atop f4b38d4b; B45/B80 allowlisted), clean tree 0 dirty. `.venv-deps` PRESENT.
+- watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`), heartbeat `working` (last log 15:07:19Z, 5-min interval; next due ~15:12:19Z), code_stale:false, max_attempts 6, attempt 5 in flight.
+- Attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z; ~29 min elapsed at 15:12:00Z; ETA ~15:38–15:45 by the ~55–62 min attempt precedent; dir not yet present). Do NOT kill/duplicate.
+- cap4 BLOCKED at COMBINED `20261225T144328Z` (gate rc 1, action next_attempt, sealed false; cap4 acquired 14:38:28Z). gate190 NOT SEALED. No sealed COMBINED for cap5; no `gate_execute_done` rc0.
+- EVAL-190 Stage-1 preregistration + replay BUILT. Sealed cost audit present.
+
+### BOTTLENECKS
+REMOVED this session: stale cap4 stamp corrected to the real cap4 COMBINED `20261225T144328Z` (the old top cited the older `085426Z`); stale handoff/HEAD refs corrected to live `ed314903`; single canonical watcher190 + one acquisition in flight (no duplicate); `.venv-deps` present. REMAINING and NOT removable: EVAL-190 frozen power/data-availability BLOCKED outcome and the ~55–62 min forward-acquisition window per attempt (attempt 5 of 6; last attempt 6 if cap5 BLOCKED). Do NOT tune frozen config/thresholds; do NOT gate `--execute` before cap5 is acquired; do NOT fast-stop on a green driver while gate190 is DUE/BLOCKED_RECORDED — WAIT_CAPTURE rc10 + watcher190 alive/current is the B68 ok-to-stop window.
+
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T15:12:00Z)
+You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
+
+LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `ed314903` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE pid 6888 (heartbeat last 15:07:19Z, code_stale:false, max_attempts 6); attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` since 14:43:29Z, ETA ~15:38–15:45, dir not yet present; cap4 BLOCKED `20261225T144328Z` (not `085426Z`); gate190 NOT SEALED; no sealed cap5 COMBINED; no `gate_execute_done` rc0. Do NOT launch a second watcher or acquisition; do NOT `--execute` before cap5 is acquired. The canonical full driver is allowed/required once this session and probes the in-flight cap5 read-only (B81) without gating or duplicating it.
+
+BOTTLENECKS: REMOVED — stale cap4 stamp and stale HEAD refs; duplicate-work risk (one canonical watcher/acquisition); venv present. Remaining binding constraints: EVAL-190 frozen BLOCKED outcome and ~55–62 min acquisition window (attempt 5 of 6) — NOT removable; do NOT tune; do NOT fast-stop while DUE/BLOCKED_RECORDED.
+
+NEXT SESSION ACTIONS:
+1. Run the full wrapper ONCE per session (canonical form). In the cap5 in-flight window it probes cap5 read-only and should report gate190 WAIT_CAPTURE rc10; with watcher190 alive/current and runner green, that is ok-to-stop (B68) — do not re-run gate --execute. If the driver reports rc1/STALE_OR_DIRTY, run the full form once and follow its next_action.
+2. Poll watcher log for cap5 acquire_done/gate_execute_done (~15:38–15:45). SEALED rc0 -> MANDATORY same-session EVAL-191 Stage-1 -> EVAL-192 -> generic 193+ -> ONE full wrapper. BLOCKED non-terminal -> watcher retries unattended (attempt 6 last), never tune; DUE post-window -> block-wait + gate fresh capN --execute.
+3. Never stop on fast rc0 alone while gate190 DUE/BLOCKED_RECORDED; WAIT_CAPTURE + watcher alive/current is the only fast-ok non-sealed window. A green driver is NOT completion by itself.
+4. Heavy path: full wrapper once per session; fast mode only when clean/fresh/terminal with every required successor probe passing. Never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap .venv-deps.
+
+EXPLICIT DIRECTIONS PRESENT -> do not invent substitute verdict rung; mandatory chain is the campaign.
+
+### NEXT FOCUS CAMPAIGN (mandatory, verdict-contingent, gated on gate190 SEALED — future agents CANNOT avoid this heavy work)
+EVAL-190 terminal seal via watcher190 forward caps (attempt 5 in flight; attempt 6 last) -> if SEALED rc0: MANDATORY same-session EVAL-191 Stage-1 (B63->B67->frozen gate->one watcher191) -> EVAL-192 (B72-B74) -> generic rungs 193+ (B75/B76) -> ONE full wrapper per WAIT_CAPTURE window. Gate190 currently NOT SEALED, so EVAL-191/192 chain NOT triggered and must NOT be prebuilt. Once gate190 seals, the chain becomes unavoidable with no permanent rc0 stop at any sealed gate: a missing required rung (B63 prereg, B67 replay, frozen-contract gate, watcher) = rc1 — build all same-session per the B69..B74 pattern, then one full wrapper; the successor probe must be run (not assumed). Future agents must run the full wrapper, not fast-stop, while gate190 is DUE/BLOCKED_RECORDED. Handoff-only checkpoints are allowlisted; write the top timestamp BEFORE the wrapper run that proves it (B77/B80) and never churn the handoff as a standalone stop. Read-only gate190 status re-runs are safe/non-writing; `--execute` is reserved for a freshly acquired, not-yet-gated capture.
+
+### MANDATORY HEAVY WORK CHECKLIST (cannot be avoided)
+(a) Exactly one watcher190 (pid 6888) and one acquisition (attempt 5 into eval190cap5) in flight; do NOT start a second watcher/acquisition/gate --execute. (b) The canonical full driver may run once now: it probes the in-flight cap5 read-only (B81) and must not gate/duplicate it. (c) Poll for cap5 acquire_done/gate_execute_done (~15:38–15:45); on gate_execute_done read COMBINED+outcome: SEALED rc0 -> build chain; BLOCKED non-terminal -> retry unattended (attempt 6 last), never tune; DUE post-window -> block-wait + gate fresh cap. Run full wrapper once after the next gate completes. Never stop on fast rc0 alone while gate190 DUE/BLOCKED_RECORDED. A green driver is NOT completion by itself.
+- No-campaign-in-flight session: run ONCE `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (timeout 1800000) and require summary `overall_ok:true` rc 0; fast mode only when clean/fresh/terminal and every required successor probe passes.
+- While gate190 DUE/BLOCKED_RECORDED: full driver required per session; fast-stop/handoff-only checkpoint is forbidden as a standalone stop. WAIT_CAPTURE rc10 + watcher190 alive/current is ok-to-stop (B68).
+- On gate190 SEALED: EVAL-191 Stage-1 prereg (B63) + replay (B67) + frozen gate191 + watcher191 are mandatory same-session; then EVAL-192 (B72-B74); then generic rungs 193+ (B75/B76). Missing required rung = rc1; build same-session then one full wrapper. No permanent rc0 stop at any sealed gate.
+
+### HARD CONSTRAINTS (unchanged)
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 or acquisition while in flight; exactly one watcher190 and at most one acquisition per attempt. Real proof commit is cedb3a59; HEAD `ed314903` (verify live; B45/B80 allowlisted handoff-only checkpoint atop f4b38d4b); fast-ok only when clean/fresh/terminal with all required successor probes pass; WAIT_CAPTURE rc10 + watcher190 alive/current is the non-sealed ok-to-stop window.
+
+## SINGLE DURABLE HANDOFF — SUPERSEDED PREVIOUS TOP (2026-12-25T15:02:06Z, HEAD was f4b38d4b; attempt 5 in flight; cap4 BLOCKED 20261225T144328Z; gate190 not sealed)
+
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T15:02:06Z (SUPERSEDED, LIVE-VERIFIED 2026-12-25T15:02:06Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
