@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T19:09:42Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T19:09:42Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T19:12:00Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T19:12:00Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data (Deribit options surface + OKX perp order flow), strict forward/disjoint evidence, paper-only, never weaken the EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`. Active campaign: EVAL-190 inventory-neutral toxicity-gated maker Stage-2 terminal seal (forward 3.7-day BTC+ETH capture; attempt 3 gated), then the verdict-contingent EVAL-191/192/193+ chain.
