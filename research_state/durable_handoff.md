@@ -1,23 +1,24 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T10:58:00Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T10:58:00Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T10:58:16Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T10:58:00Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T10:57:00Z)
-- Proof commit `cedb3a59` ancestor of HEAD (verified `git merge-base --is-ancestor` rc0). HEAD `a4196af0` (handoff-only checkpoint atop `7ebb9abc9` == origin/main), worktree clean (0 dirty paths). `.venv-deps` PRESENT and importable via PYTHONPATH (numpy/pandas/scipy/pytest); it is a pip `--target` dir with no bin/python3 — expected, not a blocker.
-- watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`, heartbeat `working` at 10:52:19Z with next ~10:57:19Z, code_stale:false, attempt 1 of max_attempts 6).
-- cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (`--max-per-expiry 60`, started 10:47:19Z, ~62 min ETA ~11:49Z). Output dir not yet created (script writes captures at the end); no second acquisition launched.
+### LIVE STATE (verified 2026-12-25T10:58:00Z)
+- Proof commit `cedb3a59` ancestor of HEAD (verified `git merge-base --is-ancestor` rc0). HEAD `f200ad07` == origin/main (post-commit handoff refresh merged the `a4196af0` checkpoint forward), worktree clean (0 dirty paths). `.venv-deps` PRESENT and importable via PYTHONPATH (numpy/pandas/scipy/pytest); it is a pip `--target` dir with no bin/python3 — expected, not a blocker.
+- watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`, heartbeat `working` at 10:57:19Z with next ~11:02:19Z, code_stale:false, attempt 1 of max_attempts 6).
+- cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (`--underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T10:47:19Z --max-per-expiry 60 --out-dir data/raw/eval190cap --seal`, started 10:47:19Z, ~62 min ETA ~11:49Z). Output dir not yet created (script writes captures at the end); `data/raw/eval190cap` absent from `data/raw/` listing; no second acquisition launched.
 - cap4 BLOCKED (COMBINED `20261225T085426Z`, power/ETH-fill frozen outcome). gate190 NOT SEALED. No sealed COMBINED for current cap; no `gate_execute_done` rc0.
+- EVAL-190 Stage-1 preregistration `EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z` (B63) + replay `EVAL_190_STAGE1_REPLAY_20261214T184421Z` (B67) BUILT; sealed cost audit `EVAL_190_SEALED_COST_AUDIT` present.
 
 ### BOTTLENECKS
-REMOVED this session: stale handoff HEAD ref corrected to live HEAD `a4196af0` (was `e118eabe`); capture-dir naming corrected (attempt 1 is `eval190cap`, not `cap5`); single canonical watcher/acquisition chain in flight (no duplicates); `.venv-deps` importable. REMAINING and NOT removable: EVAL-190 power/data-availability (frozen outcome) and the ~62 min forward-acquisition window. Do NOT tune frozen config/thresholds; do NOT fast-stop while gate190 non-terminal.
+REMOVED this session: stale handoff HEAD ref corrected to live HEAD `f200ad07` == origin/main (was `a4196af0` checkpoint); capture-dir naming corrected (attempt 1 is `eval190cap`, not `cap5`); single canonical watcher/acquisition chain in flight (no duplicates); `.venv-deps` importable. REMAINING and NOT removable: EVAL-190 power/data-availability (frozen outcome) and the ~62 min forward-acquisition window. Do NOT tune frozen config/thresholds; do NOT fast-stop while gate190 non-terminal.
 
-### INFERRED INITIAL TASK MESSAGE (2026-12-25T10:57:00Z)
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T10:58:00Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `a4196af0` (handoff-only checkpoint atop `7ebb9abc9` == origin/main) clean; `.venv-deps` importable; watcher190 ALIVE pid 6888 (heartbeat 10:52:19Z, next ~10:57:19Z, attempt 1/max_attempts 6); cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (started 10:47:19Z, ~62 min ETA ~11:49Z); cap4 BLOCKED `20261225T085426Z`; gate190 NOT SEALED; no sealed COMBINED for current cap; no `gate_execute_done` rc0. Do NOT launch a second wrapper, watcher, or acquisition; do NOT gate `--execute` before cap is acquired.
+LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `f200ad07` == origin/main clean; `.venv-deps` importable; watcher190 ALIVE pid 6888 (heartbeat 10:57:19Z, next ~11:02:19Z, attempt 1/max_attempts 6); cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (started 10:47:19Z, ~62 min ETA ~11:49Z; `data/raw/eval190cap` not yet present — script writes at end); cap4 BLOCKED `20261225T085426Z`; gate190 NOT SEALED; no sealed COMBINED for current cap; no `gate_execute_done` rc0. EVAL-190 Stage-1 preregistration (B63) + replay (B67) BUILT; sealed cost audit present. Do NOT launch a second wrapper, watcher, or acquisition; do NOT gate `--execute` before cap is acquired.
 
-BOTTLENECKS: REMOVED — stale handoff HEAD ref (corrected to `a4196af0`); stale capture-dir naming (corrected to `eval190cap`); duplicate work (none; one canonical chain in flight). Remaining binding constraints: EVAL-190 power/data-availability (frozen outcome) and ~62 min acquisition window — NOT removable; do NOT tune thresholds; do NOT fast-stop while non-terminal.
+BOTTLENECKS: REMOVED — stale handoff HEAD ref (corrected to `f200ad07` == origin/main); stale capture-dir naming (corrected to `eval190cap`); duplicate work (none; one canonical chain in flight). Remaining binding constraints: EVAL-190 power/data-availability (frozen outcome) and ~62 min acquisition window — NOT removable; do NOT tune thresholds; do NOT fast-stop while non-terminal.
 
 NEXT SESSION ACTIONS:
 1. Do NOT launch a second full wrapper while pids 6888/6890 run. Wait for cap acquisition to complete (~11:49Z), then poll watcher log for `gate_execute_done` (~60s). No concurrent wrapper/gate.
@@ -34,9 +35,9 @@ EVAL-190 terminal seal via watcher190 forward caps -> if SEALED rc0: MANDATORY s
 (a) Do NOT start a second wrapper while pids 6888/6890 run; wait for cap acquisition then gate_execute_done (poll ~60s); no concurrent wrapper/gate. (b) On gate_execute_done read COMBINED+outcome: SEALED rc0 -> build chain; BLOCKED non-terminal -> retry unattended (attempt 6 last), never tune; DUE post-window -> block-wait + gate fresh cap. Run full wrapper once after the next gate completes. Never stop on fast rc0 alone while gate190 non-terminal. A green driver is NOT completion by itself.
 
 ### HARD CONSTRAINTS (unchanged)
-No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while an acquisition/gate is in flight. Real proof commit is cedb3a59; HEAD `a4196af0` (verify live); fast-ok only when clean/fresh/terminal with all required successor probes pass.
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while an acquisition/gate is in flight. Real proof commit is cedb3a59; HEAD `f200ad07` == origin/main (verify live); fast-ok only when clean/fresh/terminal with all required successor probes pass.
 
-## SINGLE DURABLE HANDOFF — SUPERSEDED PREVIOUS TOP (2026-12-25T10:51:49Z, HEAD was e118eabe; watcher pid 6888 + acquisition pid 6890 in flight into eval190cap; cap4 BLOCKED 085426Z; gate190 not sealed)
+## SINGLE DURABLE HANDOFF — SUPERSEDED PREVIOUS TOP (2026-12-25T10:58:00Z, HEAD was a4196af0 checkpoint atop 7ebb9abc9 == origin/main; watcher pid 6888 + acquisition pid 6890 in flight into eval190cap; cap4 BLOCKED 085426Z; gate190 not sealed)
 
 ## SINGLE DURABLE HANDOFF — SUPERSEDED PREVIOUS TOP (2026-12-25T10:47:21Z, HEAD was 12066e54; watcher pid 6888 + acquisition pid 6890 in flight into eval190cap; cap4 BLOCKED 085426Z; gate190 not sealed) — retained history; live top is 2026-12-25T10:58:00Z
 
