@@ -1,10 +1,10 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T08:05:07Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T08:05:07Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T08:05:35Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T08:05:35Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-### LIVE STATE (verified 2026-12-25T08:05:07Z)
-- HEAD `6f8aa088c065a251373941a11f03919567174902` == `origin/main`, working tree clean.
+### LIVE STATE (verified 2026-12-25T08:05:35Z)
+- HEAD `0643b606eb5a36fe122debf0fe60c7f7ff4509ec` == `origin/main`, working tree clean.
 - `.venv-deps` PRESENT. watcher190 ALIVE pid 9757, heartbeat fresh.
 - Attempt 3 COMPLETE and GATED (BLOCKED non-terminal): COMBINED 074826Z (power failure); watcher triggered next_attempt.
 - Attempt 4 IN FLIGHT pid 65032 into `data/raw/eval190cap4` (started 07:48:27Z, ~16 min elapsed; expected ~08:50Z; BTC/ETH pending — NOT done). Do NOT kill/duplicate.
@@ -14,7 +14,7 @@ Cryptocurrency quantitative options surface + options order-flow → tradeable, 
 ### INFERRED INITIAL TASK MESSAGE (2026-12-25T08:05:07Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`.
 
-LIVE STATE: HEAD `6f8aa088` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757; attempt 3 gated BLOCKED non-terminal (COMBINED 074826; power failure); attempt 4 acquisition pid 65032 IN FLIGHT into `data/raw/eval190cap4` (started 07:48:27Z, expected ~08:50Z; NOT done); gate190 NOT SEALED; no sealed COMBINED; no `gate_execute_done` rc0.
+LIVE STATE: HEAD `0643b606` == origin/main clean; `.venv-deps` present; watcher190 alive pid 9757; attempt 3 gated BLOCKED non-terminal (COMBINED 074826; power failure); attempt 4 acquisition pid 65032 IN FLIGHT into `data/raw/eval190cap4` (started 07:48:27Z, expected ~08:50Z; NOT done); gate190 NOT SEALED; no sealed COMBINED; no `gate_execute_done` rc0.
 
 BOTTLENECKS: NONE to remove at process level. Do NOT kill/duplicate watcher190 or attempt-4 acquisition. Power failure is a frozen experiment outcome, not a defect — do NOT tune thresholds. No concurrent wrapper/gate; no fast-stop while non-terminal.
 
