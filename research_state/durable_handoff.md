@@ -4,19 +4,19 @@
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
 ### LIVE STATE (verified 2026-12-25T15:02:06Z)
-- Proof commit `cedb3a59` ancestor of HEAD (verify live). HEAD `e3b1753a` == origin/main (2026-12-25T14:31:24Z handoff checkpoint), clean tree. `.venv-deps` PRESENT.
+- Proof commit `cedb3a59` ancestor of HEAD (verify live). HEAD `f4b38d4b` == origin/main (2026-12-25T14:31:24Z handoff checkpoint), clean tree. `.venv-deps` PRESENT.
 - watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`), heartbeat `working` fresh (15:02:19Z), code_stale:false, max_attempts 6, attempt 5 in flight.
 - Attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z, ~19 min elapsed at 15:02:06Z, ETA ~15:45; dir not yet present). Do NOT kill/duplicate.
 - cap4 BLOCKED (COMBINED `20261225T085426Z`, power/ETH-fill frozen outcome). gate190 NOT SEALED. No sealed COMBINED for cap5; no `gate_execute_done` rc0.
 - EVAL-190 Stage-1 preregistration + replay BUILT. Sealed cost audit present.
 
 ### BOTTLENECKS
-REMOVED this session: stale handoff/HEAD refs corrected to live HEAD `e3b1753a`; single canonical watcher190 + acquisition in flight (no duplicate); `.venv-deps` present. REMAINING and NOT removable: EVAL-190 frozen power/data-availability outcome and the ~62 min acquisition window. Do NOT tune frozen config/thresholds; do NOT fast-stop while gate190 non-terminal.
+REMOVED this session: stale handoff/HEAD refs corrected to live HEAD `f4b38d4b`; single canonical watcher190 + acquisition in flight (no duplicate); `.venv-deps` present. REMAINING and NOT removable: EVAL-190 frozen power/data-availability outcome and the ~62 min acquisition window. Do NOT tune frozen config/thresholds; do NOT fast-stop while gate190 non-terminal.
 
 ### INFERRED INITIAL TASK MESSAGE (2026-12-25T15:02:06Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `e3b1753a` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE pid 6888 (heartbeat fresh 15:02:19Z, code_stale:false, max_attempts 6); attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z, ETA ~15:45, dir not yet present); cap4 BLOCKED `085426Z`; gate190 NOT SEALED; no sealed COMBINED for cap5; no `gate_execute_done` rc0. Do NOT launch a second wrapper, watcher, or acquisition; do NOT gate `--execute` before cap5 is acquired.
+LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `f4b38d4b` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE pid 6888 (heartbeat fresh 15:02:19Z, code_stale:false, max_attempts 6); attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z, ETA ~15:45, dir not yet present); cap4 BLOCKED `085426Z`; gate190 NOT SEALED; no sealed COMBINED for cap5; no `gate_execute_done` rc0. Do NOT launch a second wrapper, watcher, or acquisition; do NOT gate `--execute` before cap5 is acquired.
 
 BOTTLENECKS: REMOVED — stale handoff/HEAD refs; duplicate work (none; one canonical watcher/acquisition in flight); venv present. Remaining binding constraints: EVAL-190 power/data-availability (frozen outcome) and ~62 min acquisition window — NOT removable; do NOT tune thresholds; do NOT fast-stop while non-terminal.
 
@@ -36,9 +36,9 @@ EVAL-190 terminal seal via watcher190 forward caps -> if SEALED rc0: MANDATORY s
 (a) Do NOT start a second wrapper/watcher while pid 6888 runs; verify watcher heartbeat fresh and exactly one acquisition in flight. (b) WAIT ~until 15:45 for cap5 then gate_execute_done (poll ~60s); no concurrent wrapper/gate. (c) On gate_execute_done read COMBINED+outcome: SEALED rc0 -> build chain; BLOCKED non-terminal -> retry unattended (attempt 6 last), never tune; DUE post-window -> block-wait + gate fresh cap. Run full wrapper once after the next gate completes. Never stop on fast rc0 alone while gate190 non-terminal. A green driver is NOT completion by itself.
 
 ### HARD CONSTRAINTS (unchanged)
-No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while an acquisition/gate is in flight. Real proof commit is cedb3a59; HEAD `e3b1753a` (verify live); fast-ok only when clean/fresh/terminal with all required successor probes pass.
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 while an acquisition/gate is in flight. Real proof commit is cedb3a59; HEAD `f4b38d4b` (verify live); fast-ok only when clean/fresh/terminal with all required successor probes pass.
 
-### SUPERSEDED PREVIOUS TOP (2026-12-25T14:31:24Z, HEAD was e3b1753a; watcher190 pid 6888 alive; attempt 5 acquisition started 14:43:29Z; cap4 BLOCKED 085426Z; gate190 not sealed)
+### SUPERSEDED PREVIOUS TOP (2026-12-25T14:31:24Z, HEAD was f4b38d4b; watcher190 pid 6888 alive; attempt 5 acquisition started 14:43:29Z; cap4 BLOCKED 085426Z; gate190 not sealed)
 
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T14:31:24Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T14:31:24Z)
 
