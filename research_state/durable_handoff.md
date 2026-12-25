@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T11:19:15Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T11:19:15Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T11:37:15Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T11:37:15Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
@@ -6,7 +6,7 @@ Cryptocurrency quantitative options surface + options order-flow → tradeable, 
 ### LIVE STATE (verified 2026-12-25T11:19:15Z)
 - Proof commit `cedb3a59` ancestor of HEAD (verified `git merge-base --is-ancestor` rc0). HEAD `df73c6d` == origin/main (handoff-only prose checkpoint atop `fcf22509a`, allowlisted B45/B80, no code change), worktree clean (0 dirty paths). `.venv-deps` PRESENT and importable via PYTHONPATH (numpy/pandas/scipy/pytest); it is a pip `--target` dir with no bin/python3 — expected, not a blocker.
 - watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`, heartbeat `working` fresh at 11:17:19Z, next ~11:22:19Z, code_stale:false, attempt 1 of max_attempts 6).
-- cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (`--underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T10:47:19Z --max-per-expiry 60 --out-dir data/raw/eval190cap --seal`, started 10:47:19Z, ~62 min ETA ~11:49Z, ~30 min remaining at 11:19:15Z). Capture dir now confirmed CREATED and writing: `data/raw/eval190cap/three_way_BTC_20261225T104719Z.json` present and growing (187,722,855 bytes at 11:17Z); no second acquisition launched.
+- cap acquisition IN FLIGHT pid 6890 into `data/raw/eval190cap` (`--underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T10:47:19Z --max-per-expiry 60 --out-dir data/raw/eval190cap --seal`, started 10:47:19Z, ~62 min ETA ~11:49Z, ~12 min remaining at 11:37:15Z). Capture dir present and writing: `data/raw/eval190cap/three_way_BTC_20261225T104719Z.json` growing (180 MB at 11:17Z); no second acquisition launched.
 - cap4 BLOCKED (COMBINED `20261225T085426Z`, power/ETH-fill frozen outcome). gate190 NOT SEALED. No sealed COMBINED for current cap; no `gate_execute_done` rc0.
 - EVAL-190 Stage-1 preregistration `EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z` (B63) + replay `EVAL_190_STAGE1_REPLAY_20261214T184421Z` (B67) BUILT; sealed cost audit `EVAL_190_SEALED_COST_AUDIT` present.
 
