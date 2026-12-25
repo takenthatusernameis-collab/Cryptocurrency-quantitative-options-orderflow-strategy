@@ -1,24 +1,24 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T04:55:40Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T04:55:40Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T05:00:05Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T05:00:05Z)
 
-### WRAPPER RUN RESULT + CURRENT LIVE STATE (2026-12-25T04:55:40Z) — SUPERSEDES THE 04:55:15Z TEXT BELOW
+### WRAPPER RUN RESULT + CURRENT LIVE STATE (2026-12-25T05:00:05Z) — SUPERSEDES THE 04:55:40Z TEXT BELOW
 
-- HEAD `60755375843b46e56e1b8d57187541e65b4a177a` == `origin/main` (B45 handoff-only checkpoint atop proof commit `83756d41f5b520e9e31cdff119bb8b517d938004` / ancestor proof commit `177b7c2572d18281ab98fe04b1b91c43d0cf6876`; working tree clean).
+- HEAD `1cc3d82934a3a9536d87d809084cb232ca0fe751` == `origin/main` (B45 handoff-only checkpoint atop proof commit `83756d41f5b520e9e31cdff119bb8b517d938004` / ancestor proof commit `177b7c2572d18281ab98fe04b1b91c43d0cf6876`; working tree clean).
 - Full canonical wrapper run 2026-12-25T04:31:44Z: overall_ok:true rc0. `.venv-deps` PRESENT (venv_ok:true); driver rc0 2484 tests/27 diagnostics (generated_at 04:27:35Z); audit rc0 PASS; pytest 199 passed; gates 184/185/186 SEALED rc0; step4/5 BLOCKED_NO_CAPTURE accepted (`data/raw/eval185cap` absent — data-presence, not a verdict change); gate189 SEALED rc0; gate190 WAIT_CAPTURE rc10 (ok-to-stop, no capture yet).
 - Baselines `DEFAULT_DRIVER_NOT_BEFORE` / `DEFAULT_AUDIT_NOT_BEFORE` = 2026-12-25T04:27:35Z.
-- **watcher190 ALIVE: pid 9757 (`scripts/eval190_scheduled_stage2.py`), on current code, heartbeat fresh (last `working` 2026-12-25T04:51:41Z).** Child acquisition pid 9759: `scripts/eval60_acquire_three_way.py --underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T04:31:41Z --max-per-expiry 60 --out-dir .../data/raw/eval190cap --seal`. Started 04:31:41Z (~24 min elapsed; ~50–64 min total → expected completion ~05:21–05:35Z). **IN FLIGHT.** `data/raw/eval190cap` not yet present. No `gate_execute_done` yet (0 in watcher log).
+- **watcher190 ALIVE: pid 9757 (`scripts/eval190_scheduled_stage2.py`), on current code, heartbeat fresh (last `working` 2026-12-25T04:56:41Z).** Child acquisition pid 9759: `scripts/eval60_acquire_three_way.py --underlying BTC --underlying ETH --days 3.7 --end 2026-12-25T04:31:41Z --max-per-expiry 60 --out-dir .../data/raw/eval190cap --seal`. Started 04:31:41Z (~28 min elapsed; ~50–64 min total → expected completion ~05:21–05:35Z). **IN FLIGHT.** `data/raw/eval190cap` not yet present. No `gate_execute_done` yet (0 in watcher log).
 - **Latest EVAL-190 gate remains cap4 `20261225T031106Z` BLOCKED non-terminal (power: ETH treatment fills 0 / BTC 14 vs min 30). gate190 NOT SEALED.** No EVAL-191/192 artifacts or gate191/gate192 scripts (do NOT prebuild; contingent on gate190 SEALED).
 - **Bottlenecks REMOVED:** `.venv-deps` rebuilt; watcher190 restarted and acquiring the forward capture unattended. No defect remains; no duplicate/kill needed. Nothing else is running (no watcher191/192, no duplicate watcher190, no concurrent gate/wrapper). The only remaining wait is the network-bound acquisition/gate (~50–64 min total).
 
-### INFERRED INITIAL TASK MESSAGE (2026-12-25T04:55:40Z)
+### INFERRED INITIAL TASK MESSAGE (2026-12-25T05:00:05Z)
 
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. The repo name binds the priority: **cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data**, with strict forward/disjoint evidence, paper-only, never weakening the EVAL-64 floor, and never re-running/re-litigating/re-sealing sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture).
 
-**LIVE STATE (verified 2026-12-25T04:55:40Z):** HEAD `60755375843b46e56e1b8d57187541e65b4a177a` == `origin/main` (allowlisted handoff checkpoint atop proof commit `83756d41f...`); `.venv-deps` PRESENT; watcher190 ALIVE (pid 9757, heartbeat fresh); `data/raw/eval190cap` acquisition IN FLIGHT (started 04:31:41Z; expected completion ~05:21–05:35Z); gate190 NOT SEALED; latest EVAL-190 COMBINED = cap4 `20261225T031106Z` BLOCKED non-terminal; no EVAL-191/192 artifacts (do NOT prebuild). Baselines 2026-12-25T04:27:35Z.
+**LIVE STATE (verified 2026-12-25T05:00:05Z):** HEAD `1cc3d82934a3a9536d87d809084cb232ca0fe751` == `origin/main` (allowlisted handoff checkpoint atop proof commit `83756d41f...`); `.venv-deps` PRESENT; watcher190 ALIVE (pid 9757, heartbeat fresh); `data/raw/eval190cap` acquisition IN FLIGHT (started 04:31:41Z; expected completion ~05:21–05:35Z); gate190 NOT SEALED; latest EVAL-190 COMBINED = cap4 `20261225T031106Z` BLOCKED non-terminal; no EVAL-191/192 artifacts (do NOT prebuild). Baselines 2026-12-25T04:27:35Z.
 
 **BOTTLENECKS: ALL REMOVED** — `.venv-deps` rebuilt, watcher190 alive and acquiring unattended. No defect blocks any session; no session is inefficient. The session's work is to WAIT for the watcher's `gate_execute_done` and then act on the outcome.
 
 **NEXT SESSION ACTIONS (in order; future agents must never avoid the heavy working):**
-1. Verify live state first: `git log -1 --format=%H` (must be `60755375843b46e56e1b8d57187541e65b4a177a` == `origin/main`, or a B45/B48 allowlisted checkpoint atop proof commit `83756d41f5b520e9e31cdff119bb8b517d938004`/`177b7c2572d18281ab98fe04b1b91c43d0cf6876`); confirm watcher190 alive (pid 9757), `.venv-deps` present, `data/raw/eval190cap` acquisition IN FLIGHT (not yet complete), latest EVAL-190 COMBINED = cap4 `20261225T031106Z` BLOCKED non-terminal and gate190 NOT SEALED.
+1. Verify live state first: `git log -1 --format=%H` (must be `1cc3d82934a3a9536d87d809084cb232ca0fe751` == `origin/main`, or a B45/B48 allowlisted checkpoint atop proof commit `83756d41f5b520e9e31cdff119bb8b517d938004`/`177b7c2572d18281ab98fe04b1b91c43d0cf6876`); confirm watcher190 alive (pid 9757), `.venv-deps` present, `data/raw/eval190cap` acquisition IN FLIGHT (not yet complete), latest EVAL-190 COMBINED = cap4 `20261225T031106Z` BLOCKED non-terminal and gate190 NOT SEALED.
 2. WAIT for the watcher's `gate_execute_done` — poll `research_state/EVAL_190_WATCHER_LOG.jsonl` every ~60s. Do NOT run the full wrapper or a concurrent gate while acquisition is in flight; do NOT duplicate/kill watcher190; do NOT fast-stop rc0 while gate190 is non-terminal and a transition is pending; do NOT manual-acquire pre-floor; do NOT tune frozen config/thresholds.
 3. On the next forward-capture `gate_execute_done`: read the new COMBINED artifact `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_<stamp>.json/.md` and the gate190 outcome:
    - SEALED terminal rc0 -> MANDATORY same-session build of EVAL-191 Stage-1 (B63 preregistration -> B67 replay -> frozen gate -> exactly one watcher191), then EVAL-192 (B72-B74), then generic rungs 193+ (B75/B76), then ONE full wrapper in a WAIT_CAPTURE window.
@@ -40,6 +40,11 @@ MANDATORY HEAVY WORK CHECKLIST: (a) Bottlenecks already removed — watcher190 a
 
 No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 is NOT sealed; do not re-run an already-gated capture); never manual-acquire pre-floor; never tune frozen config/thresholds; never manual-bootstrap `.venv-deps`; do NOT fake a proof-recording commit; do NOT hand-edit the allowlist; do NOT delete evidence; do NOT run two wrappers concurrently; do NOT duplicate or kill watcher190 while it is gating.
 
+### SUPERSEDED PREVIOUS TOP (2026-12-25T04:55:40Z, superseded by the CURRENT TOP above)
+
+- HEAD was `60755375843b46e56e1b8d57187541e65b4a177a` == `origin/main` at 04:55:40Z (B45 handoff-only checkpoint atop proof commit `83756d41f...`); advanced to `1cc3d8293` (this handoff refresh) at 05:00:05Z; working tree clean.
+- watcher190 ALIVE pid 9757, heartbeat fresh last `working` 04:56:41Z; acquisition pid 9759 IN FLIGHT since 04:31:41Z, expected completion ~05:21–05:35Z. gate190 NOT SEALED; latest non-terminal BLOCKED cap4 `20261225T031106Z`. Baselines bumped to 2026-12-25T04:27:35Z.
+
 ### SUPERSEDED PREVIOUS TOP (2026-12-25T04:55:15Z, superseded by the CURRENT TOP above)
 
 - HEAD was `200363034d3f5f60995d0561751578d1275bf795` == `origin/main` at 04:17:18Z, advanced to `0d0a1f49` (allowlisted handoff checkpoint, 04:51:05Z) with proof commit `177b7c2572d18281ab98fe04b1b91c43d0cf6876` ancestor; working tree clean.
@@ -49,5 +54,3 @@ No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-l
 ### HISTORICAL STATE (2026-12-25T04:19:19Z, superseded)
 
 HEAD was `f537e3b627830f5ec5fd1d32862c9339d2c39fb5` == `origin/main` at 04:17:18Z; watcher190 was DEAD with `.venv-deps` ABSENT; both bottlenecks removed by the 04:31:44Z full wrapper run. cap1..cap4 all BLOCKED non-terminal; cap5-equivalent `eval190cap` now IN FLIGHT (attempt 1). EVAL-190_SEALED_COST_AUDIT PASS standing. No EVAL-191/192 artifacts or gate191/gate192 scripts (do NOT prebuild).
-
-(End of file)
