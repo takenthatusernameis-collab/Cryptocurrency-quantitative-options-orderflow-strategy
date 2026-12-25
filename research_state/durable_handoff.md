@@ -1,12 +1,12 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T15:12:00Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T15:12:00Z)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-25T15:26:09Z (CURRENT TOP, LIVE-VERIFIED 2026-12-25T15:26:09Z)
 
 ### PRIORITY (bound by repo name Cryptocurrency-quantitative-options-orderflow-strategy)
 Cryptocurrency quantitative options surface + options order-flow → tradeable, net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
 ### LIVE STATE (verified 2026-12-25T15:12:00Z)
-- Proof commit `cedb3a59` ancestor of HEAD (verify live). HEAD `ed314903` == origin/main (2026-12-25T15:07:01Z handoff-only checkpoint atop f4b38d4b; B45/B80 allowlisted), clean tree 0 dirty. `.venv-deps` PRESENT.
+- Proof commit `cedb3a59` ancestor of HEAD (verify live). HEAD `2f25cb12` == origin/main (2026-12-25T15:25:42Z handoff checkpoint atop ed314903; B45/B80 allowlisted), clean tree 0 dirty. `.venv-deps` PRESENT.
 - watcher190 ALIVE pid 6888 (`scripts/eval190_scheduled_stage2.py`), heartbeat `working` (last log 15:07:19Z, 5-min interval; next due ~15:12:19Z), code_stale:false, max_attempts 6, attempt 5 in flight.
-- Attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z; ~29 min elapsed at 15:12:00Z; ETA ~15:38–15:45 by the ~55–62 min attempt precedent; dir not yet present). Do NOT kill/duplicate.
+- Attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` (started 14:43:29Z; BTC captured 15:13Z 182MB `three_way_BTC_20261225T144329Z.json`; ETH pending expected, ETA ~15:45; dir present). Do NOT kill/duplicate.
 - cap4 BLOCKED at COMBINED `20261225T144328Z` (gate rc 1, action next_attempt, sealed false; cap4 acquired 14:38:28Z). gate190 NOT SEALED. No sealed COMBINED for cap5; no `gate_execute_done` rc0.
 - EVAL-190 Stage-1 preregistration + replay BUILT. Sealed cost audit present.
 
@@ -16,7 +16,7 @@ REMOVED this session: stale cap4 stamp corrected to the real cap4 COMBINED `2026
 ### INFERRED INITIAL TASK MESSAGE (2026-12-25T15:12:00Z)
 You are resuming `Cryptocurrency-quantitative-options-orderflow-strategy`. Priority bound by repo name: crypto options surface + options order-flow → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only, never weaken EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..189 or `src/` (EVAL-190 NOT sealed; do not re-run an already-gated capture).
 
-LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `ed314903` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE pid 6888 (heartbeat last 15:07:19Z, code_stale:false, max_attempts 6); attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` since 14:43:29Z, ETA ~15:38–15:45, dir not yet present; cap4 BLOCKED `20261225T144328Z` (not `085426Z`); gate190 NOT SEALED; no sealed cap5 COMBINED; no `gate_execute_done` rc0. Do NOT launch a second watcher or acquisition; do NOT `--execute` before cap5 is acquired. The canonical full driver is allowed/required once this session and probes the in-flight cap5 read-only (B81) without gating or duplicating it.
+LIVE STATE: proof commit `cedb3a59` ancestor of HEAD; HEAD `2f25cb12` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE pid 6888 (heartbeat last 15:07:19Z, code_stale:false, max_attempts 6); attempt 5 acquisition IN FLIGHT into `data/raw/eval190cap5` since 14:43:29Z, BTC captured 15:13Z, ETH pending, ETA ~15:45, dir present; cap4 BLOCKED `20261225T144328Z` (not `085426Z`); gate190 NOT SEALED; no sealed cap5 COMBINED; no `gate_execute_done` rc0. Do NOT launch a second watcher or acquisition; do NOT `--execute` before cap5 is acquired. The canonical full driver is allowed/required once this session and probes the in-flight cap5 read-only (B81) without gating or duplicating it.
 
 BOTTLENECKS: REMOVED — stale cap4 stamp and stale HEAD refs; duplicate-work risk (one canonical watcher/acquisition); venv present. Remaining binding constraints: EVAL-190 frozen BLOCKED outcome and ~55–62 min acquisition window (attempt 5 of 6) — NOT removable; do NOT tune; do NOT fast-stop while DUE/BLOCKED_RECORDED.
 
