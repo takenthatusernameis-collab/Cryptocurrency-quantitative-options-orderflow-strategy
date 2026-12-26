@@ -1,22 +1,22 @@
 # EVAL_187_REAL_DATA_READINESS_AUDIT — real-data readiness audit (non-verdict)
 
-- Generated: `2026-12-26T01:26:31Z`
+- Generated: `2026-12-26T02:58:38Z`
 - Task: `EVAL187-REAL-DATA-READINESS-AUDIT`
 - Verdict rung: `False`
 - Audit status: **PASS**
-- Captures scanned: `14`
-- Bytes scanned: `1729347277`
-- Records scanned: `6143738`
-- Surface snapshots: `11045`
-- Option trades: `55475`
-- Perp candles: `52214`
-- OKX perp trades: `6025004`
+- Captures scanned: `18`
+- Bytes scanned: `2485773594`
+- Records scanned: `8121663`
+- Surface snapshots: `15313`
+- Option trades: `72631`
+- Perp candles: `72218`
+- OKX perp trades: `7961501`
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| OK | 14 |
+| OK | 18 |
 | SPARSE | 0 |
 | DEGENERATE | 0 |
 | ERROR | 0 |
@@ -37,6 +37,10 @@
 | data/raw/eval190cap2/three_way_ETH_20261225T230742Z.json | ETH | OK | 319680.0 | 1067 | 241410 | 2802 | 5001 | 446135 |  |
 | data/raw/eval190cap3/three_way_BTC_20261226T000519Z.json | BTC | OK | 319680.0 | 1067 | 266012 | 5853 | 5001 | 533803 |  |
 | data/raw/eval190cap3/three_way_ETH_20261226T000519Z.json | ETH | OK | 319680.0 | 1067 | 243126 | 2805 | 5001 | 437934 |  |
+| data/raw/eval190cap4/three_way_BTC_20261226T010256Z.json | BTC | OK | 319680.0 | 1067 | 267615 | 5825 | 5001 | 533636 |  |
+| data/raw/eval190cap4/three_way_ETH_20261226T010256Z.json | ETH | OK | 319680.0 | 1067 | 244693 | 2793 | 5001 | 436835 |  |
+| data/raw/eval190cap5/three_way_BTC_20261226T020029Z.json | BTC | OK | 319680.0 | 1067 | 269274 | 5753 | 5001 | 533767 |  |
+| data/raw/eval190cap5/three_way_ETH_20261226T020029Z.json | ETH | OK | 319680.0 | 1067 | 246348 | 2785 | 5001 | 432259 |  |
 | data/raw/eval60/three_way_BTC_20261115T232807Z.json | BTC | OK | 86400.0 | 289 | 28711 | 3068 | 1441 | 356839 |  |
 | data/raw/eval60/three_way_ETH_20261116T001342Z.json | ETH | OK | 86400.0 | 289 | 75179 | 4289 | 1441 | 231050 |  |
 | data/raw/eval61/three_way_BTC_20261116T005923Z.json | BTC | OK | 86400.0 | 289 | 74998 | 6872 | 1441 | 337531 |  |
