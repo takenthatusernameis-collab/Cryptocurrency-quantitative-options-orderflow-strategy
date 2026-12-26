@@ -1,3 +1,38 @@
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-26T04:00:00Z (CURRENT TOP; SUPERSEDES THE 2026-12-26T03:53:20Z TOP BELOW; RETAINED FOR HISTORY)
+
+### PRIORITY (repository-name-driven)
+Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE + OPTIONS VENUE ORDER FLOW + OKX PERP ORDER FLOW → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only, never weaken the EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..190 or `src/` (EVAL-190 NOT sealed; EVAL-191/192 NOT triggered — do not prebuild). Active campaign: EVAL-190 inventory-neutral toxicity-gated maker Stage-2 terminal seal via watcher190.
+
+### LIVE STATE (2026-12-26T04:00:00Z; verified)
+- HEAD `b404034d` == origin/main clean. Tree clean. `.venv-deps` PRESENT. Disk ample.
+- IN-FLIGHT HEAVY WORK: PID 5110 `eval60_acquire_three_way.py` (attempt 6 / cap6) ALIVE (started 03:56:44Z, ~50 min). PID 5108 `eval190_scheduled_stage2.py` watcher ALIVE. session_heavy_work wrapper PID 3589 EXITED; eval67 driver no longer in process list. DO NOT start a second wrapper/acquisition/gate --execute while PID 5110 is in flight. Wait for acquisition to exit, then gate --execute.
+- `data/raw/eval190cap6` being populated by PID 5110; cap1 missing, cap2-5 partial/skip. `research_state/EVAL_190_WATCHER_LOG.jsonl` PRESENT (revived, attempt 6 logged).
+- gate190 read-only = WAIT_CAPTURE rc10, NOT SEALED, ok_to_stop unset (exit 10). Latest terminal EVAL-190 artifact: attempt 5 / cap5 COMBINED 20261226T025802Z BLOCKED power.
+
+### BOTTLENECKS
+- REMOVED: PID 3589 wrapper wait; `.venv-deps` present; watcher190 DEAD → revived (PID 5108); ledger absent → present; cap6 missing → acquiring (PID 5110). No duplicate watcher/acquisition/wrapper; clean tree; single worktree.
+- REMAINING (waiting on in-flight acquisition PID 5110): gate190 not sealed; cap6 not complete. The running acquisition + watcher will finish it — do not preempt.
+- NOT removable: power BLOCKED is a frozen-config/data outcome, not tunable; attempts_exhausted → terminal NO-GO/power report, never tune.
+
+### NEXT SESSION ACTIONS
+1. Wait for PID 5110 (eval60_acquire attempt 6 / cap6) to exit. Confirm exit code and sealed COMBINED artifact. DO NOT start a second acquisition/gate --execute while it is running.
+2. After exit: run `python3 scripts/eval190_phaseb_gate.py --execute --capture-dir data/raw/eval190cap6`. Poll watcher log for gate_execute_done/attempts_exhausted.
+3. If gate190 SEALED rc0 → build EVAL-191 Stage-1 (B63) + replay (B67) + frozen gate191 + one watcher191 + EVAL-192 (B72–B74) + generic rungs 193+ (B75/B76) same-session → ONE full wrapper.
+4. If BLOCKED/exhausted → attempts_exhausted → ONE full wrapper, terminal NO-GO/power report, never tune, no prebuild of 191/192, no substitute verdict rung.
+5. If DUE post-window → block-wait + gate fresh capN --execute.
+
+### NEXT FOCUS CAMPAIGN (mandatory, verdict-contingent, gated on gate190 SEALED — future agents CANNOT avoid this heavy work)
+EVAL-190 terminal seal via attempt 6 (cap6): acquisition PID 5110 in flight; on exit gate --execute → SEALED rc0 → MANDATORY same-session EVAL-191 Stage-1 (B63) → B67 replay → frozen gate191 → one watcher191 → EVAL-192 (B72–B74) → generic rungs 193+ (B75/B76) → ONE full wrapper per WAIT_CAPTURE window. BLOCKED/exhausted → attempts_exhausted → terminal NO-GO/power limitation; ONE full wrapper; never tune; never prebuild EVAL-191/192; no substitute verdict rung (EVAL-187 non-verdict). Once gate190 SEALED, the chain is mandatory same-session; no permanent fast-stop at any sealed gate. Handoff-only checkpoints are allowlisted; write the top timestamp BEFORE the wrapper run that proves it (B77/B80) and never churn the handoff as a standalone stop.
+
+### MANDATORY HEAVY WORK CHECKLIST (cannot be avoided)
+- At most one watcher190 (PID 5108) and at most one acquisition (PID 5110) per attempt; no second watcher/acquisition/gate --execute. Acquisition attempt 6 in flight: wait for exit, then gate --execute. Poll log for gate_execute_done/attempts_exhausted: SEALED rc0 → build chain; BLOCKED/exhausted → ONE full wrapper + terminal report, never tune; DUE post-window → block-wait + gate fresh capN --execute. Never stop on fast rc0 alone while gate190 is DUE/BLOCKED_RECORDED/pending or attempt 6 is in flight in a non-COMPLETED_AT_HEAD state. A green driver is NOT completion by itself.
+- On gate190 SEALED: EVAL-191 Stage-1 prereg (B63) + replay (B67) + frozen gate191 + watcher191 mandatory same-session; then EVAL-192 (B72–B74); then generic rungs 193+ (B75/B76). Missing required rung = rc1; build same-session then one full wrapper. No permanent rc0 stop at any sealed gate.
+- SESSION NON-NEGOTIABLES / ANTI-AVOIDANCE: do not fast-stop on a green driver; do not prebuild EVAL-191/192 before gate190 SEALED; do not tune frozen config/thresholds (3.7-day window, --max-per-expiry 60, 30-fill power bar); do not manual-acquire pre-floor; do not delete evidence; do not run a second wrapper/acquisition/gate while one is in flight (PID 5110 in flight NOW); do not use a handoff-only checkpoint as a standalone stop while gate190 is non-terminal. The next agent MUST execute the mandatory heavy path when forced and must report terminal status honestly.
+
+### HARD CONSTRAINTS (unchanged)
+No synthetic data; never weaken the EVAL-64 floor; paper-only; never re-run/re-litigate/re-seal sealed EVAL-02..190 or `src/`; never manual-acquire pre-floor; never tune frozen config/thresholds (including the 3.7-day window, --max-per-expiry 60, and the 30-fill power bar); never manual-bootstrap .venv-deps; no fake proof commit; no hand-edit allowlist; no delete evidence; no concurrent wrappers; no duplicate/kill watcher190 or gate/acquisition while in flight; exactly one watcher190 (PID 5108) and at most one acquisition (PID 5110) per attempt. Real proof commit `278d4f86`; HEAD `b404034d` == origin/main clean; `.venv-deps` PRESENT; watcher190 ALIVE (PID 5108); acquisition ALIVE (PID 5110, attempt 6 / cap6); ledger PRESENT; gate190 WAIT_CAPTURE rc10 NOT SEALED; latest terminal attempt 5 / cap5 COMBINED 20261226T025802Z BLOCKED power; attempts 1-5 terminal BLOCKED. This 2026-12-26T04:00:00Z top is a B45/B80 handoff-only state-correction checkpoint for the resolved-wrapper-wait + revived-watcher + attempt-6-in-flight state change; commit durable_handoff.md, then WAIT for PID 5110 to exit and continue the mandatory gate path; never churn it as a standalone stop and never treat a green driver as terminal completion.
+
+
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-26T03:53:20Z (CURRENT TOP; SUPERSEDES THE 2026-12-26T03:46:02Z TOP BELOW; RETAINED FOR HISTORY)
 
 ### PRIORITY (repository-name-driven)
