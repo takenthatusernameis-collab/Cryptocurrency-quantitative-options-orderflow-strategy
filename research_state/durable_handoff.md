@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-26T18:29:42Z (CURRENT TOP; SUPERSEDES ALL PRIOR TOPS INCLUDING 18:08:00Z; PRIOR CHURN TRIMMED)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-26T18:37:30Z (CURRENT TOP; SUPERSEDES 18:29:42Z; attempt-2 gate BLOCKED rc1 18:33:19Z; attempt-3 acquisition in flight into eval190cap3; watcher190 pid 5539 alive/current)
 
 ### PRIORITY (repository-name-driven)
 Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE + OPTIONS VENUE ORDER FLOW + OKX PERP ORDER FLOW → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only, never weaken the EVAL-64 floor, never re-run/re-litigate/re-seal sealed EVAL-02..190 or `src/`; never tune frozen config/thresholds; never manual-acquire pre-floor; no synthetic data.
