@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T20:52Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T21:11:55Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
-### OPERATOR INSTRUCTION THIS SESSION (2026-12-27T20:52Z)
+### OPERATOR INSTRUCTION THIS SESSION (2026-12-27T21:11:55Z)
 
 The operator asked for the most relevant inferred timestamped clear initial task message to be left in this single durable handoff; for any blocked or inefficient sessions, the bottlenecks to be removed so significant progress can continue; and, absent explicit directions, for the next focus campaign to be built so that future agents can never avoid doing heavy working. Explicit directions ARE PRESENT (EVAL-190 is the sole active campaign; gate190 IS NOT SEALED — latest COMBINED BLOCKED at 2026-12-27T20:46:00Z, capture eval190cap4, 334 blocked / 0 terminal artifacts), so NO new rung (191/192/193) is prebuilt or invented. This handoff is that message. The only armed continuation is ONE one-shot wakeup re-armed at 2026-12-27T20:52Z for 2026-12-27T23:20:49Z (this session had NO armed wakeup — `cron_list` empty — so exactly one was re-armed; cancel any duplicate). The canonical full heavy wrapper is mandatory while gate190 is unsealed; never fast-stop.
 
@@ -18,7 +18,7 @@ Explicit directions ARE PRESENT (EVAL-190 active); do NOT prebuild EVAL-191/192/
 
 MANDATORY HEAVY WORK (cannot be avoided; future agents may not fast-stop, substitute synthetic/low-floor data, or re-litigate sealed rungs): while gate190 is unsealed this session MUST NOT fast-stop or end without running at least ONE canonical full heavy wrapper after the in-flight watcher/acquisition/gate finishes; a session starting into an in-flight watcher/acquisition/gate MUST wait for it and then run the one canonical full wrapper before ending. NEVER fast-stop while gate190 is unsealed. Fast mode mechanically requires gate190 SEALED AND watcher190 alive on current code AND every verdict-contingent successor probe (B68–B76: eval191/192/193 Stage-1 preregistration, B67-shaped replay in [seal stamp, now], frozen-contract gate + watcher alive, and generic successor ok). Any missing required preregistration/replay/successor, a dead/stale watcher190, a DUE/not-ok gate190, or a not-ok-to-stop gate189 forces rc1: build the missing pieces same-session per the B63→B67→gate191/watcher191→B72–B74–B75 pattern, then run one full wrapper. No SEALED gate at any rung can ever be a permanent rc0 stop. Do not mistake watcher heartbeat 'working' lines for progress (progress = acquire_done/gate_execute_done/capture files); authoritative Stage-1 replay = research_state/EVAL_190_STAGE1_REPLAY_20261214T184421Z.json (ok:true).
 
-### CURRENT STATE AT 2026-12-27T20:52Z (verified)
+### CURRENT STATE AT 2026-12-27T21:11:55Z (verified)
 
 - watcher190 PID 3872 alive, started 16:24:44Z, PPID 1; log research_state/EVAL_190_WATCHER_LOG.jsonl last event "working" at 20:49:44Z (heartbeat continues; not progress).
 - Attempt-4: acquire_done 20:40:46Z rc0 (data/raw/eval190cap4); gate_execute_done 2026-12-27T20:46:01Z rc1 sealed=false (BLOCKED, latest COMBINED 20261227T204600Z, 334 blocked artifacts, 0 terminal); attempt-5 acquire_start 20:46:01Z IN FLIGHT (data/raw/eval190cap5, ~60 min). Projected: attempt-5 acquire_done ~21:46Z / gate_done ~21:51Z; attempt-6 acquire_done ~22:52Z / gate_done ~22:57Z; attempts_exhausted ~22:58Z.
@@ -27,7 +27,7 @@ MANDATORY HEAVY WORK (cannot be avoided; future agents may not fast-stop, substi
 - No duplicate/stale watcher/gate/acquisition; no concurrent wrapper/session. HEAD fe93a58b3a518eaca07f80b5f51a23cb5dae5292 == origin/main, worktree clean (B77/B80 proof-recording checkpoint; B77+B80 handoff-top churn rule applies — do not add non-allowlisted non-proof work atop it without a full wrapper).
 - The frozen floor/power block and the 6-attempt cycle are FROZEN and NOT tunable — no bottleneck removal by interference is permitted or required; interfering would CREATE the bottleneck. The BLOCKED is under-floor/under-power, never NO-GO.
 
-### BOTTLENECK ASSESSMENT / REMOVAL (verified 2026-12-27T20:52Z)
+### BOTTLENECK ASSESSMENT / REMOVAL (verified 2026-12-27T21:11:55Z)
 
 - Exactly one watcher190 (PID 3872) and one in-flight attempt-5 acquisition (PID 26059, eval60_acquire_three_way.py, out-dir eval190cap5). No duplicate/stale watcher/gate/acquisition, no concurrent wrapper/session. No removable defect exists in the frozen cycle: the ~60-min acquisition cadence and 6-attempt cap are frozen; touching them (manual-gate, manual-acquire, killing the watcher, tuning thresholds) would create the bottleneck and violate the charter.
 - The only removable bottleneck is the DEFERRAL / UNARMED-CONTINUATION risk: the prior session armed wku_2b92dd6b4001tR7FmmW0gWtAFd for 2026-12-27T23:20:49Z, but that wakeup is not present in this session (`cron_list` empty), leaving a gap with no automatic continuation. Removed by re-arming exactly ONE one-shot wakeup due 2026-12-27T23:20:49Z (and cancelling any duplicate). This guarantees the next turn runs the one canonical full wrapper instead of idle-blocking.
