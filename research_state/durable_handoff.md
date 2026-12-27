@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T20:40Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T20:47Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
@@ -21,7 +21,7 @@ MANDATORY HEAVY WORK (cannot be avoided; future agents may not fast-stop, substi
 ### CURRENT STATE AT 2026-12-27T20:40Z (verified)
 
 - watcher190 PID 3872 alive, started 16:24:44Z, PPID 1; log research_state/EVAL_190_WATCHER_LOG.jsonl last event "working" at 20:39:44Z (heartbeat continues; not progress).
-- Attempt-4: acquire_done 20:40:46Z rc0 (data/raw/eval190cap4); gate_execute_start 20:40:46Z IN FLIGHT (PID 25629 gate + PID 25630 replay, CPU active). Projected: attempt-4 gate_done ~20:46Z; attempt-5 acquire_done ~21:47Z / gate_done ~21:52Z; attempt-6 acquire_done ~22:53Z / gate_done ~22:57Z, attempts_exhausted ~22:58Z. Safe continuation wakeup 23:20Z.
+- Attempt-4: acquire_done 20:40:46Z rc0 (data/raw/eval190cap4); gate_execute_done 2026-12-27T20:46:01Z rc1 sealed=false (BLOCKED, latest COMBINED 20261227T204600Z, 335 blocked artifacts, 0 terminal); attempt-5 acquire_start 20:46:01Z IN FLIGHT (data/raw/eval190cap5, ~60 min). Projected: attempt-5 gate_done ~21:51Z; attempt-6 acquire_done ~22:52Z / gate_done ~22:57Z; attempts_exhausted ~22:58Z. Safe continuation wakeup 23:20Z.
 - Latest EVAL-190 COMBINED artifact: EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261227T194041Z.json, verdict BLOCKED, generated_at 2026-12-27T19:40:41Z, capture_dir data/raw/eval190cap3, is_verdict_rung true but sealed=false. gate190 detect_seal: sealed=false, 334 blocked artifacts, 0 terminal artifacts; floor_ok=false, power_ok=false, pooled_eval_bars=1000 vs min 790, treatment fills BTC 3 / ETH 0 vs min 30 per underlying, forward_disjoint_ok=true.
 - Watcher cadence evidence (log): attempt1 acquire_done 17:24:27Z / gate 17:29:30Z; attempt2 18:30:01Z / 18:35:05Z; attempt3 19:35:34Z / 19:40:42Z; attempt4 20:40:46Z / gate in flight. Each attempt ~60-65 min acquire + ~5 min gate.
 - No duplicate/stale watcher/gate/acquisition; no concurrent wrapper/session. The frozen floor/power block and the 6-attempt cycle are FROZEN and NOT tunable — no bottleneck removal by interference is permitted or required; interfering would CREATE the bottleneck. The BLOCKED is under-floor/under-power, never NO-GO.
