@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:06:50Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:09:16Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
@@ -60,5 +60,7 @@ ONE pending one-shot wakeup due 2026-12-27T23:20:54Z (armed 2026-12-27T23:00:45Z
 - 2026-12-27T22:41Z: proving full wrapper green (proof commit c4ea4a71c, baselines bumped 22:41:42Z) — the 22:33 mint's proving wrapper is now GREEN.
 - 2026-12-27T22:46:24Z: prior handoff refresh (top 22:46:24Z, wakeup wku_2b9b3b3fa001LJzxmhJpNFnSbE due 23:20:54Z); superseded by this 23:00:45Z mint.
 - 2026-12-27T23:00:45Z: this handoff refresh (new top, new inferred initial task message, one wakeup armed wku_2b9b3b3fa001LJzxmhJpNFnSbE due 23:20:54Z) — a B80 provenance-proven prose-only (B45-allowlisted) edit atop proven tree c4ea4a71c; no full wrapper required to prove it; next session fast-stops unless watcher dies/goes stale, proofs stale, or gate190 SEALED/attempts_exhausted. data/raw/eval190cap now EXISTS and acquisition attempt 1/6 is in flight (~23:05Z completion).
+
+- 2026-12-27T23:09:16Z: handoff refresh (top bumped to 23:09:16Z) — B80 provenance-proven prose-only refresh atop proven tree c4ea4a71c; no full wrapper required; inferred initial task message for next session re-issued; watcher190 + acquisition attempt 1/6 still ALIVE; one wakeup wku_2b9b3b3fa001LJzxmhJpNFnSbE due 23:20:54Z remains armed; no duplicate.
 
 (End of file)
