@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T21:11:55Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T21:19:48Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
@@ -45,7 +45,7 @@ Wrapper B75: generic successor engine (`scripts/session_heavy_work.py`, rungs 19
 
 ### SCHEDULED CONTINUATION
 
-ONE pending one-shot wakeup due 2026-12-27T23:20:49Z (armed 2026-12-27T20:52Z in this session; the prior session's wku_2b92dd6b4001tR7FmmW0gWtAFd is not present here). Do NOT schedule a duplicate wakeup. If the watcher reaches attempts_exhausted or gate190 SEALED earlier, the wakeup still runs the single full wrapper (idempotent classification: SEALED → build next rung; exhausted → revive watcher190 and continue).
+ONE pending one-shot wakeup due 2026-12-27T23:20:49Z (armed 2026-12-27T21:19:48Z in this session, id wku_2b9602694001IkWRltreEAgFBJ; the prior session's wku_2b92dd6b4001tR7FmmW0gWtAFd is not present here). Do NOT schedule a duplicate wakeup. If the watcher reaches attempts_exhausted or gate190 SEALED earlier, the wakeup still runs the single full wrapper (idempotent classification: SEALED → build next rung; exhausted → revive watcher190 and continue).
 
 ### NEXT SESSION CHECKLIST
 
