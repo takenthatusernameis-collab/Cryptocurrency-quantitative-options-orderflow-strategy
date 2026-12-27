@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:46:26Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:51:28Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
@@ -66,3 +66,5 @@ ONE pending one-shot wakeup due 2026-12-28T00:21:39Z (armed 2026-12-27T23:23:58Z
 - 2026-12-27T23:23:58Z: prior handoff refresh (top 23:23:58Z, wakeup wku_2b9cf48fe001Xeoqlbi0Vqm7z3 due 00:21:39Z); superseded by this 23:32:25Z mint.
 - 2026-12-27T23:29:47Z: checkpoint commit a2820c64b committed this handoff refresh atop proven tree c4ea4a71c (HEAD == origin/main == a2820c64b).
 - 2026-12-27T23:32:25Z: this handoff refresh (new top, new inferred initial task message, one wakeup armed wku_2b9cf48fe001Xeoqlbi0Vqm7z3 due 00:21:39Z) — a B80 provenance-proven prose-only (B45-allowlisted) edit atop proven tree c4ea4a71c; no full wrapper required; heavy wrapper PID 10146 and acquisition PID 9954 in flight; next session fast-stops unless watcher dies/goes stale, proofs stale, or gate190 SEALED/attempts_exhausted; otherwise runs ONE full heavy wrapper after attempt 2's cycle completes.
+
+- 2026-12-27T23:51:28Z: handoff refresh (top 23:51:28Z, no new wakeup — continuing to use wku_2b9cf48fe001Xeoqlbi0Vqm7z3 due 00:21:39Z) — a B80 provenance-proven prose-only (B45-allowlisted) edit atop proven tree c4ea4a71c; no full wrapper required; heavy wrapper PID 10146 and acquisition PID 9954 in flight; next session fast-stops unless watcher dies/goes stale, proofs stale, or gate190 SEALED/attempts_exhausted; otherwise runs ONE full heavy wrapper after attempt 2 cycle completes.
