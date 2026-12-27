@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:00:45Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T23:06:50Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
