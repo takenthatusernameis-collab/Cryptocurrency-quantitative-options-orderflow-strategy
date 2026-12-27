@@ -1,10 +1,10 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T21:40:29Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T21:48:44Z (READ THIS FIRST — SUPERSEDES ALL EARLIER PROSE)
 
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repo-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
 
-### OPERATOR INSTRUCTION THIS SESSION (2026-12-27T21:40:29Z)
+### OPERATOR INSTRUCTION THIS SESSION (2026-12-27T21:48:44Z)
 
-The operator asked for the most relevant inferred timestamped clear initial task message to be left in this single durable handoff; for any blocked or inefficient sessions, the bottlenecks to be removed so significant progress can continue; and, absent explicit directions, for the next focus campaign to be built so that future agents can never avoid doing heavy working. Explicit directions ARE PRESENT (EVAL-190 is the sole active campaign; gate190 IS NOT SEALED — latest COMBINED BLOCKED at 2026-12-27T20:46:00Z, capture eval190cap4, 334 blocked / 0 terminal artifacts), so NO new rung (191/192/193) is prebuilt or invented. This handoff is that message. The only removable bottleneck was the DEFERRAL / UNARMED-CONTINUATION risk: cron_list was EMPTY (the prior armed wakeup had lapsed), leaving a gap with no automatic continuation. Removed by re-arming exactly ONE one-shot wakeup due 2026-12-27T23:20:49Z (id wku_2b976e17a0012haFm3sbBpJtIZ; cancel any duplicate). The canonical full heavy wrapper is mandatory while gate190 is unsealed; never fast-stop.
+The operator asked for the most relevant inferred timestamped clear initial task message to be left in this single durable handoff; for any blocked or inefficient sessions, the bottlenecks to be removed so significant progress can continue; and, absent explicit directions, for the next focus campaign to be built so that future agents can never avoid doing heavy working. Explicit directions ARE PRESENT (EVAL-190 is the sole active campaign; gate190 IS NOT SEALED — latest COMBINED BLOCKED at 2026-12-27T20:46:00Z, capture eval190cap4, 334 blocked / 0 terminal artifacts), so NO new rung (191/192/193) is prebuilt or invented. This handoff is that message. The only removable bottleneck was the DEFERRAL / UNARMED-CONTINUATION risk: cron_list was EMPTY (the prior armed wakeup had lapsed), leaving a gap with no automatic continuation. Removed by re-arming exactly ONE one-shot wakeup due 2026-12-27T23:20:54Z (id wku_2b97a60ee0018VagKPHAYOfuMV; cancel any duplicate). The canonical full heavy wrapper is mandatory while gate190 is unsealed; never fast-stop.
 
 ### INFERRED INITIAL TASK MESSAGE (verbatim for the next agentic session)
 
@@ -45,7 +45,7 @@ Wrapper B75: generic successor engine (`scripts/session_heavy_work.py`, rungs 19
 
 ### SCHEDULED CONTINUATION
 
-ONE pending one-shot wakeup due 2026-12-27T23:20:49Z (armed 2026-12-27T21:40:29Z in this session, id wku_2b976e17a0012haFm3sbBpJtIZ). Do NOT schedule a duplicate wakeup. If the watcher reaches attempts_exhausted or gate190 SEALED earlier, the wakeup still runs the single full wrapper (idempotent classification: SEALED → build next rung; exhausted → revive watcher190 and continue).
+ONE pending one-shot wakeup due 2026-12-27T23:20:54Z (armed 2026-12-27T21:48:44Z in this session, id wku_2b97a60ee0018VagKPHAYOfuMV). Do NOT schedule a duplicate wakeup. If the watcher reaches attempts_exhausted or gate190 SEALED earlier, the wakeup still runs the single full wrapper (idempotent classification: SEALED → build next rung; exhausted → revive watcher190 and continue).
 
 ### NEXT SESSION CHECKLIST
 
