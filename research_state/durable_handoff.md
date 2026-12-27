@@ -1,4 +1,6 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T14:06:02Z (CURRENT TOP, REFRESHED)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-27T14:14:00Z (CURRENT TOP, REFRESHED)
+
+REFRESH NOTE (2026-12-27T14:14:00Z): attempt 5 acquisition completed (acquire_done 14:09:36Z); attempt-5 gate executed 14:13:33Z → BLOCKED (gate_rc 1, action next_attempt, sealed false); new artifact `EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261227T141332Z.json` (BLOCKED). Attempt 6 acquisition is NOW IN FLIGHT (PID 27263, child of watcher190 PID 4835, started 14:13:33Z, out-dir data/raw/eval190cap6). Watcher190 (PID 4835) still alive. Do NOT interfere; wait for attempts_exhausted (~15:05–15:10Z) or a seal, then run ONE canonical full wrapper.
 
 ### INFERRED INITIAL TASK (READ THIS FIRST — CLEAR, PRIORITIZED, TIMESTAMPED)
 Repository: Cryptocurrency-quantitative-options-orderflow-strategy. Priority (repository-name-driven): crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) + options order-flow alpha → tradeable net-of-cost alpha on REAL public data (Deribit options + OKX perp), strict forward/disjoint evidence, paper-only; never weaken EVAL-64 floor; never re-run/re-litigate/re-seal sealed EVAL-02..190 or src/; never tune frozen config/thresholds; never manual-acquire pre-floor; no synthetic data.
