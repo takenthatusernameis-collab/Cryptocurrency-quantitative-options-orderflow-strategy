@@ -1,5 +1,5 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T13:53:00Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
-### 2026-12-28T13:53:00Z CURRENT-STATE (attempt 5/6 acquisition IN FLIGHT — DO NOT TOUCH)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T13:53:38Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+### 2026-12-28T13:53:38Z CURRENT-STATE (attempt 5/6 acquisition IN FLIGHT — DO NOT TOUCH)
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
 - HEAD == origin/main == 496a994e8d0afb00611a8d31813ea6cd4da56a0e (clean, pushed; handoff-only docs checkpoint atop proof commit 20b5657c23b27a64f96464a7788ae022033a09fb). Confirm HEAD == origin/main; treat any handoff-only checkpoint atop it as allowlisted (B45/B46). .venv-deps is PRESENT (venv_ok:true); the wrapper ensure_venv() auto-rebuilds it if absent — never manual-bootstrap, never a blocker excuse.
 - watcher190 ALIVE (PID 3645, `eval190_scheduled_stage2.py`, started 09:57Z, current code; heartbeats healthy through 2026-12-28T13:52:31Z). Exactly one watcher190 running. BOTTLENECK REMOVED (was dead; now alive on current code).
@@ -9,11 +9,11 @@
 - BOTTLENECK REVIEW / REMOVED: watcher190 alive on current code; exactly one watcher190, no duplicate watcher/gate/wrapper/full-wrapper; no pending wakeup (arming exactly one at 14:23Z); venv present. The in-flight sequential acquisition (BTC then ETH, ~28 min each) is the MANDATED frozen acquisition cadence, NOT a bottleneck — do NOT parallelize, kill, or pre-empt it (would violate frozen acquisition/floor/disjointness). Do not start a full wrapper while the acquisition is in flight (watcher alive). Nothing to kill or override.
 - EVAL-184/185/186/188/189 SEALED `NO-GO CONFIRMED (PASS)` (EVAL-186 `20261126T021741Z`; EVAL-189 `20261214T175742Z`). EVAL-187 is non-verdict, never emits GO/NO-GO, never replaces EVAL-186/190. data/raw/eval185cap ABSENT (expected on this checkout; BLOCKED_NO_CAPTURE is data-presence, not a verdict change).
 
-### 2026-12-28T13:53:00Z SESSION CONFIRMATION (top initial message above remains authoritative)
+### 2026-12-28T13:53:38Z SESSION CONFIRMATION (top initial message above remains authoritative)
 - HEAD == origin/main == 496a994e8d0afb00611a8d31813ea6cd4da56a0e (clean allowlisted handoff-only docs checkpoint atop proof commit 20b5657c2; confirm HEAD == origin/main; treat any handoff-only checkpoint atop it as allowlisted).
 - No other state change: watcher190 ALIVE (PID 3645, current code, heartbeat 13:52:31Z), attempt 5/6 acquisition IN FLIGHT (PID 57276 / eval190cap5, started 13:16:00Z, BTC captured 13:44:05Z, ETH pending as of 13:52:47Z, expected gate190 due ~14:15Z), gate190 UNSEALED (WAIT_CAPTURE rc10; ok_to_stop true; do NOT manual-run gate while acquisition in flight). No wakeup pending (the 13:12:00Z wakeup fired); arm exactly one at 14:23:00Z. Bottlenecks: none new; do not touch the in-flight acquisition or the 6-attempt cadence.
 
-### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T13:53:00Z)
+### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T13:53:38Z)
 On the next session:
 1) Confirm HEAD == origin/main == 496a994e8d0afb00611a8d31813ea6cd4da56a0e (or a new B45/B46 handoff-only commit atop it; clean, pushed). Treat any handoff-only checkpoint atop it as allowlisted.
 2) Confirm exactly ONE watcher190 alive (PID 3645); no duplicate watcher/gate/wrapper/full-wrapper; confirm the in-flight acquisition (PID 57276 / eval190cap5) is healthy and not orphaned.
