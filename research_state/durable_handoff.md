@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:21:51Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:36:18Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T15:21:51Z CURRENT-STATE
+### 2026-12-28T15:36:18Z CURRENT-STATE
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == 695ba23a1 (clean, pushed). This handoff refresh is committed atop it as a B45/B48 allowlisted handoff-only (prose-only, executed-tree-identical per B80) checkpoint; fast-stop baseline/CHURN is resolved by running the full wrapper below. The prior mint claimed 6ff22ae5c; that is stale — HEAD is now 695ba23a1.
+- HEAD == origin/main == 523548130 (clean, pushed). This handoff refresh is committed atop it as a B45/B48 allowlisted handoff-only (prose-only, executed-tree-identical per B80) checkpoint; fast-stop baseline/CHURN is resolved by running the full wrapper below. The prior mint claimed 695ba23a1; that is stale — HEAD is now 523548130.
 - venv_ok:true (.venv-deps PRESENT; wrapper ensure_venv() auto-rebuilds if absent — never manual-bootstrap, never a blocker excuse).
 - watcher190: previous 6-attempt window EXHAUSTED at 2026-12-28T15:17:31Z (attempts_exhausted; all 6 attempts BLOCKED, floor_ok:false, power_ok:false; combined artifacts 15:10:15/15:13:53/15:17:29 all BLOCKED). watcher190 was then RESTARTED at 2026-12-28T15:20:42Z — fresh 6-attempt window, attempt 1 gate_execute_start on data/raw/eval190cap (capture_present_skip_acquire). Result NOT yet recorded; no watcher/gate/wrapper/full-wrapper process running now. gate190 UNSEALED and NOT ok-to-stop.
 - Exactly ZERO watcher/gate/wrapper/full-wrapper processes running now.
@@ -10,9 +10,9 @@
 - EVAL-184/185/186/188/189 SEALED `NO-GO CONFIRMED (PASS)` (EVAL-186 `20261126T021741Z`; EVAL-189 `20261214T175742Z`). EVAL-187 non-verdict readiness audit, never emits GO/NO-GO, never replaces EVAL-186/190. data/raw/eval185cap ABSENT (expected; BLOCKED_NO_CAPTURE is data-presence, not a verdict change).
 - data/raw/eval190cap..eval190cap6 all present (6 captures acquired). No manual pre-floor acquisition.
 
-### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T15:21:51Z)
+### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T15:36:18Z)
 On this session:
-1) Confirm HEAD == origin/main == 695ba23a1 (this handoff commit) or a clean allowlisted B45/B48 checkpoint atop it; treat any handoff/proof-only checkpoint atop it as allowlisted.
+1) Confirm HEAD == origin/main == 523548130 (this handoff commit) or a clean allowlisted B45/B48 checkpoint atop it; treat any handoff/proof-only checkpoint atop it as allowlisted.
 2) Resume exactly ONE watcher190 for the current fresh window (scripts/eval190_scheduled_stage2.py; data/raw/eval190cap present → capture_present_skip_acquire; advance eval190cap2..cap6 on BLOCKED, max_attempts 6). If the 15:20:42Z attempt 1 left no recorded verdict, re-run/complete it via the watcher — do not start a second watcher. NEVER manual-acquire pre-floor; never tune frozen config/thresholds.
 3) Run ONE canonical full heavy wrapper: `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). NEVER start a second full wrapper while one is alive; the wrapper restarts watcher190 only if dead and never spawns a duplicate.
 4) If the watcher SEALED gate190 (GO CONFIRMED or NO-GO CONFIRMED (PASS)) → build the next verdict-contingent rung SAME-SESSION (B63 EVAL-191 Stage-1 preregistration → B67 Stage-1 replay → frozen-contract gate191 + watcher191 → B72-B74-B75 EVAL-192 stage1/replay/successor → generic successor engine B75-B76 scripts/session_heavy_work.py rungs 193+), then ONE full wrapper; never fast-stop. If any required rung artifact is missing, build it same-session per the frozen preregistration, then one full wrapper; a preregistration without its B67 replay is rc1.
