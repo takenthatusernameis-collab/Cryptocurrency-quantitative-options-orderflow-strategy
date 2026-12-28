@@ -1,22 +1,22 @@
 # EVAL_187_REAL_DATA_READINESS_AUDIT — real-data readiness audit (non-verdict)
 
-- Generated: `2026-12-28T07:26:16Z`
+- Generated: `2026-12-28T09:53:09Z`
 - Task: `EVAL187-REAL-DATA-READINESS-AUDIT`
 - Verdict rung: `False`
 - Audit status: **PASS**
-- Captures scanned: `14`
-- Bytes scanned: `1633893963`
-- Records scanned: `5825655`
-- Surface snapshots: `11047`
-- Option trades: `43650`
-- Perp candles: `52214`
-- OKX perp trades: `5718744`
+- Captures scanned: `8`
+- Bytes scanned: `603664515`
+- Records scanned: `3136613`
+- Surface snapshots: `4645`
+- Option trades: `29342`
+- Perp candles: `22208`
+- OKX perp trades: `3080418`
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| OK | 14 |
+| OK | 8 |
 | SPARSE | 0 |
 | DEGENERATE | 0 |
 | ERROR | 0 |
@@ -31,12 +31,6 @@
 
 | relative path | underlying | status | span s | snaps | quotes | opt trades | perp candles | okx trades | issues |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
-| data/raw/eval190cap/three_way_BTC_20261228T041126Z.json | BTC | OK | 319680.0 | 1067 | 243297 | 3355 | 5001 | 535379 |  |
-| data/raw/eval190cap/three_way_ETH_20261228T041126Z.json | ETH | OK | 319680.0 | 1067 | 222059 | 1322 | 5001 | 341538 |  |
-| data/raw/eval190cap2/three_way_BTC_20261228T051116Z.json | BTC | OK | 319680.0 | 1067 | 244635 | 3411 | 5001 | 539631 |  |
-| data/raw/eval190cap2/three_way_ETH_20261228T051116Z.json | ETH | OK | 319680.0 | 1067 | 223391 | 1343 | 5001 | 340618 |  |
-| data/raw/eval190cap3/three_way_BTC_20261228T061143Z.json | BTC | OK | 319680.0 | 1067 | 245930 | 3453 | 5001 | 543256 |  |
-| data/raw/eval190cap3/three_way_ETH_20261228T061143Z.json | ETH | OK | 319680.0 | 1067 | 224709 | 1424 | 5001 | 337904 |  |
 | data/raw/eval60/three_way_BTC_20261115T232807Z.json | BTC | OK | 86400.0 | 289 | 28711 | 3068 | 1441 | 356839 |  |
 | data/raw/eval60/three_way_ETH_20261116T001342Z.json | ETH | OK | 86400.0 | 289 | 75179 | 4289 | 1441 | 231050 |  |
 | data/raw/eval61/three_way_BTC_20261116T005923Z.json | BTC | OK | 86400.0 | 289 | 74998 | 6872 | 1441 | 337531 |  |
