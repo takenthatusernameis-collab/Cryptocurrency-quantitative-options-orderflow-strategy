@@ -1,19 +1,19 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:48:21Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:50:30Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T12:48:21Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
+### 2026-12-28T12:50:30Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == 8b38a90f3a4c76af2f5a17e3bfeb09103c98aef4 (B45/B48 allowlisted checkpoint atop proof-recording commit 1b9537034069e0357ce497a42bb95df3020f06b4; worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents.
+- HEAD == origin/main == 85ec7d65bd5ad0a0be01f0e3d64960007c9f3f21 (clean B45 allowlisted handoff-only checkpoint atop 8b38a90 atop proof-recording commit 1b9537034069e0357ce497a42bb95df3020f06b4; worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents (board shows only the main session).
 - watcher190 ALIVE (PID 3645, `eval190_scheduled_stage2.py`). Exactly one watcher190 running. BOTTLENECK REMOVED (was dead; now alive on current code).
-- attempt 4/6 acquisition IN FLIGHT (PID 40044, child of watcher190, started 12:26:59Z, eval190cap4; gate due ~13:07:00Z). attempt-3 COMPLETED (BLOCKED under-floor, auto-advanced). gate190 UNSEALED (WAIT_CAPTURE rc10; ok_to_stop true; do NOT manual-run gate while acquisition in flight).
+- attempt 4/6 acquisition IN FLIGHT (PID 40044, child of watcher190, started 12:26:59Z, eval190cap4; last working heartbeat 12:47:31Z; gate due ~13:07:00Z). attempt-3 COMPLETED (BLOCKED under-floor, auto-advanced). gate190 UNSEALED (WAIT_CAPTURE rc10; ok_to_stop true; do NOT manual-run gate while acquisition in flight).
 - EVAL-190 prereqs satisfied (B63 prereg + B67 replay present). Frozen config/power floor NOT tunable. EVAL-191/192/193 NOT triggered (gate190 NOT SEALED) — do NOT prebuild.
-- BOTTLENECKS REMOVED/CONFIRMED: watcher190 alive; in-flight acquisition and 6-attempt cadence are NOT bottlenecks and must NOT be touched; no duplicate watcher/gate/wrapper; no full wrapper; no multiple sessions; venv functional.
+- BOTTLENECKS REMOVED/CONFIRMED: watcher190 alive; in-flight acquisition and 6-attempt cadence are NOT bottlenecks and must NOT be touched; no duplicate watcher/gate/wrapper; no full wrapper; no multiple sessions; venv functional. Nothing to kill or override. This refresh replaces the 12:46:41Z and 12:48:21Z minted copies; the only factual change is HEAD (now the clean handoff-only checkpoint 85ec7d65), and the stale dangling placeholder line from the 12:46:41Z mint is removed.
 
-### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T12:47:11Z)
-On the next session (triggered by armed wakeup ~13:08:00Z):
-1) Confirm HEAD == origin/main == 1b9537034069e0357ce497a42bb95df3020f06b4 (or new B45 handoff-only commit atop it; clean, pushed).
+### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T12:50:30Z)
+On the next session (triggered by the single armed wakeup ~13:09Z):
+1) Confirm HEAD == origin/main == 85ec7d65bd5ad0a0be01f0e3d64960007c9f3f21 (or a new B45 handoff-only commit atop it; clean, pushed). The 12:48:21Z mint's 8b38a90 is superseded by this clean handoff-only checkpoint; either is allowlisted.
 2) Confirm exactly ONE watcher190 alive (PID 3645); no duplicate watcher/gate/wrapper/full-wrapper.
 3) Check attempt-4 acquisition (PID 40044 / eval190cap4):
-   - IF STILL IN FLIGHT → do NOT interfere, do NOT manual-run gate190. Reschedule EXACTLY ONE wakeup ~30 min after gate due (~13:08Z) and STOP; do not schedule a second.
+   - IF STILL IN FLIGHT → do NOT interfere, do NOT manual-run gate190. Ensure EXACTLY ONE wakeup is armed ~13:09Z (do not add a second if one is already armed) and STOP; do not schedule more.
    - IF COMPLETE → let watcher190 run gate190 (do not manual-run unless watcher failed). Read gate result:
      * BLOCKED_RECORDED with attempts remaining → watcher auto-advances to attempt 5; reschedule one wakeup ~30 min later; stop.
      * attempts_exhausted without seal → run ONE canonical full heavy wrapper `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000); follow printed next_action if rc1, never stop on rc1.
@@ -24,15 +24,10 @@ On the next session (triggered by armed wakeup ~13:08:00Z):
 Run ONCE per session `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). NEVER fast-stop while gate190 is unsealed AND not ok-to-stop; a green driver is not completion by itself.
 
 ### NEXT FOCUS CAMPAIGN
-EVAL-190 active, non-optional, on fresh 6-attempt cycle (attempt 4/6 acquisition in flight into eval190cap4; gate due ~13:07:00Z). On gate190 SEALED, the successor chain is MANDATORY same-session: B63 Stage-1 preregistration (EVAL-191) -> B67 Stage-1 replay -> frozen-contract gate191 + watcher191 -> B72-B74-B75 (EVAL-192 stage1/replay/successor) -> generic successor engine B75-B76. No SEALED gate at any rung can ever be a permanent rc0 stop, with zero further wrapper-code sessions: any required rung missing its B63 preregistration, B67 replay, frozen-contract gate, or watcher = rc1 -> build all same-session, then one full wrapper.
+EVAL-190 active, non-optional, on fresh 6-attempt cycle (attempt 4/6 acquisition in flight into eval190cap4; gate due ~13:07:00Z). On gate190 SEALED, the successor chain is MANDATORY same-session: B63 Stage-1 preregistration (EVAL-191) -> B67 Stage-1 replay -> frozen-contract gate191 + watcher191 -> B72-B74-B75 (EVAL-192 stage1/replay/successor) -> generic successor engine B75-B76 (scripts/session_heavy_work.py, rungs 193.. unbounded). No SEALED gate at any rung can ever be a permanent rc0 stop, with zero further wrapper-code sessions: any required rung missing its B63 preregistration, B67 replay, frozen-contract gate, or watcher = rc1 -> build all same-session, then one full wrapper.
 
 ### HEAVY-WORK GUARANTEE (next focus campaign — future agents cannot avoid heavy work)
 EVAL-190 is the active, non-optional campaign. The full wrapper is the required every-session gate until a rung seals. Once gate190 SEALED, the successor chain is mandatory same-session: B63 Stage-1 preregistration (EVAL-191) -> B67 Stage-1 replay -> frozen-contract gate191 + watcher191 -> B72-B74-B75 (EVAL-192 stage1/replay/successor) -> generic successor engine B75-B76 (scripts/session_heavy_work.py, rungs 193.. unbounded). No SEALED gate at any rung can ever be a permanent rc0 stop, with zero further wrapper-code sessions: any required rung missing its B63 preregistration, B67 replay, frozen-contract gate, or watcher = rc1 -> build all same-session, then one full wrapper.
 
 ### REPO / PRIORITY (repo-name-driven)
 Cryptocurrency-quantitative-options-orderflow-strategy. Priority: crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) -> tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
-
----
-
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE (previous mint 2026-12-28T12:46:41Z, superseded)
-` + (original content from line 37 onward)
