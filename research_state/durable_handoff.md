@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:44:30Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:50:00Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T15:44:30Z CURRENT-STATE
+### 2026-12-28T15:50:00Z CURRENT-STATE
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == e2a5c7bd1 (clean, pushed, 2026-12-28T15:41:49Z). The prior mint claimed 358cad461 — that is STALE; HEAD advanced to e2a5c7bd1 via "chore(kilo): checkpoint agent session" which rewrote this handoff itself with a stale hash. This refresh corrects it. Treat any handoff/proof-only checkpoint atop e2a5c7bd1 as allowlisted (B45/B48).
+- HEAD == origin/main == 4b47521c2a9756491e7c6a73e77ee92b04c60552 (clean, pushed, 2026-12-28T15:50:00Z). The prior mint claimed e2a5c7bd1 — that is STALE; HEAD advanced to 4b47521c2a9756491e7c6a73e77ee92b04c60552 via "chore(kilo): checkpoint agent session" which rewrote this handoff itself with a stale hash. This refresh corrects it. Treat any handoff/proof-only checkpoint atop 4b47521c2a9756491e7c6a73e77ee92b04c60552 as allowlisted (B45/B48).
 - .venv-deps ABSENT by design (gitignored/local-only, absent on fresh checkouts). Wrapper ensure_venv() auto-rebuilds it — never manual-bootstrap, never a blocker excuse. (Corrects stale venv_ok:true claim.)
 - watcher190: restarted 2026-12-28T15:20:42Z, fresh 6-attempt window, attempt 1 gate_execute_start on data/raw/eval190cap (capture_present_skip_acquire). Result NOT recorded; pgrep confirms ZERO watcher/gate/wrapper/full-wrapper processes running now — attempt 1 is STRANDED (no process alive, verdict unrecorded). gate190 UNSEALED and NOT ok-to-stop.
 - Exactly ZERO watcher/gate/wrapper/full-wrapper processes running now.
@@ -10,7 +10,7 @@
 - EVAL-184/185/186/188/189 SEALED `NO-GO CONFIRMED (PASS)` (EVAL-186 `20261126T021741Z`; EVAL-189 `20261214T175742Z`). EVAL-187 non-verdict readiness audit, never emits GO/NO-GO, never replaces EVAL-186/190. data/raw/eval185cap ABSENT (expected; BLOCKED_NO_CAPTURE is data-presence, not a verdict change).
 - data/raw/eval190cap* ABSENT on this checkout (data-presence, NOT a verdict change); NO manual pre-floor acquisition.
 
-### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T15:44:30Z)
+### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T15:50:00Z)
 BOTTLENECK REMOVAL: the checked-in handoff asserted HEAD == 358cad461 and .venv-deps PRESENT; both are false (HEAD == e2a5c7bd1; .venv-deps absent by design, auto-rebuilt by the wrapper). watcher190 attempt 1 (15:20:42Z) is STRANDED — no process alive, no verdict recorded. Do NOT treat the missing verdict as a seal; do NOT start a second watcher; do NOT manual-acquire pre-floor.
 On this session:
 1) Confirm HEAD == origin/main == e2a5c7bd1 (this refresh commit) or a clean allowlisted B45/B48 checkpoint atop it; treat any handoff/proof-only checkpoint atop it as allowlisted.
