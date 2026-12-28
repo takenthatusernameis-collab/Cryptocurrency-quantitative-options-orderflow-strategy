@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:47:11Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:47:42Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T12:47:11Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
+### 2026-12-28T12:47:42Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == dbc6e78bc3341c66fa7341878322790065435860 (worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents.
+- HEAD == origin/main == 1b9537034069e0357ce497a42bb95df3020f06b4 (worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents.
 - watcher190 ALIVE (PID 3645, `eval190_scheduled_stage2.py`). Exactly one watcher190 running. BOTTLENECK REMOVED (was dead; now alive on current code).
 - attempt 4/6 acquisition IN FLIGHT (PID 40044, child of watcher190, started 12:26:59Z, eval190cap4; gate due ~13:07:00Z). attempt-3 COMPLETED (BLOCKED under-floor, auto-advanced). gate190 UNSEALED (WAIT_CAPTURE rc10; ok_to_stop true; do NOT manual-run gate while acquisition in flight).
 - EVAL-190 prereqs satisfied (B63 prereg + B67 replay present). Frozen config/power floor NOT tunable. EVAL-191/192/193 NOT triggered (gate190 NOT SEALED) — do NOT prebuild.
@@ -10,7 +10,7 @@
 
 ### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T12:47:11Z)
 On the next session (triggered by armed wakeup ~13:08:00Z):
-1) Confirm HEAD == origin/main == dbc6e78bc3341c66fa7341878322790065435860 (or new B45 handoff-only commit atop it; clean, pushed).
+1) Confirm HEAD == origin/main == 1b9537034069e0357ce497a42bb95df3020f06b4 (or new B45 handoff-only commit atop it; clean, pushed).
 2) Confirm exactly ONE watcher190 alive (PID 3645); no duplicate watcher/gate/wrapper/full-wrapper.
 3) Check attempt-4 acquisition (PID 40044 / eval190cap4):
    - IF STILL IN FLIGHT → do NOT interfere, do NOT manual-run gate190. Reschedule EXACTLY ONE wakeup ~30 min after gate due (~13:08Z) and STOP; do not schedule a second.
