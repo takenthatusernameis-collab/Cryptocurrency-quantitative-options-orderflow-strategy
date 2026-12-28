@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:47:42Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T12:48:21Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T12:47:42Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
+### 2026-12-28T12:48:21Z CURRENT-STATE (attempt 4/6 acquisition IN FLIGHT — DO NOT TOUCH)
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == 1b9537034069e0357ce497a42bb95df3020f06b4 (worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents.
+- HEAD == origin/main == 8b38a90f3a4c76af2f5a17e3bfeb09103c98aef4 (B45/B48 allowlisted checkpoint atop proof-recording commit 1b9537034069e0357ce497a42bb95df3020f06b4; worktree clean, pushed). .venv-deps present and importable (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents.
 - watcher190 ALIVE (PID 3645, `eval190_scheduled_stage2.py`). Exactly one watcher190 running. BOTTLENECK REMOVED (was dead; now alive on current code).
 - attempt 4/6 acquisition IN FLIGHT (PID 40044, child of watcher190, started 12:26:59Z, eval190cap4; gate due ~13:07:00Z). attempt-3 COMPLETED (BLOCKED under-floor, auto-advanced). gate190 UNSEALED (WAIT_CAPTURE rc10; ok_to_stop true; do NOT manual-run gate while acquisition in flight).
 - EVAL-190 prereqs satisfied (B63 prereg + B67 replay present). Frozen config/power floor NOT tunable. EVAL-191/192/193 NOT triggered (gate190 NOT SEALED) — do NOT prebuild.
