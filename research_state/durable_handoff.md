@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:36:51Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T15:39:22Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
 ### 2026-12-28T15:36:51Z CURRENT-STATE
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
@@ -8,7 +8,7 @@
 - Exactly ZERO watcher/gate/wrapper/full-wrapper processes running now.
 - EVAL-190 Stage-1 prereqs SATISFIED: preregistration EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z.json + qualifying replay EVAL_190_STAGE1_REPLAY_20261214T184421Z.json (B67 eval190_stage1_replay_ok:true) + sealed cost audit EVAL_190_SEALED_COST_AUDIT.json (ok:true, audit_status:PASS, generated 2026-12-25T22:55:43Z). EVAL-191/EVAL-192/EVAL-193 NOT triggered yet (built same-session once gate190 seals, per B69-B76). scripts/eval191_* and scripts/eval192_* do NOT exist yet.
 - EVAL-184/185/186/188/189 SEALED `NO-GO CONFIRMED (PASS)` (EVAL-186 `20261126T021741Z`; EVAL-189 `20261214T175742Z`). EVAL-187 non-verdict readiness audit, never emits GO/NO-GO, never replaces EVAL-186/190. data/raw/eval185cap ABSENT (expected; BLOCKED_NO_CAPTURE is data-presence, not a verdict change).
-- data/raw/eval190cap..eval190cap6 all present (6 captures acquired). No manual pre-floor acquisition.
+- data/raw/eval190cap* ABSENT on this checkout (data-presence, NOT a verdict change); watcher190 revived at 2026-12-28T15:39:22Z (bgp_2bd5082ea001psy0Pv355MzIpY) with --no-wait --max-attempts 6 to acquire fresh capture, then seal. No manual pre-floor acquisition.
 
 ### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T15:36:51Z)
 On this session:
