@@ -1,25 +1,25 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T14:06:09Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T14:09:04Z (READ THIS FIRST — SUPERSEDES ALL EARLIER MINTS FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
-### 2026-12-28T14:06:09Z CURRENT-STATE
+### 2026-12-28T14:09:04Z CURRENT-STATE
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
-- HEAD == origin/main == b3a758bb3efb7f05d2ef7d30bb957d6179128c61 (clean, pushed; src/ untouched). Confirm HEAD == origin/main; treat any handoff-only checkpoint atop it as allowlisted (B45/B46). .venv-deps is PRESENT (venv_ok:true); wrapper ensure_venv() auto-rebuilds if absent — never manual-bootstrap, never a blocker excuse.
+- HEAD == origin/main == 73e3465d51d71c89f880803eb3d7012bfecaa980 (clean, pushed; src/ untouched; handoff-only checkpoint atop proof commit b3a758bb3). Confirm HEAD == origin/main; treat any handoff-only checkpoint atop it as allowlisted (B45/B46). .venv-deps is PRESENT (venv_ok:true); wrapper ensure_venv() auto-rebuilds if absent — never manual-bootstrap, never a blocker excuse.
 - watcher190 ALIVE (PID 3645, `eval190_scheduled_stage2.py`, started 09:57Z, current code; heartbeats healthy). Exactly one watcher190 running. No duplicate watcher/gate/wrapper/full-wrapper.
-- acquisition COMPLETE into eval190cap5: BTC (`three_way_BTC_20261228T131600Z.json`, captured 13:44:05Z) + ETH (`three_way_ETH_20261228T131600Z.json`, captured 14:01Z). Attempt 6 acquisition now IN FLIGHT into eval190cap6 (`--max-per-expiry 60 --seal`, started 14:05:11Z, ~45-50 min). DO NOT interfere or manual-acquire pre-floor.
-- gate190 attempt 5 (eval190cap5) SETTLED BLOCKED_RECORDED with attempts remaining (gate_execute_start 14:01:43Z; watcher auto-advanced to attempt 6 at 14:05:11Z per the 6-attempt cadence). gate190 UNSEALED, not ok-to-stop. Do NOT manual-run gate while acquisition/gate in flight.
+- acquisition attempt 5 COMPLETE into eval190cap5: BTC (`three_way_BTC_20261228T131600Z.json`, captured 13:44:05Z) + ETH (`three_way_ETH_20261228T131600Z.json`, captured 14:01Z). Attempt 6 acquisition now IN FLIGHT into eval190cap6 (`--max-per-expiry 60 --seal`, PID 67825, started 14:05:11Z, ~45-50 min, expected ~14:50-14:55Z). DO NOT interfere or manual-acquire pre-floor.
+- gate190 attempt 5 (eval190cap5) SETTLED BLOCKED_RECORDED with attempts remaining (gate_execute_start 14:01:43Z; watcher auto-advances to attempt 6 once acquisition completes). gate190 UNSEALED, not ok-to-stop. Do NOT manual-run gate while acquisition/gate in flight.
 - EVAL-190 Stage-1 prereqs SATISFIED: preregistration `EVAL_190_STAGE1_PREREGISTRATION_20261214T175919Z.json` + qualifying replay `EVAL_190_STAGE1_REPLAY_20261214T184421Z.json` (B67: `eval190_stage1_replay_ok:true`) + sealed cost audit `EVAL_190_SEALED_COST_AUDIT.json`. EVAL-191/EVAL-192/EVAL-193 NOT triggered yet (no eval191_*/eval192_* scripts or artifacts exist — built same-session once gate190 seals, per B69-B75).
 - No crontab; wakeup management is runtime-owned. Re-arm exactly one wakeup ~30 min later (~2026-12-28T14:35-14:40Z); do not add a second while pending.
 - BOTTLENECK REVIEW / REMOVED: watcher190 alive on current code; exactly one watcher190, no duplicate watcher/gate/wrapper/full-wrapper; venv present. The running watcher/gate cadence is the MANDATED frozen cadence, NOT a bottleneck — do NOT parallelize, kill, or pre-empt it. Nothing to kill or override.
 - EVAL-184/185/186/188/189 SEALED `NO-GO CONFIRMED (PASS)` (EVAL-186 `20261126T021741Z`; EVAL-189 `20261214T175742Z`). EVAL-187 is non-verdict, never emits GO/NO-GO, never replaces EVAL-186/190. data/raw/eval185cap ABSENT (expected on this checkout; BLOCKED_NO_CAPTURE is data-presence, not a verdict change).
 
-### 2026-12-28T14:06:09Z SESSION CONFIRMATION (top initial message above remains authoritative)
-- HEAD == origin/main == b3a758bb3efb7f05d2ef7d30bb957d6179128c61 (clean, pushed; allowlisted handoff-only checkpoint atop proof commit).
-- No other state change: watcher190 ALIVE (PID 3645, current code). Acquisition attempt 5 complete into eval190cap5 (14:01Z); gate190 attempt 5 SETTLED BLOCKED_RECORDED with attempts remaining; attempt 6 acquisition IN FLIGHT into eval190cap6 (started 14:05:11Z). Do NOT interfere/manual-run; re-arm one wakeup ~30 min later (~14:35-14:40Z) and STOP. Bottlenecks: none new.
+### 2026-12-28T14:09:04Z SESSION CONFIRMATION (top initial message above remains authoritative)
+- HEAD == origin/main == 73e3465d51d71c89f880803eb3d7012bfecaa980 (clean, pushed; allowlisted handoff-only checkpoint atop proof commit).
+- No other state change: watcher190 ALIVE (PID 3645, current code). Acquisition attempt 5 complete into eval190cap5 (14:01Z); gate190 attempt 5 SETTLED BLOCKED_RECORDED with attempts remaining; attempt 6 acquisition IN FLIGHT (PID 67825, started 14:05:11Z, expected ~14:50-14:55Z). Do NOT interfere/manual-run; re-arm one wakeup ~30 min later (~14:35-14:40Z) and STOP. Bottlenecks: none new.
 
-### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T14:06:09Z)
+### NEXT SESSION — INITIAL TASK MESSAGE (inferred, timestamped 2026-12-28T14:09:04Z)
 On the next session:
-1) Confirm HEAD == origin/main == b3a758bb3efb7f05d2ef7d30bb957d6179128c61 (or a new B45/B46 handoff-only commit atop it; clean, pushed). Treat any handoff-only checkpoint atop it as allowlisted.
+1) Confirm HEAD == origin/main == 73e3465d51d71c89f880803eb3d7012bfecaa980 (or a new B45/B46 handoff-only commit atop it; clean, pushed). Treat any handoff-only checkpoint atop it as allowlisted.
 2) Confirm exactly ONE watcher190 alive (PID 3645); no duplicate watcher/gate/wrapper/full-wrapper. Confirm gate190 outcome:
-    - eval190cap5 attempt 5 SETTLED BLOCKED_RECORDED with attempts remaining; watcher auto-advanced to attempt 6 acquisition into eval190cap6 (in flight).
+    - eval190cap5 attempt 5 SETTLED BLOCKED_RECORDED with attempts remaining; watcher auto-advanced to attempt 6 acquisition into eval190cap6 (in flight, started 14:05:11Z, expected ~14:50-14:55Z).
     - IF attempt 6 gate still IN FLIGHT / watcher advancing within the 6-attempt cadence (BLOCKED_RECORDED with attempts remaining) → do NOT interfere/manual-run; ensure EXACTLY ONE wakeup is armed (~30 min later; if this wakeup just fired and none is pending, arm one follow-up ~30 min later; never a second while one is pending) and STOP; do not start a full wrapper while the gate/acquisition is in flight unless the watcher is dead.
     - IF attempt 6 gate SETTLED → read its result:
         * BLOCKED_RECORDED with attempts remaining → watcher auto-advances within the 6-attempt cadence; re-arm one wakeup ~30 min later; stop. Never manual-acquire pre-floor.
