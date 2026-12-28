@@ -1,3 +1,22 @@
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T11:02Z (READ THIS FIRST — SUPERSEDES THE 10:59Z MINT AND ALL EARLIER PROSE FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
+
+### 2026-12-28T11:02Z CURRENT-STATE (fresh mint; attempt-2/6 acquisition IN FLIGHT — DO NOT TOUCH)
+- HEAD == 1da0638754ceb31bc98297e65f075020e9073d0e (2026-12-28T11:02:19Z checkpoint) == origin/main; worktree CLEAN. .venv-deps present (venv_ok true). No full wrapper in flight. No duplicate watcher/gate/wrapper/full-wrapper. No multiple concurrent sessions/agents (board shows only main; watcher190 PID 3645 + acquisition PID 8655 running).
+- watcher190 ALIVE ALONE (PID 3645) auto-advanced to attempt 2/6 acquisition (PID 8655, started 2026-12-28T10:47:49Z, `eval60_acquire_three_way.py --underlying BTC --underlying ETH --days 3.7 --end 2026-12-28T10:47:50Z --max-per-expiry 60 --out-dir data/raw/eval190cap2 --seal`). Attempt-2 gate due ~11:47:50Z. gate190 STILL UNSEALED (WAIT_CAPTURE rc10 ok_to_stop true; do NOT manual-run the gate while acquisition is in flight).
+- EVAL-190 verdict: latest COMBINED EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261228T104749Z.json/.md verdict BLOCKED (attempt 1/6) — under-floor/under-power. NEVER NO-GO. Frozen config/power floor NOT tunable. EVAL-191/192/193 NOT triggered (gate190 NOT SEALED) — do NOT prebuild.
+- Exactly ONE continuation wakeup to arm in THIS session: due ~2026-12-28T11:30Z. Do NOT schedule a second; cancel any duplicate.
+- MANDATED EVERY-SESSION QUEUE + PRIMARY HEAVY-SESSION PATH unchanged: run ONCE per session `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines` (bash timeout=1800000). NEVER fast-stop while gate190 is unsealed AND not ok-to-stop; a green driver is not completion by itself.
+- NEXT FOCUS CAMPAIGN: EVAL-190 active, non-optional, on fresh 6-attempt cycle (attempt 2/6 in flight). Successor chain mandatory same-session only after gate190 SEALED. Explicit directions ARE PRESENT; do NOT prebuild EVAL-191/192/193.
+- BOTTLENECKS: none removable beyond stale handoff top; in-flight acquisition and frozen cadence are NOT bottlenecks and must NOT be touched. No duplicate watcher/gate/wrapper; no full wrapper in flight.
+
+### NEXT SESSION CHECKLIST (2026-12-28T11:02Z)
+[ ] Read this handoff top mint (2026-12-28T11:02Z). [ ] Confirm exactly one continuation wakeup due ~11:30Z; cancel any duplicate. [ ] At the ~11:30Z wakeup: if attempt-2 acquisition STILL IN FLIGHT → do NOT interfere; reschedule EXACTLY ONE wakeup ~30 min later (~12:00Z) and stop; do not schedule a second. [ ] If attempt-2 gate COMPLETE BLOCKED_RECORDED/attempts_exhausted (expected): do NOT run a full wrapper merely to check while attempts remain — the watcher auto-advances. If attempts_exhausted without seal → run ONE canonical full heavy wrapper `python3 scripts/session_heavy_work.py --execute --with-driver --with-runner --restart-watcher-if-dead --bump-baselines`; follow printed next_action if rc1, never stop on rc1. [ ] If gate190 SEALED → build the next verdict-contingent rung same-session then ONE full wrapper; never fast-stop. [ ] If watcher190 dead/stale or proofs stale (>24h) → run ONE full wrapper immediately. [ ] Never fast-stop while gate190 is unsealed AND not ok-to-stop.
+
+### REPO / PRIORITY (repo-name-driven)
+Cryptocurrency-quantitative-options-orderflow-strategy. Priority: crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) -> tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition.
+
+---
+
 ## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-28T10:59Z (READ THIS FIRST — SUPERSEDES THE 10:57Z MINT AND ALL EARLIER PROSE FOR CURRENT STATE; THEIR PROTOCOL AND HEAVY-WORK GUARANTEE REMAIN AUTHORITATIVE)
 
 ### 2026-12-28T10:59Z CURRENT-STATE (fresh mint; attempt-2/6 acquisition IN FLIGHT — DO NOT TOUCH)
