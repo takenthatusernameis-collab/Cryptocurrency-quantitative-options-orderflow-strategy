@@ -1,0 +1,94 @@
+{
+  "report_id": "EVAL_190_STRUCTURAL_BLOCKED_REGRESSION",
+  "generated_at": "2026-12-29T03:36:02Z",
+  "task": "INIT-2026-12-29T03:24:07Z-EVAL190-STRUCTURAL-BLOCKED-REGRESSION",
+  "is_verdict_rung": false,
+  "context": "EVAL-190 is STRUCTURAL_BLOCKED (closure research_state/EVAL_190_STRUCTURAL_BLOCKED_CLOSURE_20261229T030900Z.{json,md}, generated 2026-12-29T03:09:06Z). This artifact records the mandatory regression/readiness suite run in this session; it is not a verdict and does not re-litigate or re-seal EVAL-02..190.",
+  "suite": {
+    "driver": {
+      "command": "PYTHONPATH=$PWD/.venv-deps python3 -u scripts/eval67_prethreshold_progress.py --execute",
+      "exit_code": 0,
+      "proof_updated_at": "2026-12-29T03:32:15Z",
+      "tests_passed": 2484,
+      "diagnostics_passed": 27,
+      "overall_ok": true,
+      "ok": true,
+      "at_baseline": false
+    },
+    "eval187_audit": {
+      "command": "PYTHONPATH=$PWD/.venv-deps python3 scripts/eval187_real_data_readiness_audit.py --execute",
+      "exit_code": 0,
+      "generated_at": "2026-12-29T03:34:28Z",
+      "ok": true,
+      "audit_status": "ATTENTION",
+      "capture_count": 12,
+      "status_counts": {"OK": 11, "SPARSE": 0, "DEGENERATE": 1, "ERROR": 0},
+      "issue_counts": {
+        "okx_perp_trades_empty": 1,
+        "option_trades_empty": 1,
+        "perp_candles_empty": 1,
+        "surface_snapshots_empty": 1
+      },
+      "degenerate_capture": "data/raw/eval190cap2/three_way_ETH_20261229T013017Z.json (1200 B; ETH option trades 0; all ETH series empty)",
+      "totals": {
+        "total_bytes": 1068518010,
+        "total_surface_snapshots": 7844,
+        "total_option_trades": 39098,
+        "total_perp_candles": 37211,
+        "total_okx_perp_trades": 4009513,
+        "total_records": 4093666
+      },
+      "forward_capture_eval185cap": {"file_count": 0, "all_ok": false},
+      "note": "ok:true; ATTENTION is solely the empty ETH cap2 capture. The fast-mode proof object content_ok:false is driven by the absent data/raw/eval185cap forward capture, which is data-presence, not a regression or verdict failure."
+    },
+    "eval187_pytest": {
+      "command": "PYTHONPATH=$PWD/.venv-deps python3 -m pytest -q tests/test_eval187_real_data_readiness_audit.py",
+      "exit_code": 0,
+      "result": "5 passed in 0.12s"
+    },
+    "phaseb_gates": {
+      "eval184": {"phase": "SEALED", "exit_code": 0, "note": "idempotent no-op"},
+      "eval185": {"phase": "SEALED", "exit_code": 0, "note": "idempotent no-op"},
+      "eval186": {"phase": "SEALED", "exit_code": 0, "note": "idempotent no-op"},
+      "eval189": {"phase": "SEALED", "exit_code": 0, "verdict": "NO-GO CONFIRMED (PASS)", "note": "idempotent no-op"}
+    },
+    "eval186_step4": {
+      "command": "PYTHONPATH=$PWD/.venv-deps python3 scripts/eval186_track_a_fresh_window_replication.py --capture-dir data/raw/eval185cap --no-write",
+      "exit_code": 0,
+      "verdict": "BLOCKED",
+      "floor_ok": false,
+      "forward_disjointness_ok": false,
+      "missing_underlyings": ["BTC", "ETH"],
+      "note": "data/raw/eval185cap is absent; data-presence only, not a verdict change"
+    },
+    "eval186_step5": {
+      "command": "python3 scripts/eval186_forward_data_preflight.py",
+      "exit_code": 1,
+      "verdict": "BLOCKED_NO_CAPTURE",
+      "floor_ok": false,
+      "missing_underlyings": ["BTC", "ETH"],
+      "note": "data-presence only; expected while data/raw/eval185cap is absent; not a verdict change"
+    },
+    "fast_mode": {
+      "command": "python3 scripts/session_heavy_work.py",
+      "exit_code": 1,
+      "generated_at": "2026-12-29T03:36:02Z",
+      "session_state": "STALE_OR_DIRTY",
+      "overall_ok": false,
+      "proofs_too_stale": false,
+      "driver": {"ok": true, "tests_passed": 2484, "diagnostics_passed": 27, "updated_at": "2026-12-29T03:32:15Z"},
+      "audit": {"ok": false, "content_ok": false, "audit_status": "ATTENTION", "generated_at": "2026-12-29T03:34:28Z"},
+      "gate190": {"phase": "DUE", "rc": 30, "ok_to_stop": false},
+      "watcher190": {"alive": false, "heartbeat_ts": "2026-12-29T02:08:43Z", "process_pid": null},
+      "eval190_successor_ok": false,
+      "eval191_stage1_ok": true,
+      "eval191_stage1_replay_ok": true,
+      "eval191_successor_ok": true,
+      "eval192_stage1_ok": true,
+      "generic_successor_ok": true,
+      "next_action": "generic B68 DUE/acquire text; SUPERSEDED by the structural-BLOCKED closure — do not acquire cap4-6, do not revive watcher190, do not run a full wrapper with --restart-watcher-if-dead"
+    }
+  },
+  "conclusion": "The mandatory regression/readiness suite is green or expected-data-presence: driver 2484+27 rc0, EVAL-187 audit rc0 (ok:true; ATTENTION only the empty cap2 ETH capture), pytest 5 passed, gates 184/185/186/189 SEALED rc0, step4/5 BLOCKED/BLOCKED_NO_CAPTURE because data/raw/eval185cap is absent. A green full wrapper is unattainable while gate190 is structurally BLOCKED (ok_to_stop:false), so baselines were not bumped and no full wrapper with --restart-watcher-if-dead was run. EVAL-190 remains STRUCTURAL_BLOCKED, never NO-GO; do not cap4-6, do not revive watcher190, and do not build EVAL-191/192. Pivot to the fresh non-substitute BTC-options order-flow preregistration in research_state/FOCUS_20261229_BTC_OPTIONS_OFLOW_PREREGISTRATION_20261229T032407Z.{json,md}.",
+  "next_action": "Refresh this handoff, land a proof-recording commit with the suite evidence and the fresh preregistration, and for the next session: run fast mode first (expect STALE_OR_DIRTY rc1 from the non-bumpable baseline/DUE state), run the mandatory suite, and do not chase an unattainable green or revive the blind watcher. Only a genuinely compliant forward/disjoint window sourced without tuning the floor or synthetic data may be acquired with exactly one watcher and gated once; otherwise close EVAL-190 as STRUCTURAL_BLOCKED and continue the fresh campaign."
+}

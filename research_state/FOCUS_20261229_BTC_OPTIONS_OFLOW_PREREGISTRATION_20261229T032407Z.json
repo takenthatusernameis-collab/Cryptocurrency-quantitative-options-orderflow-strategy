@@ -1,0 +1,54 @@
+{
+  "report_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_PREREGISTRATION",
+  "prereg_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE1",
+  "generated_at": "2026-12-29T03:24:07Z",
+  "stamp": "20261229T032407Z",
+  "task": "FOCUS-20261229-BTC-OF-ORDER-FLOW",
+  "is_verdict_rung": false,
+  "stage1_only": true,
+  "built_after": "EVAL_190_STRUCTURAL_BLOCKED_CLOSURE_20261229T030900Z (STRUCTURAL_BLOCKED, never NO-GO); not built as EVAL-191/192/193 and not a successor to EVAL-190",
+  "not_a_substitute_for": ["EVAL-186", "EVAL-190"],
+  "successor_chain": "fresh campaign ID; the generic EVAL-191/192/193 successor engine is not used because gate190 is structurally BLOCKED and never seals",
+  "repo_name_priority": "Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only",
+  "underlying_choice": "BTC options (liquid; cap3 recorded 3,859 BTC option trades) rather than ETH, because the EVAL-190 ETH floor shortfall (1,869/1,873 < 2,000) is structural ETH option-liquidity/data scarcity. This campaign has its OWN preregistered data/power floor and does not use or tune the frozen EVAL-190 MIN_OPTION_TRADES=2000 ETH floor.",
+  "data": {
+    "sources": ["Deribit options surface", "OKX perpetual futures trades/candles", "real public read-only data only"],
+    "is_synthetic": false,
+    "is_offline": false,
+    "stage1_fixtures": "sealed EVAL-67/68/69/184/185/186/188/189 captures and the cap3 BTC three-way capture as mechanical fixtures only; the campaign Stage-2 verdict window must be a fresh, strictly-forward, disjoint real BTC capture",
+    "stage2_capture": "Fresh strictly-forward real BTC options + OKX perp three-way capture, 3.7 days, --max-per-expiry 60 via scripts/eval60_acquire_three_way.py (gate-owned command verbatim), window start strictly after 2026-12-14T17:57:42Z and disjoint from all sealed windows including the terminal EVAL-189 window; earliest eligible trailing-window end = generated_at + 3.7 days + 0.3d safety. Persistent watcher sleeps to that instant, acquires, then runs the frozen gate once with exactly one watcher; sessions before then verify watcher alive + gate/runner green, never idle-wait, never manual-acquire early.",
+    "forbidden": ["synthetic/offline data", "manual pre-floor acquisition", "tuning the frozen EVAL-190 floor/thresholds", "re-running/re-litigating/re-sealing sealed EVAL-02..190 or src/"]
+  },
+  "hypothesis": "Real BTC options order-flow/toxicity signals (order-flow imbalance, toxicity z-score, trade size/sign, cross-venue basis) predict forward ATM implied-volatility, realized-volatility, and hedging-demand moves out of sample with a net-of-cost edge after purged/embargoed splits and block bootstrap/permutation controls. This is a predictive (not traded-form) campaign; it does not re-test the EVAL-190 inventory-neutral maker treatment or the EVAL-186 fresh-window replication, and it is not a substitute for either.",
+  "primary_endpoint": "Out-of-sample rank IC / block-bootstrap one-sided p<0.05 for the preregistered signal on forward 300s ATM IV change, with at least 200 non-overlapping evaluation bars and purged/embargoed train/validation/test splits.",
+  "co_primary_endpoints": [
+    "predictive R² improvement over the frozen control on the held-out window, with block-bootstrap 95% CI excluding 0",
+    "forward 900s realized-volatility and hedging-demand proxy predictive rank IC with the same multiplicity/block-bootstrap controls"
+  ],
+  "frozen_config": {
+    "signal_features": ["ofi", "toxicity_z", "trade_size_sign", "cross_venue_basis"],
+    "labels": ["fwd_300s_atm_iv_change", "fwd_900s_rv_change", "fwd_900s_hedging_demand_proxy"],
+    "bar_seconds": 300.0,
+    "eval_half": 0.5,
+    "zwindow": 20,
+    "permutation_seed": 20261126,
+    "permutation_reps": 2000,
+    "bootstrap_reps": 2000,
+    "bootstrap_block": 5,
+    "min_evaluation_bars": 200,
+    "purge_embargo_seconds": 900,
+    "note": "Every value above is frozen in this preregistration. The next session must not tune any value after seeing Stage-2 results; a disagreement requires a new stamped preregistration, not an edit."
+  },
+  "stage1_spec": "Build the replay/feature/label pipeline on sealed captures only (EVAL-67/68/69/184/185/186/188/189 captures as mechanical fixtures). Implement the signal, purged/embargoed splits, block bootstrap/permutation controls, and itemized diagnostics. Stage-1 emits no GO/NO-GO, tunes nothing (all config values are frozen here), and never reads the campaign Stage-2 capture data. Bundled tests must cover: purge/embargo boundary behavior, block-bootstrap/permutation determinism for the frozen seeds, label construction, and the primary/co-primary endpoint computation to rounding.",
+  "stage2_capture": "Fresh strictly-forward real BTC options + OKX perp three-way capture, 3.7 days, --max-per-expiry 60, window start strictly after 2026-12-14T17:57:42Z and disjoint from all sealed windows; earliest eligible trailing-window end = generated_at + 3.7d + 0.3d safety. One persistent watcher sleeps to that instant, acquires, then runs the frozen gate once; never manual-acquire early, never a second watcher.",
+  "go_bar_stage2": "Predictive gate only: GO CONFIRMED if the primary endpoint passes (rank IC block-bootstrap one-sided p<0.05, >=200 evaluation bars, purged/embargoed splits) and at least one co-primary endpoint passes with its 95% CI excluding 0. NO-GO CONFIRMED (PASS) if the preregistered falsification passes (primary endpoint not significant and the control is not exceeded). Otherwise BLOCKED/underpowered, never NO-GO. A traded-form follow-up, if any, requires a separate fresh preregistration and is not implied by this Stage-1 prereg.",
+  "heavy_path": [
+    "fresh preregistration (this artifact; never edit after staging without a new stamp)",
+    "data-feasibility audit (EVAL-187-style) on the real BTC capture pool",
+    "Stage-1 replay on sealed captures only, with bundled tests",
+    "frozen-contract gate (WAIT_CAPTURE rc10 / SEALED rc0 / DUE rc30 / BLOCKED_RECORDED rc1) + exactly one persistent watcher on current code",
+    "one full wrapper (driver + runner + classification + proof refresh) only after the gate reaches a terminal or the next required rung is missing; never fast-stop before that"
+  ],
+  "no_escape": "A session that fast-stops on a preregistration without its Stage-1 replay, skips the mandatory regression/readiness suite, treats BLOCKED/underpowered as NO-GO, tunes frozen config/thresholds, uses synthetic/offline data, manual-acquires pre-floor, revives a second watcher, or re-runs/re-litigates/re-seals sealed EVAL-02..190 or src/ is an anti-avoidance failure. No SEALED gate at any rung can ever be a permanent rc0 stop. Missing a required rung = build it same-session, then one full wrapper.",
+  "next_session_action": "Treat this as the pivot from EVAL-190 STRUCTURAL_BLOCKED. Run fast mode first (expect STALE_OR_DIRTY rc1; the generic DUE/acquire next_action is superseded by the closure), run the mandatory regression/readiness suite, then build this fresh campaign's data-feasibility audit and Stage-1 replay. Do not build EVAL-191/192/193 and do not revive watcher190. Only if a genuinely compliant forward/disjoint BTC window is sourced without tuning the floor or synthetic data should the campaign acquire that one window with exactly one watcher and run the frozen gate once."
+}
