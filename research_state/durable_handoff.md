@@ -1,5 +1,5 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T19:20:32Z (READ THIS FIRST — SUPERSEDES THE 19:15:10Z MINT; THE PROTOCOL, HEAVY-WORK GUARANTEE, GATE190 CLOSURE, AND REPO PRIORITY BELOW REMAIN AUTHORITATIVE)
-### 2026-12-29T19:20:32Z MINT — THE ONLY INITIAL TASK MESSAGE (supersedes all prior mints)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T19:28:06Z (READ THIS FIRST — SUPERSEDES THE 19:20:32Z MINT; THE PROTOCOL, HEAVY-WORK GUARANTEE, GATE190 CLOSURE, AND REPO PRIORITY BELOW REMAIN AUTHORITATIVE)
+### 2026-12-29T19:28:06Z MINT — THE ONLY INITIAL TASK MESSAGE (supersedes all prior mints)
 
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never manual-acquire pre-floor; never re-run/re-litigate/re-seal EVAL-02..190 or `src/`.
 - SEALED LINEAGE / ACTIVE CAMPAIGN: EVAL-67/68/69 SEALED (67/68 predictive GO, 69 traded-form NO-GO CONFIRMED (PASS)); EVAL-70..183 SEALED; EVAL-184/185/186/188/189 SEALED NO-GO CONFIRMED (PASS) (EVAL-186 COMBINED `20261126T021741Z`, EVAL-188 `20261210T120158Z`, EVAL-189 `20261214T175742Z`). EVAL-190 is DEFINITIVELY STRUCTURAL BLOCKED (closure `research_state/EVAL_190_STRUCTURAL_BLOCKED_CLOSURE_20261229T030900Z.{json,md}`): cap1 1,869 / cap2 0 / cap3 1,873 ETH option trades, all < the frozen 2,000 floor, flat treatment arms. gate190 CANNOT seal; watcher190 is stopped/dead; NO cap4–6; successors NOT built (EVAL-191/EVAL-192 scripts/artifacts do NOT exist — build ONLY after gate190 SEALED, which structural BLOCKED never yields). EVAL-187 is a non-verdict readiness audit and never replaces EVAL-186. **Structural BLOCKED is never NO-GO.**
@@ -25,6 +25,7 @@
 
 ## SUPERSEDED MINT STACK (history only — non-authoritative; do not act on their superseded next_action text)
 
+- 2026-12-29T19:20:32Z — prior mint (superseded by 19:28:06Z above); structural BLOCKED unchanged; fast-mode STALE_OR_DIRTY rc1 expected (B68 successor); no baseline bump; single FOCUS watcher alive.
 - 2026-12-29T19:15:10Z — prior mint (superseded by 19:20:32Z above); structural BLOCKED unchanged; fast-mode STALE_OR_DIRTY rc1 expected (B68 successor); no baseline bump; single FOCUS watcher alive.
 - 2026-12-29T19:10:04Z — prior mint (superseded); structural BLOCKED unchanged; fast-mode STALE_OR_DIRTY rc1 expected (B68 successor); no baseline bump; single FOCUS watcher alive.
 - 2026-12-29T19:07:18Z — prior mint (superseded); structural BLOCKED unchanged; fast-mode STALE_OR_DIRTY rc1 expected (B68 successor); no baseline bump; single FOCUS watcher alive.
