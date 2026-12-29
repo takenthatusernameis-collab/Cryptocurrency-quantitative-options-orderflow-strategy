@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T07:11:39Z (READ THIS FIRST — SUPERSEDES THE 07:07:04Z / 05:52:08Z / 05:51:43Z / 05:51:19Z / 05:49:00Z / 05:44:00Z / 05:31:31Z / 05:28:38Z / 05:26:57Z / 05:26:26Z / 04:56:00Z MINT STACK; PROTOCOL AND HEAVY-WORK GUARANTEE BELOW REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T07:34:05Z (READ THIS FIRST — SUPERSEDES THE 07:11:39Z / 07:07:04Z / 05:52:08Z / 05:51:43Z / 05:51:19Z / 05:49:00Z / 05:44:00Z / 05:31:31Z / 05:28:38Z / 05:26:57Z / 05:26:26Z / 04:56:00Z MINT STACK; PROTOCOL AND HEAVY-WORK GUARANTEE BELOW REMAIN AUTHORITATIVE)
 
 ### 2026-12-29T07:11:39Z MINT (supersedes all prior mints incl. 07:07:04Z; collapses the initial-task-message churn into ONE clear message; carries the mandatory regression/readiness suite evidence + refreshed focus feasibility + 14 contract tests; confirm `git log -1`, `git rev-parse HEAD origin/main`, `git status --short` at session start)
 
@@ -42,6 +42,15 @@ EVAL-190 is structurally BLOCKED and the mandatory heavy work is the regression/
 ### REPO / PRIORITY (repo-name-driven)
 
 Cryptocurrency-quantitative-options-orderflow-strategy. Priority: crypto options SURFACE (Deribit options) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only; never weaken EVAL-64; never re-run/re-litigate/re-seal EVAL-02..190 or src/; never tune frozen config/thresholds; no synthetic data; no manual pre-floor acquisition. EVAL-190 remains structural BLOCKED, never NO-GO; its mandatory successor chain (EVAL-191 → EVAL-192 → rungs 193+) is built same-session ONLY after gate190 SEALED, which structural BLOCKED never yields. The FOCUS_20261229 BTC options order-flow campaign (prereg 03:24:07Z + feasibility 04:36:07Z + Stage-1 replay 03:59:49Z + Stage-2 engine/gate/watcher + 14 contract tests) is the active non-verdict Stage-1/Stage-2 surface; its next required deliverables are a compliant Stage-2 capture + one frozen gate execution + watcher + one full wrapper. This 07:07:04Z mint carries the HEAVY-WORK GUARANTEE / NO-ESCAPE, the closed decision gate, the fast-mode override, the earliest-end clarification (prereg formula binding; feasibility 2027-01-01T18:18:18Z not used for acquisition), and the churn-free mint protocol; do not substitute a non-verdict readiness audit or a synthetic/offline rung.
+
+### 2026-12-29T07:34:05Z SESSION — HEAVY WORK EXECUTED (this session)
+- `.venv-deps` rebuilt (sanctioned pip install --target); `numpy, pandas, scipy, pytest` import OK.
+- Mandatory regression/readiness suite ran green: `eval67_prethreshold_progress.py --execute` exit 0 (EVAL-67/68/69 ok, driver regenerated `generated_at` 2026-12-29T07:31:00Z); `eval187_real_data_readiness_audit.py --execute` → `ok:true, audit_status:PASS` @2026-12-29T07:20:54Z (8/8 captures OK, 0 DEGENERATE, issue_counts {}) + `pytest tests/test_eval187_real_data_readiness_audit.py` → 5 passed.
+- Idempotent phaseb gates `eval184`/`eval185`/`eval186`/`eval189` → SEALED rc0 (no-ops). step4 track → BLOCKED rc0; step5 preflight → capture absent, floor_ok false (data-presence, expected; not verdict changes).
+- FOCUS data-feasibility re-run → `NO_COMPLIANT_FRESH_WINDOW`, n_compliant 0 @2026-12-29T07:20:09Z — no compliant fresh BTC window; do NOT burn blind attempts. Data-availability bottleneck remains (binding earliest eligible end 2027-01-02T03:24:07Z).
+- FOCUS watcher already running (single watcher, sleeps to frozen 2027-01-02T03:24:07Z then one gate execution); never a second watcher, never manual-acquire pre-floor.
+- watcher190 stays dead (structural BLOCKED, no compliant window); not revived. No cap4–6 loop. EVAL-191/192 not built (gate190 never seals under structural BLOCKED).
+- Tree clean; HEAD == origin/main; proof-commit chain intact (03630ce8d). Fast mode reports STALE_OR_DIRTY rc1 (expected structural-blocked baseline debt: watcher190 dead + gate190 WAIT_CAPTURE + baselines not bumped); NOT a full-wrapper trigger. Do NOT chase green, do NOT revive watcher190, do NOT run full wrapper with --restart-watcher-if-dead/--bump-baselines.
 
 ### CHURN-FREE MINT PROTOCOL (required every session; prevents the STALE_OR_DIRTY churn loop)
 
