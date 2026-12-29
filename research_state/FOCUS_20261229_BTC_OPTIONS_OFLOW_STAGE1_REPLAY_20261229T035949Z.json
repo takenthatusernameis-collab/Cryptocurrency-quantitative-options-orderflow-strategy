@@ -1,0 +1,966 @@
+{
+  "report_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE1_REPLAY",
+  "replay_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE1_REPLAY",
+  "generated_at": "2026-12-29T03:59:49Z",
+  "task": "FOCUS20261229-BTC-OF-ORDER-FLOW-STAGE1",
+  "is_verdict_rung": false,
+  "stage1_only": true,
+  "prereg_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE1",
+  "prereg_stamp": "20261229T032407Z",
+  "frozen_config": {
+    "features": [
+      "ofi",
+      "toxicity_z",
+      "trade_size_sign",
+      "cross_venue_basis"
+    ],
+    "labels": [
+      "fwd_300s_atm_iv_change",
+      "fwd_900s_rv_change",
+      "fwd_900s_hedging_demand_proxy"
+    ],
+    "bar_seconds": 300.0,
+    "eval_half": 0.5,
+    "zwindow": 20,
+    "permutation_seed": 20261126,
+    "permutation_reps": 2000,
+    "bootstrap_reps": 2000,
+    "bootstrap_block": 5,
+    "min_evaluation_bars": 200,
+    "purge_embargo_seconds": 900.0,
+    "train_valid_test_fractions": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "purge_bars": 3
+  },
+  "fixture_dirs": [
+    "data/raw/eval67",
+    "data/raw/eval68",
+    "data/raw/eval190cap",
+    "data/raw/eval190cap2"
+  ],
+  "n_captures": 4,
+  "n_powered_captures": 4,
+  "powered": true,
+  "underpowered": false,
+  "pooled_primary_median_ic": 0.016105156618177022,
+  "pooled_endpoint_medians": {
+    "ofi::fwd_300s_atm_iv_change": {
+      "median_ic": 0.016105156618177022,
+      "n_captures": 4
+    },
+    "ofi::fwd_900s_rv_change": {
+      "median_ic": -0.020577483292397326,
+      "n_captures": 4
+    },
+    "ofi::fwd_900s_hedging_demand_proxy": {
+      "median_ic": -0.12056178742590795,
+      "n_captures": 4
+    },
+    "toxicity_z::fwd_300s_atm_iv_change": {
+      "median_ic": 0.10486682759659575,
+      "n_captures": 4
+    },
+    "toxicity_z::fwd_900s_rv_change": {
+      "median_ic": -0.015914042546246808,
+      "n_captures": 4
+    },
+    "toxicity_z::fwd_900s_hedging_demand_proxy": {
+      "median_ic": -0.01597402740540768,
+      "n_captures": 4
+    },
+    "trade_size_sign::fwd_300s_atm_iv_change": {
+      "median_ic": -0.05184059639636111,
+      "n_captures": 4
+    },
+    "trade_size_sign::fwd_900s_rv_change": {
+      "median_ic": -0.006589609054337449,
+      "n_captures": 4
+    },
+    "trade_size_sign::fwd_900s_hedging_demand_proxy": {
+      "median_ic": -0.08434054949448792,
+      "n_captures": 4
+    },
+    "cross_venue_basis::fwd_300s_atm_iv_change": {
+      "median_ic": 0.04271962239503689,
+      "n_captures": 4
+    },
+    "cross_venue_basis::fwd_900s_rv_change": {
+      "median_ic": -0.031062268969963034,
+      "n_captures": 4
+    },
+    "cross_venue_basis::fwd_900s_hedging_demand_proxy": {
+      "median_ic": 0.09250534768886087,
+      "n_captures": 4
+    }
+  },
+  "captures": [
+    {
+      "capture": "data/raw/eval67/three_way_BTC_20261120T002428Z.json",
+      "underlying": "BTC",
+      "window_start": "2026-11-16T07:36:28Z",
+      "window_end": "2026-11-20T00:24:28Z",
+      "n_bars": 1001,
+      "n_test_bars": 248,
+      "primary_n": 226,
+      "splits": {
+        "train": [
+          0,
+          497
+        ],
+        "valid": [
+          503,
+          747
+        ],
+        "test": [
+          753,
+          1001
+        ]
+      },
+      "endpoints": {
+        "ofi": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "ofi",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 226,
+            "ic": -0.0550788859159769,
+            "p_one_sided": 0.824087956021989,
+            "bootstrap_ci": [
+              -0.1811033089572178,
+              0.07579559582870184
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "ofi",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": 0.05767815322850452,
+            "p_one_sided": 0.1984007996001999,
+            "bootstrap_ci": [
+              -0.08162999837508543,
+              0.16527298854286146
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "ofi",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.12214297954287673,
+            "p_one_sided": 0.9620189905047476,
+            "bootstrap_ci": [
+              -0.25487461072124334,
+              0.004497171477357135
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "toxicity_z": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 226,
+            "ic": 0.039223992858002085,
+            "p_one_sided": 0.3258370814592704,
+            "bootstrap_ci": [
+              -0.08156733735498527,
+              0.15424516016364745
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": 0.00022195203551232567,
+            "p_one_sided": 0.4687656171914043,
+            "bootstrap_ci": [
+              -0.10487603211714921,
+              0.14438507698234795
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.06103354576536732,
+            "p_one_sided": 0.15792103948025987,
+            "bootstrap_ci": [
+              -0.05573523634888066,
+              0.17416681759506455
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "trade_size_sign": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 226,
+            "ic": -0.041761649008714596,
+            "p_one_sided": 0.8185907046476761,
+            "bootstrap_ci": [
+              -0.15960272548444548,
+              0.1035450505304266
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.006814417090306735,
+            "p_one_sided": 0.5382308845577212,
+            "bootstrap_ci": [
+              -0.1608637567336112,
+              0.12313397127323647
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.0831797893087663,
+            "p_one_sided": 0.8975512243878061,
+            "bootstrap_ci": [
+              -0.2513095147679223,
+              0.06188392951971648
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "cross_venue_basis": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 226,
+            "ic": 0.04549172285908596,
+            "p_one_sided": 0.26686656671664166,
+            "bootstrap_ci": [
+              -0.059903935275152934,
+              0.15841222708480876
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.020275155244024838,
+            "p_one_sided": 0.6831584207896052,
+            "bootstrap_ci": [
+              -0.15096632587611822,
+              0.12946967684928118
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.1326995732319317,
+            "p_one_sided": 0.018490754622688656,
+            "bootstrap_ci": [
+              -0.023282722139681012,
+              0.25558865775451145
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        }
+      },
+      "powered": true
+    },
+    {
+      "capture": "data/raw/eval68/three_way_BTC_20261120T005250Z.json",
+      "underlying": "BTC",
+      "window_start": "2026-11-16T08:04:50Z",
+      "window_end": "2026-11-20T00:52:50Z",
+      "n_bars": 1001,
+      "n_test_bars": 248,
+      "primary_n": 225,
+      "splits": {
+        "train": [
+          0,
+          497
+        ],
+        "valid": [
+          503,
+          747
+        ],
+        "test": [
+          753,
+          1001
+        ]
+      },
+      "endpoints": {
+        "ofi": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "ofi",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.011545521132684651,
+            "p_one_sided": 0.37181409295352325,
+            "bootstrap_ci": [
+              -0.13714010355627893,
+              0.14531843816756798
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "ofi",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": 0.0164774906363985,
+            "p_one_sided": 0.3563218390804598,
+            "bootstrap_ci": [
+              -0.10951433819013069,
+              0.14386193393403074
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "ofi",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.11711397073823532,
+            "p_one_sided": 0.9695152423788106,
+            "bootstrap_ci": [
+              -0.2272787905168157,
+              0.005331918433494221
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "toxicity_z": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.09689746383599514,
+            "p_one_sided": 0.059470264867566215,
+            "bootstrap_ci": [
+              -0.01796650072334267,
+              0.20183258304899396
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -2.774400443904071e-05,
+            "p_one_sided": 0.5017491254372813,
+            "bootstrap_ci": [
+              -0.11720970158144539,
+              0.12196687196352998
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.054812360769977725,
+            "p_one_sided": 0.17391304347826086,
+            "bootstrap_ci": [
+              -0.050382828248638434,
+              0.16532177114462146
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "trade_size_sign": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": -0.015700602376165648,
+            "p_one_sided": 0.5477261369315343,
+            "bootstrap_ci": [
+              -0.1400510384270008,
+              0.10870587418735381
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.03288072526091604,
+            "p_one_sided": 0.6511744127936032,
+            "bootstrap_ci": [
+              -0.1810803455400357,
+              0.102549998971824
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.08550130968020955,
+            "p_one_sided": 0.9065467266366817,
+            "bootstrap_ci": [
+              -0.22212725716984952,
+              0.05457232101898875
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "cross_venue_basis": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.025307120712545334,
+            "p_one_sided": 0.33383308345827084,
+            "bootstrap_ci": [
+              -0.093722876583488,
+              0.13493272860236794
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.017031554725048755,
+            "p_one_sided": 0.6441779110444777,
+            "bootstrap_ci": [
+              -0.15521735122197508,
+              0.1310814049841714
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.05329460052713608,
+            "p_one_sided": 0.21239380309845077,
+            "bootstrap_ci": [
+              -0.10198700784273186,
+              0.20713669821201944
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        }
+      },
+      "powered": true
+    },
+    {
+      "capture": "data/raw/eval190cap/three_way_BTC_20261229T003342Z.json",
+      "underlying": "BTC",
+      "window_start": "2026-12-25T07:45:41Z",
+      "window_end": "2026-12-29T00:33:41Z",
+      "n_bars": 1001,
+      "n_test_bars": 248,
+      "primary_n": 225,
+      "splits": {
+        "train": [
+          0,
+          497
+        ],
+        "valid": [
+          503,
+          747
+        ],
+        "test": [
+          753,
+          1001
+        ]
+      },
+      "endpoints": {
+        "ofi": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "ofi",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.02602930153250547,
+            "p_one_sided": 0.3503248375812094,
+            "bootstrap_ci": [
+              -0.09617719009629903,
+              0.17352892760643931
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "ofi",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.06559335449493672,
+            "p_one_sided": 0.7691154422788605,
+            "bootstrap_ci": [
+              -0.17071330792525788,
+              0.05147556375556201
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "ofi",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.11898059530893917,
+            "p_one_sided": 0.9560219890054973,
+            "bootstrap_ci": [
+              -0.23420307608788024,
+              0.006062430393265086
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "toxicity_z": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.1182522746798914,
+            "p_one_sided": 0.01899050474762619,
+            "bootstrap_ci": [
+              0.009963768984452026,
+              0.22155678565470024
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.03481382957021273,
+            "p_one_sided": 0.6026986506746627,
+            "bootstrap_ci": [
+              -0.17215228345187925,
+              0.07526107722512732
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.09664462717864632,
+            "p_one_sided": 0.9215392303848076,
+            "bootstrap_ci": [
+              -0.22592693073840348,
+              0.008195966641935355
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "trade_size_sign": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": -0.06191954378400763,
+            "p_one_sided": 0.8800599700149925,
+            "bootstrap_ci": [
+              -0.179051933598092,
+              0.06148676812485354
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": 0.01252152200344352,
+            "p_one_sided": 0.3448275862068966,
+            "bootstrap_ci": [
+              -0.10623241633729161,
+              0.1306250502853464
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.0475018252906654,
+            "p_one_sided": 0.7456271864067966,
+            "bootstrap_ci": [
+              -0.17679034804994942,
+              0.08618930274628987
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "cross_venue_basis": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.06860728434855795,
+            "p_one_sided": 0.12093953023488256,
+            "bootstrap_ci": [
+              -0.06687956935928281,
+              0.1912414037646067
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.04184938269590123,
+            "p_one_sided": 0.7266366816591704,
+            "bootstrap_ci": [
+              -0.1644047592281993,
+              0.07017322178888621
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.09814851572606177,
+            "p_one_sided": 0.059470264867566215,
+            "bootstrap_ci": [
+              -0.03930082004173825,
+              0.22833358318288485
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        }
+      },
+      "powered": true
+    },
+    {
+      "capture": "data/raw/eval190cap2/three_way_BTC_20261229T013017Z.json",
+      "underlying": "BTC",
+      "window_start": "2026-12-25T08:42:17Z",
+      "window_end": "2026-12-29T01:30:17Z",
+      "n_bars": 1001,
+      "n_test_bars": 248,
+      "primary_n": 225,
+      "splits": {
+        "train": [
+          0,
+          497
+        ],
+        "valid": [
+          503,
+          747
+        ],
+        "test": [
+          753,
+          1001
+        ]
+      },
+      "endpoints": {
+        "ofi": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "ofi",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.020664792103669394,
+            "p_one_sided": 0.3538230884557721,
+            "bootstrap_ci": [
+              -0.10821629373685641,
+              0.17234776298629176
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "ofi",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.05763245722119315,
+            "p_one_sided": 0.6981509245377311,
+            "bootstrap_ci": [
+              -0.16053106644604703,
+              0.05215941427217528
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "ofi",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.1397788108794901,
+            "p_one_sided": 0.9790104947526237,
+            "bootstrap_ci": [
+              -0.2562485401228161,
+              -0.030896844107719028
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "toxicity_z": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.11283619135719637,
+            "p_one_sided": 0.043478260869565216,
+            "bootstrap_ci": [
+              -0.0023589950574165624,
+              0.225754144591644
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.03180034108805457,
+            "p_one_sided": 0.5947026486756621,
+            "bootstrap_ci": [
+              -0.1527978263080804,
+              0.08874977263242648
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "toxicity_z",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.08676041558079309,
+            "p_one_sided": 0.8985507246376812,
+            "bootstrap_ci": [
+              -0.21537295147859847,
+              0.029228698682894527
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "trade_size_sign": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": -0.08461713507920318,
+            "p_one_sided": 0.9065467266366817,
+            "bootstrap_ci": [
+              -0.2009040577166774,
+              0.04045755543170691
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.006364801018368163,
+            "p_one_sided": 0.41179410294852575,
+            "bootstrap_ci": [
+              -0.11670736414366206,
+              0.11987017546356273
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "trade_size_sign",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": -0.09510646661875584,
+            "p_one_sided": 0.9175412293853074,
+            "bootstrap_ci": [
+              -0.22393262411421117,
+              0.04299108579329857
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        },
+        "cross_venue_basis": {
+          "fwd_300s_atm_iv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_300s_atm_iv_change",
+            "n": 225,
+            "ic": 0.03994752193098782,
+            "p_one_sided": 0.2593703148425787,
+            "bootstrap_ci": [
+              -0.09280353270913984,
+              0.15062464732310596
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_rv_change": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_rv_change",
+            "n": 245,
+            "ic": -0.09110275403058878,
+            "p_one_sided": 0.9250374812593704,
+            "bootstrap_ci": [
+              -0.2035259384443771,
+              0.03459314017669935
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          },
+          "fwd_900s_hedging_demand_proxy": {
+            "feature": "cross_venue_basis",
+            "label": "fwd_900s_hedging_demand_proxy",
+            "n": 245,
+            "ic": 0.08686217965165997,
+            "p_one_sided": 0.09395302348825588,
+            "bootstrap_ci": [
+              -0.02634716940527162,
+              0.21488827072527386
+            ],
+            "bootstrap_reps": 2000,
+            "permutation_reps": 2000,
+            "block": 5,
+            "note": ""
+          }
+        }
+      },
+      "powered": true
+    }
+  ],
+  "errors": [],
+  "forbidden": [
+    "synthetic/offline data",
+    "manual pre-floor acquisition",
+    "tuning frozen config/thresholds",
+    "reading a Stage-2 capture in Stage-1",
+    "re-running/re-litigating/re-sealing sealed EVAL-02..190 or src/"
+  ],
+  "note": "Stage-1 diagnostics only. No GO/NO-GO and no verdict is emitted. Stage-2 requires a future frozen-contract gate on a fresh, strictly-forward, disjoint real BTC three-way capture; this replay refuses every directory outside the sealed-fixture allowlist."
+}
