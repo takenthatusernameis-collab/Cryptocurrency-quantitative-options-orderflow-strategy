@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T02:10:00Z (READ THIS FIRST — SUPERSEDES THE 2026-12-29T01:19:09Z MINT; PROTOCOL AND HEAVY-WORK GUARANTEE BELOW REMAIN AUTHORITATIVE)
+## SINGLE DURABLE HANDOFF — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-29T02:11:04Z (READ THIS FIRST — SUPERSEDES THE 2026-12-29T02:10:00Z MINT; PROTOCOL AND HEAVY-WORK GUARANTEE BELOW REMAIN AUTHORITATIVE)
 
 ### 2026-12-29T02:10:00Z CURRENT-STATE (this session — supersedes the 01:19:09Z mint for current facts)
 - REPO-NAME PRIORITY: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only. Never synthetic data; never weaken EVAL-64; never tune frozen config/thresholds; never manual-acquire pre-floor; never re-run/re-litigate/re-seal EVAL-02..190 or src/.
