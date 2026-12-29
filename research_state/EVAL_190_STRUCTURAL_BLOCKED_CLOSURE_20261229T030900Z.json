@@ -1,0 +1,64 @@
+{
+  "report_id": "EVAL_190_STRUCTURAL_BLOCKED_CLOSURE",
+  "generated_at": "2026-12-29T03:09:06Z",
+  "task": "INIT-2026-12-14T17:59:19Z-EVAL190-INVENTORY-NEUTRAL-MAKER",
+  "is_verdict_rung": false,
+  "verdict": "STRUCTURAL_BLOCKED",
+  "never_no_go": true,
+  "decision_gate": {
+    "question": "Does ANY real forward/disjoint window have >=2000 ETH option trades AND treatment power (>=30 fills/underlying, nonzero return bars)?",
+    "result": "NONE",
+    "basis": "cap1=1869, cap2=0, cap3=1873 ETH option trades (all < 2000); cap1/cap2/cap3 treatment arms flat (0 nonzero return bars, fills 3/2 / 0 / incomplete)"
+  },
+  "windows": [
+    {
+      "dir": "data/raw/eval190cap",
+      "window_start": "2026-12-25T07:45:41Z",
+      "window_end": "2026-12-29T00:33:41Z",
+      "eth_option_trades": 1869,
+      "eth_floor_ok": false,
+      "gate_artifact": "research_state/EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261229T014317Z.json",
+      "gate_verdict": "BLOCKED",
+      "floor_ok": false,
+      "power_ok": false,
+      "treatment_fills": {"BTC": 3, "ETH": 2},
+      "n_nonzero_return_bars": {"BTC": 0, "ETH": 0},
+      "note": "full ETH capture but 131 short of the 2000 floor and a flat treatment arm"
+    },
+    {
+      "dir": "data/raw/eval190cap2",
+      "window_start": "2026-12-25T08:42:17Z",
+      "window_end": "2026-12-29T01:30:17Z",
+      "eth_option_trades": 0,
+      "eth_file_bytes": 1200,
+      "eth_floor_ok": false,
+      "gate_artifact": "research_state/EVAL_190_INVENTORY_NEUTRAL_MAKER_COMBINED_20261229T020553Z.json",
+      "gate_verdict": "BLOCKED",
+      "note": "ETH option trade list empty (scarcity confirmed)"
+    },
+    {
+      "dir": "data/raw/eval190cap3",
+      "attempt": "controlled single candidate (end 2026-12-29T02:17:00Z)",
+      "window_end": "2026-12-29T02:17:00Z",
+      "btc_option_trades": 3859,
+      "eth_option_trades": 1873,
+      "eth_floor_ok": false,
+      "eth_surface_snapshots": 1067,
+      "okx_eth_leg": "incomplete at bounded stop",
+      "capture_state": "incomplete (BTC written, ETH file not written before bounded stop)",
+      "gated": false,
+      "note": "1873 ETH option trades < 2000 floor; verdict determined non-compliant independent of the slow OKX leg; partial capture removed to avoid a misleading WAIT_CAPTURE"
+    }
+  ],
+  "conclusion": "EVAL-190 is STRUCTURALLY BLOCKED, never NO-GO. No real forward/disjoint window meets the frozen ETH floor (2000 option trades/underlying) or the treatment-power bar. The shortfall is genuine ETH option-liquidity/data scarcity (1869/1873 vs 2000, empty cap2) plus a flat treatment arm, not a code bug and not tunable.",
+  "directives": [
+    "Do NOT acquire cap4/cap5/cap6 or run a blind cap3-6 loop.",
+    "Do NOT revive the blind watcher190 for further acquisition; there is no compliant window.",
+    "Do NOT build EVAL-191/192 preregistrations/replays/gates/watchers: those are verdict-contingent and require gate190 SEALED, which structural BLOCKED never yields.",
+    "Do NOT tune MIN_OPTION_TRADES/floor/thresholds; do NOT use synthetic/offline data; do NOT manual-acquire pre-floor.",
+    "Do NOT treat BLOCKED as NO-GO.",
+    "If a genuinely compliant forward/disjoint window is later sourced WITHOUT tuning the floor or using synthetic data, acquire ONLY that window with exactly one watcher and run the gate once; otherwise close EVAL-190 as STRUCTURAL_BLOCKED and pivot to a NEW, explicitly non-substitute research direction that does not depend on the ETH option floor.",
+    "Keep the sealed lineage EVAL-02..190 intact; never re-run/re-litigate/re-seal sealed artifacts or src/."
+  ],
+  "next_focus_campaign": "Mandatory regression/readiness suite (driver 2484+27, EVAL-187 audit, pytest, idempotent phaseb gates 184/185/186/189, preflight data-presence BLOCKED expected). Then, only if a genuinely compliant window is sourced, one acquisition + gate190 --execute; otherwise close EVAL-190 as STRUCTURAL_BLOCKED and start a new non-substitute campaign. The wrapper successor engine remains gated on gate190 SEALED, so future agents must not fast-stop or fabricate a successor while gate190 is structurally BLOCKED."
+}
