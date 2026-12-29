@@ -10,7 +10,10 @@ a verdict.
 
 Checks (frozen by the preregistration):
 - BTC three-way captures only (Deribit options surface + OKX perp trades).
-- Stage-2 window must start strictly after 2026-12-14T17:57:42Z and be
+- Stage-2 window must start strictly after the prereg's 2026-12-14T17:57:42Z
+  floor and, per the prereg's 0.3d post-prereg safety, no earlier than the
+  binding window start 2026-12-29T10:36:07Z (binding end
+  2027-01-02T03:24:07Z = generated_at + 3.7d + 0.3d); it must also be
   disjoint from every sealed window (latest sealed end + 1s).
 - Minimum 3.7 days of span and >= 200 non-overlapping 300s evaluation bars.
 - Primary 300s ATM IV coverage on sealed fixtures is reported so a sparse
@@ -42,11 +45,19 @@ RS_DIR = ROOT / "research_state"
 REPORT_ID = "FOCUS_20261229_BTC_OPTIONS_OFLOW_DATA_FEASIBILITY"
 TASK_LABEL = "FOCUS20261229-BTC-OF-ORDER-FLOW-DATA-FEASIBILITY"
 UNDERLYING = "BTC"
-STAGE2_EARLIEST_START = datetime(2026, 12, 14, 17, 57, 42, tzinfo=timezone.utc)
+FOCUS_PREREG_GENERATED_AT = datetime(2026, 12, 29, 3, 24, 7, tzinfo=timezone.utc)
 MIN_SPAN_SECONDS = 3.7 * 24 * 3600
 MIN_EVALUATION_BARS = 200
 BAR_SECONDS = 300.0
 SAFETY_SECONDS = 0.3 * 24 * 3600
+# Frozen prereg binding: earliest eligible trailing-window END is
+# generated_at + 3.7d + 0.3d safety = 2027-01-02T03:24:07Z, so the earliest
+# window START is that end minus 3.7d = 2026-12-29T10:36:07Z. (The old
+# 2026-12-14T17:57:42Z constant was the EVAL-190 prereg floor, not the FOCUS
+# binding start, and omitted the 0.3d safety.)
+STAGE2_BINDING_END = FOCUS_PREREG_GENERATED_AT + timedelta(
+    seconds=MIN_SPAN_SECONDS + SAFETY_SECONDS)
+STAGE2_EARLIEST_START = STAGE2_BINDING_END - timedelta(seconds=MIN_SPAN_SECONDS)
 
 
 def _utc_now_iso() -> str:
@@ -194,6 +205,7 @@ def build_report(now: Optional[datetime] = None) -> Dict[str, Any]:
         "underlying": UNDERLYING,
         "stage2_earliest_start": _iso(earliest_start),
         "stage2_earliest_end": _iso(eligible_end),
+        "stage2_binding_end": _iso(STAGE2_BINDING_END),
         "latest_sealed_end": _iso(latest_end) if latest_end is not None else None,
         "min_span_seconds": MIN_SPAN_SECONDS,
         "min_evaluation_bars": MIN_EVALUATION_BARS,
@@ -238,7 +250,8 @@ def _build_md(report: Dict[str, Any]) -> str:
         f"- Status: `{report.get('status')}`",
         f"- Latest sealed end: `{report.get('latest_sealed_end')}`",
         f"- Earliest compliant Stage-2 window: `{report.get('stage2_earliest_start')}` → "
-        f"`{report.get('stage2_earliest_end')}`",
+        f"`{report.get('stage2_earliest_end')}` "
+        f"(binding end `{report.get('stage2_binding_end')}`)",
         f"- BTC captures scanned: {report.get('n_btc_captures')}; "
         f"compliant fresh windows: {report.get('n_compliant_fresh_windows')}",
         "",
