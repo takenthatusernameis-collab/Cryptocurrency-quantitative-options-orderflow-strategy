@@ -1,6 +1,6 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2026-12-31T21:23:00Z — SUPERSEDES THE 2026-12-31T21:17:33Z MINT
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2026-12-31T21:29:19Z — SUPERSEDES THE 2026-12-31T21:23:00Z MINT
 
-## READ THIS FIRST — CURRENT INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-31T21:23:00Z
+## READ THIS FIRST — CURRENT INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2026-12-31T21:29:19Z
 
 This is the ONLY current message. Explicit operator requests repeat the list:
 (1) prioritize by the repo name Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only;
@@ -8,7 +8,7 @@ This is the ONLY current message. Explicit operator requests repeat the list:
 (3) remove blocked/inefficient bottlenecks so significant progress can continue;
 (4) if explicit directions are absent, build the next focus campaign so future agents cannot avoid doing heavy working.
 
-This 2026-12-31T21:23:00Z mint responds to the explicit operator request at 2026-12-31T21:19:51Z repeating (1)-(4). Explicit directions ARE present, so the prebuilt FOCUS Stage-2 campaign is the default next focus and no rung 194 is built before FOCUS terminal. This is the single authorized refresh for that request — not a heartbeat/prose churn loop.
+This 2026-12-31T21:29:19Z mint responds to the explicit operator request at 2026-12-31T21:29:19Z repeating (1)-(4). Explicit directions ARE present, so the prebuilt FOCUS Stage-2 campaign is the default next focus and no rung 194 is built before FOCUS terminal. This is the single authorized refresh for that request — not a heartbeat/prose churn loop.
 
 STATE AT THIS MINT (2026-12-31T21:23:00Z): SESSION-START HEAD is c9b286f9eefe862d5a00f01530198d084f5e8a94 == origin/main (clean; the 21:17:33Z B45 handoff-only checkpoint atop 0967d24307b8fdb0c54f1d7799e13beb5a503c56); this refresh is a B45 handoff-only commit atop c9b286f9 with no source-code change (only handoff prose); dirty=false; handoff_top_not_churned=true; proof_commit 86f6d78eefb1d6ed50162984aa88dc4aa61722f9 is an ancestor of HEAD (verified; B45/B48 allowlisted). .venv-deps present and importable via PYTHONPATH (venv_ok true; numpy 2.6.0, pandas 3.1.2, scipy 1.18.1, pytest 9.2.0). FOCUS watcher LIVE (python PID 2901 + shell 2894, watcher_start 2026-12-31T18:12:14Z, log research_state/FOCUS_20261229_BTC_OPTIONS_OFLOW_WATCHER_LOG.jsonl, fresh sleeping/working heartbeats every 300 s, sleeping to the frozen trailing-window end 2027-01-02T03:24:07Z, latest heartbeat 2026-12-31T21:22:14Z working, seconds_remaining ~108112 s, max_attempts 6). No focus capture dirs (window not due); no watcher190; no duplicate/stale watcher; no other heavy session/process.
 
