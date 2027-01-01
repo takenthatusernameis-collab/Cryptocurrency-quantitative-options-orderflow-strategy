@@ -1,3 +1,29 @@
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T02:06:00Z — SUPERSEDES THE 2027-01-01T01:38:00Z MINT (new-session request provenance 2027-01-01T02:05:55Z + HEAD 0c0e287d/fast-probe 02:06Z; handoff-only, no source-code change)
+
+## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T02:06:00Z
+
+Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
+
+This is the ONLY current message. Explicit operator requests repeat the list:
+(1) prioritize by the repo name Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only;
+(2) leave the most relevant inferred timestamped clear initial task message in the single durable handoff;
+(3) remove blocked/inefficient bottlenecks so significant progress can continue;
+(4) if explicit directions are absent, build the next focus campaign so future agents cannot avoid doing heavy working.
+
+Explicit directions ARE present (this 2027-01-01T02:05:55Z new-session request), so no new campaign (rung 194) is built before FOCUS terminal; the built FOCUS Stage-2 campaign is the default next focus. Bottlenecks already removed: .venv-deps present/importable, single FOCUS watcher alive, no duplicate/stale watcher, no watcher190. The only fast-mode rc1 is the by-design structural EVAL-190 cause (OVERRIDDEN, not fixed). Do not revive watcher190, do not burn cap4-6, do not run the canonical full wrapper for EVAL-190 STRUCTURAL_BLOCKED.
+
+Current state: HEAD 0c0e287d == origin/main, clean; venv_ok true; exactly ONE FOCUS watcher alive (python PID 2983 + shell 2976, watcher_start 2027-01-01T00:05:20Z, sleeping to frozen earliest trailing-window end 2027-01-02T03:24:07Z, max_attempts 6); no focus capture dirs (window not due); no watcher190. Fast-mode probe rc1 = SINGLE structural EVAL-190 cause only (watcher190_ok + eval190_successor_ok false; gate190 WAIT_CAPTURE rc10 ok_to_stop true; all other probes green). The printed next_action watcher190-revival is a DECOY — do not run it.
+
+Mandatory suite (re-run every session): driver green 2511/2511; EVAL-187 audit rc0; gates 184/185/186/189 SEALED rc0; step4 BLOCKED (data-presence); step5 BLOCKED_NO_CAPTURE (data-presence); FOCUS feasibility 0/5; FOCUS Stage-1 replay committed.
+
+Next focus: FOCUS Stage-2 (preregistration FOCUS_20261229_BTC_OPTIONS_OFLOW_PREREGISTRATION_20261229T032407Z). The single watcher sleeps to the frozen end, then acquires ONE compliant BTC window with the gate's verbatim command and runs the frozen FOCUS gate ONCE. If DUE and watcher has not run it, run the frozen gate --execute on the fresh capture; if watcher absent/dead, start exactly ONE replacement on current code (never a second, never watcher190). Never manual-acquire pre-floor. EVAL-190 remains STRUCTURAL_BLOCKED.
+
+If FOCUS gate SEALS (GO/NO-GO CONFIRMED PASS): FOCUS predictive campaign TERMINAL; NO auto traded-form successor without separate fresh preregistration; next heavy rung after terminal is a fresh verdict-contingent preregistration + Stage-1 replay + frozen gate (B75 rung 194+, unbounded). If BLOCKED_RECORDED: continue up to 6 fresh dirs, hand off with evidence, never treat BLOCKED as NO-GO. Until then: mandatory suite every session, no fast-stop on rc1 alone, no blind burn, NO PRE-WINDOW FAST-STOP on rc0 — keep exactly one FOCUS watcher alive and run the mandatory suite before the frozen window end.
+
+Heavy-work guarantee / no-escape: never fast-stop on rc1 alone, skip mandatory suite, treat BLOCKED/underpowered as NO-GO, revive watcher190, burn cap4-6, or fast-stop on FOCUS prereg/feasibility/Stage-1 replay without Stage-2 capture+gate+watcher. Mint only on genuine state changes or explicit operator request.
+
+> **CRITICAL OVERRIDE (UNMISSABLE):** the fast-mode generic `next_action` is a DECOY for EVAL-190 STRUCTURAL_BLOCKED. If it says "Run the full wrapper once (its watcher190 step revives/replaces exactly one watcher190 ...)", DO NOT RUN IT. EVAL-190 is structural blocked by design (captures absent, gate190 WAIT_CAPTURE rc10, watcher190 dead/never revive, no cap4-6). Reviving watcher190, burning cap4-6, or running the canonical full wrapper for EVAL-190 STRUCTURAL_BLOCKED is prohibited and wastes the session. The only fast-mode rc1 is this by-design cause. Never fast-stop on rc1 alone.
+
 ## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T01:38:00Z — SUPERSEDES THE 2027-01-01T01:32:00Z MINT (new-session request provenance 2027-01-01T01:34:45Z + HEAD 4632c1714/fast-probe 2027-01-01T01:37:00Z/FOCUS-watcher log heartbeat 01:35:20Z refresh; handoff-only, no source-code change)
 
 ## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T01:38:00Z
