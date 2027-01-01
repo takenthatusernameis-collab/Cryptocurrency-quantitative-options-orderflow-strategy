@@ -1,6 +1,6 @@
 # EVAL_190_SEALED_COST_AUDIT - EVAL-190 Stage-0 sealed cost audit (non-verdict)
 
-- Generated: `2027-01-01T10:07:44Z`
+- Generated: `2027-01-01T11:08:50Z`
 - Status: `PASS` (ok=True)
 - Largest measured loss component: `residual_inventory_adverse_selection_pnl_e188`
 
