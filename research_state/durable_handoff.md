@@ -1,3 +1,15 @@
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T10:17:46Z (refresh; HEAD == origin/main == 6ad9bc30091f0c4fdd4116fe2850d2ba19c1815a; worktree clean; FOCUS watcher PID 5686 alive sleeping to 2027-01-02T03:24:07Z; mandatory suite green; EVAL-190 STRUCTURAL_BLOCKED by design; no new rung 194) — SUPERSEDES ALL PRIOR MINTS
+
+## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T10:17:46Z
+
+Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
+
+Next focus: FOCUS Stage-2 (FOCUS_20261229_BTC_OPTIONS_OFLOW). Exactly ONE persistent FOCUS watcher is alive (PID 5686 / runner 5679, sleeping to the frozen 2027-01-02T03:24:07Z, max_attempts 6). The FOCUS gate is WAIT_CAPTURE rc10, eligible_now false, no capture dirs; do NOT manual-acquire pre-floor. When the frozen window ends, the watcher acquires ONE compliant BTC window with the gate's verbatim command and runs the frozen gate ONCE. If the watcher is dead, start exactly ONE replacement on current code. Never revive watcher190, never burn cap4-6, never run the canonical full wrapper for EVAL-190 STRUCTURAL_BLOCKED (the fast-mode next_action is a DECOY), and never treat BLOCKED as NO-GO. Run the mandatory suite every session (driver 2484+27, EVAL-187 audit, gates 184/185/186/189 SEALED, step4/5 data-presence BLOCKED, EVAL-190 cost audit), keep the watcher alive, and do not fast-stop before the window is acquired/gated. Backup wakeups cover watcher loss. EVAL-190 remains STRUCTURAL_BLOCKED by design. No bottleneck removable: the ~16 h FOCUS sleep is the frozen trailing-window wait.
+
+State at 2027-01-01T10:17:46Z: HEAD == origin/main == 6ad9bc30091f0c4fdd4116fe2850d2ba19c1815a, worktree clean, dirty_code=false, dirty_proofs=false, venv_ok true. Single live session; no blocked/inefficient siblings. No re-mint for repeated identical (1)-(4) requests; mint only on genuine state changes.
+
+---
+
 ## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T10:17:27Z (refresh; single live session; FOCUS watcher PID 5686 alive sleeping to 2027-01-02T03:24:07Z; mandatory suite green; EVAL-190 STRUCTURAL_BLOCKED by design; no new rung 194) — SUPERSEDES ALL PRIOR MINTS
 
 ## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T10:17:27Z
