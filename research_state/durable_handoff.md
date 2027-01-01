@@ -231,7 +231,7 @@ Did NOT fast-stop, did NOT build rung 194 (explicit directions present), did NOT
 
 This new-session request (message time 2027-01-01T08:03:18Z) repeats the identical (1)-(4) list, so explicit directions ARE present: no new rung 194 campaign was built and no re-mint was made (no-re-mint rule; the built FOCUS Stage-2 campaign is the default next focus). The request's repo-name priority (Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only) is unchanged and matches the built FOCUS Stage-2 campaign.
 
-## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T08:06:30Z) — superseded by the top READ THIS FIRST block at 2027-01-01T08:11Z; retained for history
+## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T08:06:30Z) — superseded by the top READ THIS FIRST block at 2027-01-01T08:58Z; retained for history
 
 Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
