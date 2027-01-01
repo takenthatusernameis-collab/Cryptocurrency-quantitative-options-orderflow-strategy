@@ -1,4 +1,4 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T23:28:00Z (refresh; no source-code change; exactly ONE persistent FOCUS watcher alive and sleeping to 2027-01-02T03:24:07Z; exactly TWO one-shot backups pending (wku_2d38ea2f4001665wiO8addj7xX @ 2027-01-02T03:25:00Z, wku_2d38ea496001PMYEIzva0Q1hRq @ 2027-01-02T05:00:00Z); no blocked/inefficient siblings; HEAD == 89bc4cea7432fed48f27b12a3cd645de081dcbe3, worktree clean, dirty false) — SUPERSEDES THE 23:23:00Z MINT
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T23:28:00Z (refresh; no source-code change; exactly ONE persistent FOCUS watcher alive and sleeping to 2027-01-02T03:24:07Z; exactly TWO one-shot backups pending (wku_2d38ea2f4001665wiO8addj7xX @ 2027-01-02T03:25:00Z, wku_2d38ea496001PMYEIzva0Q1hRq @ 2027-01-02T05:00:00Z); no blocked/inefficient siblings; HEAD == 37ae592adde2a6fc0dbbb5c38e85cc5cb56d00e0 (checkpoint atop 89bc4cea), worktree clean, dirty false) — SUPERSEDES THE 23:23:00Z MINT
 
 ## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T23:28:00Z
 
