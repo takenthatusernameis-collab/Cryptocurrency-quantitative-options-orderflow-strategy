@@ -90,13 +90,16 @@ def test_decide_phase_matrix():
                             eligible_now=False) == "SEALED"
     assert gate.decide_phase(sealed=False, capture_present=False,
                             capture_eligible_ok=False, runner_green=False,
-                            eligible_now=False) == "DUE"
+                            eligible_now=False) == "WAIT_CAPTURE"
     assert gate.decide_phase(sealed=False, capture_present=False,
                             capture_eligible_ok=False, runner_green=False,
-                            eligible_now=True) == "WAIT_CAPTURE"
+                            eligible_now=True) == "DUE"
     assert gate.decide_phase(sealed=False, capture_present=True,
                             capture_eligible_ok=False, runner_green=False,
-                            eligible_now=True) == "WAIT_CAPTURE"
+                            eligible_now=False) == "WAIT_CAPTURE"
+    assert gate.decide_phase(sealed=False, capture_present=True,
+                            capture_eligible_ok=False, runner_green=False,
+                            eligible_now=True) == "DUE"
     assert gate.decide_phase(sealed=False, capture_present=True,
                             capture_eligible_ok=True, runner_green=False,
                             eligible_now=True) == "WAIT_RUNNER"
@@ -140,6 +143,37 @@ def test_detect_seal_ignores_pre_floor_artifacts(tmp_path):
     stale = rs / "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE2_COMBINED_20261229T010000Z.json"
     stale.write_text(json.dumps({"verdict": "GO CONFIRMED"}))
     assert gate.detect_seal(rs, task_id=gate.TASK_ID)["sealed"] is False
+
+
+def test_execute_phaseb_missing_capture_waits_before_earliest(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "EARLIEST_TRAILING_WINDOW_END", "2099-01-01T00:00:00Z")
+    result = gate.execute_phaseb(
+        capture_dir=tmp_path / "empty",
+        research_state_dir=tmp_path / "research_state")
+    assert result["exit_code"] == gate.EXIT_WAIT_CAPTURE
+    assert result["eligible_now"] is False
+
+
+def test_execute_phaseb_missing_capture_due_after_earliest(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "EARLIEST_TRAILING_WINDOW_END", "2000-01-01T00:00:00Z")
+    result = gate.execute_phaseb(
+        capture_dir=tmp_path / "empty",
+        research_state_dir=tmp_path / "research_state")
+    assert result["exit_code"] == gate.EXIT_DUE
+    assert result["eligible_now"] is True
+
+
+def test_execute_phaseb_pre_earliest_invalid_capture_waits(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "EARLIEST_TRAILING_WINDOW_END", "2099-01-01T00:00:00Z")
+    capture = tmp_path / "cap"
+    capture.mkdir()
+    (capture / "three_way_BTC_bad.json").write_text(json.dumps(
+        _payload("2026-12-29T10:36:07Z", "2026-12-30T10:36:07Z")))
+    result = gate.execute_phaseb(
+        capture_dir=capture, research_state_dir=tmp_path / "research_state")
+    assert result["exit_code"] == gate.EXIT_WAIT_CAPTURE
+    assert result["reason"] == "capture_not_yet_eligible"
+    assert not (tmp_path / "research_state").exists()
 
 
 def test_runner_refuses_stage2_without_allow_flag(tmp_path):

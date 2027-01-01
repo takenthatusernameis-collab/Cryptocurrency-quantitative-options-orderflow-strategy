@@ -6,10 +6,11 @@ real BTC three-way capture (>= 3.7d, >= 200 primary pairs, window start
 strictly after 2026-12-14T17:57:42Z and disjoint from every sealed window)
 evaluated with the frozen Stage-1 configuration by the Stage-2 engine, then
 sealed append-only as a COMBINED artifact. Before the capture exists the gate
-reports WAIT_CAPTURE (eligible) or DUE (not yet eligible at the frozen
-earliest end 2027-01-02T03:24:07Z); an under-floor/non-disjoint/under-powered
-capture seals BLOCKED inside a BLOCKED artifact -- never NO-GO -- and BLOCKED
-is NON-TERMINAL (recorded append-only; a future compliant window re-executes).
+reports WAIT_CAPTURE before the frozen earliest end 2027-01-02T03:24:07Z and
+DUE once that end is reached (or when a fresh capture is present and the runner
+is green); an under-floor/non-disjoint/under-powered capture seals BLOCKED
+inside a BLOCKED artifact -- never NO-GO -- and BLOCKED is NON-TERMINAL
+(recorded append-only; a future compliant window re-executes).
 Only COMBINED artifacts whose verdict is GO CONFIRMED or NO-GO CONFIRMED
 (PASS) are terminal. Disjointness is enforced against SEALED_WINDOWS (the
 EVAL-190/189/186/188/189 BTC pool plus the EVAL-190 ETH-free BTC windows)
@@ -222,9 +223,9 @@ def decide_phase(*, sealed: bool, capture_present: bool, capture_eligible_ok: bo
     if sealed:
         return "SEALED"
     if not capture_present:
-        return "WAIT_CAPTURE" if eligible_now else "DUE"
+        return "DUE" if eligible_now else "WAIT_CAPTURE"
     if not capture_eligible_ok:
-        return "WAIT_CAPTURE"
+        return "DUE" if eligible_now else "WAIT_CAPTURE"
     if not runner_green:
         return "WAIT_RUNNER"
     return "DUE"
@@ -377,11 +378,18 @@ def execute_phaseb(*, capture_dir: Path = CAPTURE_DIR,
         return {
             "ok": False, "step": "capture", "reason": "missing_capture",
             "eligible_now": eligible_now,
-            "exit_code": EXIT_WAIT_CAPTURE if eligible_now else EXIT_DUE,
+            "exit_code": EXIT_DUE if eligible_now else EXIT_WAIT_CAPTURE,
             "detail": "a fresh real BTC three-way capture is required",
         }
     ok_eligible, reason = capture_eligible(capture_dir)
     if not ok_eligible:
+        if not eligible_now:
+            return {
+                "ok": False, "step": "capture",
+                "reason": "capture_not_yet_eligible",
+                "eligible_now": False, "exit_code": EXIT_WAIT_CAPTURE,
+                "detail": reason,
+            }
         blocked = _build_blocked_document(
             {"frozen_config": {}, "errors": [reason], "blocked_detail": reason},
             reason=f"capture_not_fresh_or_disjoint:{reason}")
