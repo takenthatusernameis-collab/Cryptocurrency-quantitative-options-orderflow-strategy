@@ -1,6 +1,6 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T22:30:00Z (refresh; no source-code change; exactly ONE persistent FOCUS watcher alive and sleeping to 2027-01-02T03:24:07Z; exactly TWO new one-shot backups re-scheduled after this session restart because backups are session-scoped and were lost; no blocked/inefficient siblings; HEAD == 6ba5e51cce0505ab6eca47c06edb807e8452601c "proof-recording: 2027-01-01T22:27Z durable handoff refresh", dirty false) — SUPERSEDES THE 22:24:00Z MINT
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T22:38:00Z (refresh; no source-code change; exactly ONE persistent FOCUS watcher alive and sleeping to 2027-01-02T03:24:07Z; exactly TWO new one-shot backups re-scheduled after this session restart because backups are session-scoped and were lost; no blocked/inefficient siblings; HEAD == ff72e2f102aa72c1bc89aaa0dba6e190f044c672 proof-recording, dirty false) — SUPERSEDES THE 22:30:00Z MINT
 
-## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T22:30:00Z
+## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T22:38:00Z
 
 Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
