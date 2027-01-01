@@ -1,6 +1,6 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T02:29:00Z — SUPERSEDES THE 2027-01-01T02:22:00Z MINT (new-session request provenance 2027-01-01T02:24:30Z + HEAD cf6de6aa 02:24:24Z/fast-probe 02:27:31Z/FOCUS-watcher log heartbeat 02:25:20Z refresh; handoff-only, no source-code change)
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T02:30:00Z — SUPERSEDES THE 2027-01-01T02:29:00Z MINT (new-session request provenance 2027-01-01T02:30:08Z + HEAD 5b88f437 02:29:31Z/fast-probe 02:29:31Z/FOCUS-watcher log heartbeat 02:25:20Z refresh; handoff-only, no source-code change)
 
-## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T02:29:00Z
+## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T02:30:00Z
 
 Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
