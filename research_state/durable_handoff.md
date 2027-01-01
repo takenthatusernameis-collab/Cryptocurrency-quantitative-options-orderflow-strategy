@@ -1,6 +1,6 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T04:02:00Z (refreshed 2027-01-01T05:05:00Z with the FOCUS gate phase fix + mandatory-suite evidence) — SUPERSEDES ALL PRIOR MINTS (consolidated; handoff/proof-only, no source-code change; parent c57fade5168e710b592946d0ad5be40fde5049a8, the 2027-01-01T04:09:00Z proof-recording commit carrying the 04:09:00Z refresh; the 04:02:00Z mint itself was landed as a proof-recording commit with the fresh EVAL-67/EVAL-187 proof artifacts, and this 04:30:00Z refresh is a further proof-recording commit on c57fade51)
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-01T04:02:00Z (refreshed 2027-01-01T05:57:48Z with the FOCUS watcher heartbeat + mandatory-suite evidence) — SUPERSEDES ALL PRIOR MINTS (consolidated; handoff/proof-only, no source-code change)
 
-## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T04:02:00Z (refreshed 2027-01-01T05:05:00Z)
+## READ THIS FIRST — INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-01T04:02:00Z (refreshed 2027-01-01T05:57:48Z)
 
 Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
