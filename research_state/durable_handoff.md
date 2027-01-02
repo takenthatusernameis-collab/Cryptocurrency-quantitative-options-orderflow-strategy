@@ -1,7 +1,7 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T02:21:00Z
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T02:22:26Z
 (refresh; handoff-only, no source-code change; carries forward the operative READ THIS FIRST block below; no blocked/inefficient siblings; HEAD == origin/main == cf16d705bb506168928bcfe7f589d24605eb3d29 before this refresh (proof-recording refresh of 2027-01-02T02:13Z, proof-recording refresh commit, executed code identical to the proven tree); this refresh commits/pushes a new proof-recording refresh commit that advances HEAD; worktree clean before this refresh (dirty false); this refresh edits only research_state/durable_handoff.md, prose-only B80-exempt, executed code identical to proven tree) — SUPERSEDES THE 2027-01-02T02:13:00Z MINT
 
-## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T02:21:00Z
+## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T02:22:26Z
 
 Repository-name priority (use this ordering, not any other rung): Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
