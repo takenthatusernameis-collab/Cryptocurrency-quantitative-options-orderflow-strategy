@@ -1,7 +1,7 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T03:19Z
-(2027-01-02T03:19Z session refresh; handoff-only, no source-code change; executed code identical to the proven tree; this refresh commits/pushes a new proof-recording refresh commit that advances HEAD; supersedes the 2027-01-02T03:11Z mint; before this refresh HEAD == origin/main == ca701516373cdbbef6bbb3ea49f3774abc432cc2 committed 03:13:10Z and the worktree was clean)
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T03:22Z
+(2027-01-02T03:22Z session refresh; handoff-only, no source-code change; executed code identical to the proven tree; supersedes the 2027-01-02T03:19Z mint. State at refresh: HEAD == origin/main == e1a9d49ea59e0de675296135b99517040adc3502; worktree clean; FOCUS watcher bgp_2d3ef66fe001gA448oAGHkdkQ6 ALIVE (pid 3069); gate WAIT_CAPTURE rc10 missing_capture eligible_now false; frozen trailing-window end 2027-01-02T03:24:07Z (~2 min away); watcher transitioning to working; no capture dirs; no caps burned; no duplicate/stale watcher; no other heavy processes; no other board participants. The frozen ~2-min wait to 03:24:07Z is the preregistration hard floor, not a removable bottleneck.)
 
-## OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T03:19Z
+## OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T03:22Z
 
 Repository-name priority (use only this ordering): Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
