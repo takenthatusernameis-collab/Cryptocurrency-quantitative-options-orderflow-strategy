@@ -1,0 +1,54 @@
+{
+  "report_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE2_BLOCKED",
+  "eval_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE2",
+  "generated_at": "2027-01-02T07:40:09Z",
+  "task": "FOCUS20261229-BTC-OF-ORDER-FLOW-STAGE2",
+  "is_verdict_rung": true,
+  "stage1_only": false,
+  "prereg_id": "FOCUS_20261229_BTC_OPTIONS_OFLOW_STAGE1",
+  "prereg_stamp": "20261229T032407Z",
+  "verdict": "BLOCKED",
+  "terminal": false,
+  "reason": "BLOCKED",
+  "forward_floor_start": "2026-12-14T17:57:42Z",
+  "earliest_trailing_window_end": "2027-01-02T03:24:07Z",
+  "frozen_config": {
+    "features": [
+      "ofi",
+      "toxicity_z",
+      "trade_size_sign",
+      "cross_venue_basis"
+    ],
+    "labels": [
+      "fwd_300s_atm_iv_change",
+      "fwd_900s_rv_change",
+      "fwd_900s_hedging_demand_proxy"
+    ],
+    "bar_seconds": 300.0,
+    "eval_half": 0.5,
+    "zwindow": 20,
+    "permutation_seed": 20261126,
+    "permutation_reps": 2000,
+    "bootstrap_reps": 2000,
+    "bootstrap_block": 5,
+    "min_evaluation_bars": 200,
+    "purge_embargo_seconds": 900.0,
+    "train_valid_test_fractions": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "purge_bars": 3
+  },
+  "capture_dir": "/home/runner/work/Cryptocurrency-quantitative-options-orderflow-strategy/Cryptocurrency-quantitative-options-orderflow-strategy/data/raw/eval190focuscap",
+  "blocked_detail": "BLOCKED",
+  "errors": [],
+  "forbidden": [
+    "synthetic/offline data",
+    "manual pre-floor acquisition",
+    "tuning frozen config/thresholds",
+    "treating BLOCKED/underpowered as NO-GO",
+    "re-running/re-litigating/re-sealing sealed EVAL-02..190 or src/"
+  ],
+  "note": "FOCUS-20261229 Stage-2 BLOCKED (measured; not NO-GO). Non-terminal: record append-only, acquire a fresh compliant window via the frozen watcher, re-execute the gate once."
+}
