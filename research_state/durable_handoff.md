@@ -1,6 +1,6 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T00:30:05Z (refresh; handoff-only, no source-code change; carries forward the operative READ THIS FIRST block below; no blocked/inefficient siblings; HEAD == 8a2e313ff681c90a1e778808c539bb8d9c7a2b03, origin/main == HEAD, worktree clean — SUPERSEDES THE 2027-01-02T00:27:41Z MINT)
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T00:34:41Z (refresh; handoff-only, no source-code change; carries forward the operative READ THIS FIRST block below; no blocked/inefficient siblings; HEAD == 83930c45a9af4cf73d02eea9a41f9c2af5ffb2df, origin/main == HEAD, worktree clean — SUPERSEDES THE 2027-01-02T00:30:05Z MINT)
 
-## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T00:30:05Z
+## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T00:34:41Z
 
 Repo-name priority: Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
