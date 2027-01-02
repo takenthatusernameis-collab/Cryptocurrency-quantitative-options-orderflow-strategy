@@ -1,7 +1,7 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T02:32:05Z
-(refresh; handoff-only, no source-code change; carries forward the operative READ THIS FIRST block below; no blocked/inefficient siblings; HEAD == origin/main == 95b501b48762710b49e42431e38492ddd759d30d before this refresh (handoff refresh mint 2027-01-02T02:22:26Z, committed 2027-01-02T02:24:38Z, proof-recording refresh commit, executed code identical to the proven tree); this refresh commits/pushes a new proof-recording refresh commit that advances HEAD; worktree clean before this refresh (dirty false); this refresh edits only research_state/durable_handoff.md, prose-only B80-exempt, executed code identical to proven tree) — SUPERSEDES THE 2027-01-02T02:22:26Z MINT
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T02:34:38Z
+(refresh; handoff-only, no source-code change; carries forward the operative READ THIS FIRST block below; no blocked/inefficient siblings; HEAD == origin/main == 95b501b48762710b49e42431e38492ddd759d30d before this refresh (handoff refresh mint 2027-01-02T02:32:05Z, proof-recording refresh commit, executed code identical to the proven tree); this refresh commits/pushes a new proof-recording refresh commit that advances HEAD; worktree clean before this refresh (dirty false); this refresh edits only research_state/durable_handoff.md, prose-only B80-exempt, executed code identical to proven tree) — SUPERSEDES THE 2027-01-02T02:32:05Z MINT
 
-## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T02:32:05Z
+## READ THIS FIRST — OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T02:34:38Z
 
 Repository-name priority (use this ordering, not any other rung): Cryptocurrency-quantitative-options-orderflow-strategy → crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) → tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
