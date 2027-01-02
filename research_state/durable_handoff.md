@@ -1,8 +1,8 @@
-## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T09:28Z (SUPERSEDES THE 09:22Z MINT BELOW)
+## SINGLE DURABLE HANDOFF — CURRENT MINT — 2027-01-02T09:28:00Z (SUPERSEDES THE 09:22Z MINT BELOW)
 
 **2027-01-02T09:28Z SESSION-STATE:** HEAD == origin/main == db0dc1825f632752831b3ac379534df5a3ab5577 (09:24:49Z auto-checkpoint atop d1978fb8; its tree adds only this file's 09:22Z mint atop the 09:20Z mint; executed campaign code identical to bfe38c809/443b8f63c scaffolding, which includes the FOCUS-20270102 runner/gate/watcher/feasibility/Stage-1 replay and the B39 baseline bump to 2027-01-02T09:10:34Z). Worktree clean at mint start. Last full wrapper GREEN 09:04–09:14Z (driver 2484/2484 + 27/27, content_ok true, overall_ok true, baselines 2027-01-02T09:10:34Z); the 09:20Z/09:22Z handoff mints are handoff-only churn atop that green checkpoint. FOCUS-20270102 watcher PID 10692 (bg runner 10685) ALIVE, sleeping to 2027-01-06T08:25:00Z, heartbeats `working` every 5 min through 09:22Z; its log also carries one older stopped `watcher_start` at 08:26:09Z (pre-arm, stopped by design). watcher190 PID 12556 ALIVE, acquiring eval190cap attempt 1 (started 08:59:05Z; still `working` at 09:24:05Z, the ~50-min acquisition is inherent). .venv-deps present/importable (venv_ok true; packages importable via PYTHONPATH). No duplicate/orphan/stale process; board has only main/self, no messages. No actionable bottleneck.
 
-## OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T09:28Z (AUTHORITATIVE — SUPERSEDES ALL PRIOR)
+## OPERATIVE INFERRED INITIAL TASK MESSAGE FOR THE NEXT AGENTIC SESSION — 2027-01-02T09:28:00Z (AUTHORITATIVE — SUPERSEDES ALL PRIOR)
 
 Repository-name priority (use only this ordering): Cryptocurrency-quantitative-options-orderflow-strategy -> crypto options SURFACE (Deribit) + OPTIONS VENUE ORDER FLOW (OKX perp) -> tradeable net-of-cost alpha on REAL public data, strict forward/disjoint evidence, paper-only.
 
